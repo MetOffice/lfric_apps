@@ -408,14 +408,6 @@ contains
       call invoke( setval_X(total_dry_flux, flux_this_outer) )
     end if
 
-<<<<<<< HEAD
-=======
-    ! Check negative reference fields at this point
-    if (check_any_eqn_consistent()) then
-      safe_ref = transport_controller%check_reference_field(fail_on_neg=.true.)
-    end if
-
->>>>>>> upstream/main
     ! ------------------------------------------------------------------------ !
     ! Transport wind field
     call log_event( "Transporting wind...", LOG_LEVEL_DEBUG)
