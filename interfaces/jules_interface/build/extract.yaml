@@ -155,6 +155,7 @@ jules:
     - src/science/soil/infiltration_rate_mod.F90
     - src/science/soil/n_leach_mod.F90
     - src/science/soil/pdm_jls_mod.F90
+    - src/science/soil/road_drain_jls_mod.F90
     - src/science/soil/sieve_jls_mod.F90
     - src/science/soil/soil_htc_jls_mod.F90
     - src/science/soil/soil_htc_wtrac_mod.F90

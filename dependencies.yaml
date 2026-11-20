@@ -23,7 +23,7 @@ casim:
 
 jules:
     source: git@github.com:MetOffice/jules.git
-    ref: 056beaf218777c4480450dfc2177d62b627e7c23
+    ref: 27da543eb882ffab5ec9ccbf92afab164091f0fa
 
 lfric_apps:
     source:
