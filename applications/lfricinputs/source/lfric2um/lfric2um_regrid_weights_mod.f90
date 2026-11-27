@@ -183,14 +183,20 @@ case( p_points, ozone_points, land_compressed, p_points_values_over_sea )
 
   ! Land and sea fields use the land- or sea-masked version of those
   ! weights, if loaded
-  if (horiz_grid_code == land_compressed .and.                          &
-      allocated(land_mask_weights % remap_matrix)) then
-    weights => land_mask_weights
-    method = 'land-masked ' // trim(method)
-  else if (horiz_grid_code == p_points_values_over_sea .and.            &
-           allocated(sea_mask_weights % remap_matrix)) then
-    weights => sea_mask_weights
-    method = 'sea-masked ' // trim(method)
+  if (horiz_grid_code == land_compressed) then
+    if (allocated(land_mask_weights % remap_matrix)) then
+      weights => land_mask_weights
+      method = 'land-masked ' // trim(method)
+    else
+      call log_event("Error: cannot find land mask", LOG_LEVEL_ERROR)
+    end if
+  else if (horiz_grid_code == p_points_values_over_sea) then
+   if(allocated(sea_mask_weights % remap_matrix)) then
+      weights => sea_mask_weights
+      method = 'sea-masked ' // trim(method)
+    else
+      call log_event("Error: cannot find sea mask", LOG_LEVEL_ERROR)
+    end if
   end if
 
   write(log_scratch_space, '((A,I4,A))') "Will use " // trim(method) // &

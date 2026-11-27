@@ -10,6 +10,12 @@ module lfric2um_land_sea_mask_mod
 
 use, intrinsic :: iso_fortran_env, only: int64, real64
 
+! LFRic modules
+use log_mod, only: log_event,         &
+                   log_scratch_space, &
+                   LOG_LEVEL_INFO,    &
+                   LOG_LEVEL_ERROR
+
 implicit none
 
 private
@@ -33,12 +39,6 @@ use lfricinp_check_shumlib_status_mod, only: shumlib
 use lfricinp_stashmaster_mod,          only: stashcode_lsm
 use lfricinp_um_grid_mod,              only: um_grid
 use lfricinp_um_parameters_mod,        only: fnamelen
-
-! LFRic modules
-use log_mod, only: log_event,         &
-                   log_scratch_space, &
-                   LOG_LEVEL_INFO,    &
-                   LOG_LEVEL_ERROR
 
 ! Shumlib modules
 use f_shum_file_mod,  only: shum_file_type
@@ -111,8 +111,14 @@ if (.not. allocated(um_land_sea_mask)) return
 ! use OpenMP in lfricinputs, this is probably the most efficient method
 select case (get_stashmaster_item(stashcode, grid))
 case (land_compressed)
+  write(log_scratch_space, &
+    "('Masking out all non-land points in output stashcode: ',i0)") stashcode
+  call log_event(log_scratch_space, LOG_LEVEL_INFO)
   where (.not. um_land_sea_mask) field = um_rmdi
 case (p_points_values_over_sea)
+  write(log_scratch_space, &
+    "('Masking out all non-sea points in output stashcode: ',i0)") stashcode
+  call log_event(log_scratch_space, LOG_LEVEL_INFO)
   where (um_land_sea_mask) field = um_rmdi
 end select
 
