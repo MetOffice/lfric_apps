@@ -36,9 +36,20 @@ function utils::set_default_env () {
     : "${CORES_PER_NODE_OVERRIDE:=0}"
     : "${RANKS_DEPTH_PAD:=1}"
     : "${XIOS_SERVER_MODE:="False"}"
-    : "${XIOS_SERVER_RANKS:=0}"
-    : "${xios_nodes:=0}"
-    : "${mpi_parts_xios:=0}"
+
+    if [ "${XIOS_SERVER_MODE}" = "False" ]; then
+        : "${XIOS_SERVER_RANKS:="${mpi_parts_xios:=0}"}"
+        : "${XIOS_NODES:="${xios_nodes:=0}"}"
+    elif [ "${XIOS_SERVER_MODE}" = "True" ]; then
+        : "${XIOS_SERVER_RANKS:="${mpi_parts_xios:=1}"}"
+        : "${XIOS_NODES:="${xios_nodes:=1}"}"
+    else
+        # For any setting not in True or False, this is invalid anyway so just
+        # set these to anything.
+        : "${XIOS_SERVER_RANKS:="${mpi_parts_xios:=0}"}"
+        : "${XIOS_NODES:="${xios_nodes:=0}"}"
+    fi
+
     : "${MEMORY_PROFILE:="False"}"
     : "${EXTRA_LAUNCHER_OPTS:=""}"
     : "${TEST_LAUNCH_EXE_EXEC:=""}"
@@ -52,12 +63,6 @@ function utils::set_default_env () {
     : "${LAUNCHER=""}"
     : "${BIN_DIR="."}"  # default to current directory
 
-    # Depth value - default to OMP threads unless RANKS_DEPTH_PAD is larger
-    : "${DEPTH_VAL:=${OMP_NUM_THREADS}}"
-    if (( "${RANKS_DEPTH_PAD}" > "${OMP_NUM_THREADS}" )); then
-        export DEPTH_VAL=${RANKS_DEPTH_PAD}
-    fi
-
     # Test Mode
     # if TEST_LAUNCH_EXE_EXEC is set, then it's value shall be the expected
     # value to test the behaviour of `launch-exe` and the script will error
@@ -65,6 +70,7 @@ function utils::set_default_env () {
     if [ "${TEST_LAUNCH_EXE_EXEC}" != "" ]; then
         export TEST_MODE=0
     fi
+
 }
 
 # Validate environment variables
@@ -75,6 +81,10 @@ function utils::validate_env () {
     exists_in_list "${RUN_METHOD}" "${VALID_RUN_METHODS}"
 
     # Values must be an integer but we don't care about their size
+    if [ -z "$CORES_PER_NODE" ]; then
+        echo "LFRIC LAUNCHER ERROR: CORES_PER_NODE is unset or empty, this is a required variable."
+        exit 1
+    fi
     check_integer CORES_PER_NODE
     check_integer CORES_PER_NODE_OVERRIDE
 
@@ -82,13 +92,15 @@ function utils::validate_env () {
         # None of these are required by interleaving
         exists_in_list "${XIOS_SERVER_MODE}" "${BOOL_VALUES}"
         check_integer XIOS_SERVER_RANKS
-        check_integer xios_nodes
-        check_integer mpi_parts_xios
+        check_integer XIOS_NODES
         check_integer TOTAL_RANKS
         check_integer RANKS_DEPTH_PAD
         check_integer OMP_NUM_THREADS
         # This line will cause a fault if EXEC_NAME is not set.
-        : "${EXEC_NAME:?LFRIC LAUNCHER ERROR: EXEC_NAME must name an executable to run.}"
+        if [ -z "$EXEC_NAME" ]; then
+            echo "LFRIC LAUNCHER ERROR: EXEC_NAME must name an executable to run."
+            exit 1
+        fi
     else
         utils::validate_interleaving_vars
     fi
@@ -157,6 +169,12 @@ function utils::validate_interleaving_vars () {
 # settings but are not themselves required to be set by the user.
 function utils::set_derived_vars () {
 
+    # Depth value - default to OMP threads unless RANKS_DEPTH_PAD is larger
+    : "${DEPTH_VAL:=${OMP_NUM_THREADS}}"
+    if (( "${RANKS_DEPTH_PAD}" > "${OMP_NUM_THREADS}" )); then
+        export DEPTH_VAL=${RANKS_DEPTH_PAD}
+    fi
+
     # Set launcher (default is "")
     if [ "${RUN_METHOD}" = "mpiexec" ] ; then
         export LAUNCHER=${RUN_METHOD}
@@ -222,7 +240,7 @@ function utils::set_model_options () {
             # Job spans multiple nodes, or PPN was explicitly overridden.
             if (( TOTAL_RANKS * DEPTH_VAL > MODEL_PPN || CORES_PER_NODE_OVERRIDE > 0 )); then
                 # XIOS with no dedicated XIOS nodes is the exception.
-                if [[ "${XIOS_SERVER_MODE}" != "True" || "${xios_nodes}" != "0" ]]; then
+                if [[ "${XIOS_SERVER_MODE}" != "True" || "${XIOS_NODES}" != "0" ]]; then
                     export MODEL_LAUNCHER_OPTS+=" --ppn ${MODEL_PPN}"
                 fi
             fi
@@ -280,13 +298,13 @@ function utils::set_xios_options () {
     if [ "${RUN_METHOD}" = "mpiexec" ]; then
 
         if [ "${TARGET_PLATFORM}" = "meto-ex1a" ]; then
-            if [ "${xios_nodes}" = "0" ]; then
+            if [ "${XIOS_NODES}" = "0" ]; then
                 export XIOS_LAUNCHER_OPTS=" : --cpu-bind=depth --np ${XIOS_SERVER_RANKS} "
                 return
             else
                 # Define the XIOS launcher options depending on run method and XIOS mode
                 local XIOS_CORES_PER_NODE
-                XIOS_CORES_PER_NODE="$(( (mpi_parts_xios / xios_nodes) + (mpi_parts_xios % xios_nodes > 0 ) ))"
+                XIOS_CORES_PER_NODE="$(( (XIOS_SERVER_RANKS / XIOS_NODES) + (XIOS_SERVER_RANKS % XIOS_NODES > 0 ) ))"
 
                 # Calculate the depth - sets XIOS_DEPTH variable
                 get_xios_depth

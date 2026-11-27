@@ -225,6 +225,10 @@ For tasks launched via the rose-stem test suite:
      - Int
      - NA
      - The number of OpenMP threads to run the executable using. This cannot exceed task_ranks_depth_pad.
+   * - exec_labels
+     - String
+     - "<app_name> xios_Server.exe"
+     - The list of labels used to identify environment variables holding interleaving information. Used to set EXEC_LABELS.
    * - xios_ppn
      - Int
      - 1 if interleaved is True, else NA
