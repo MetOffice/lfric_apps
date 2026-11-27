@@ -69,10 +69,8 @@ stochastic_physics='none',
 surface='none',
 /
 &convection
-dx_ref=50000.0,
 l_cvdiag_ctop_qmax=.false.,
 qlmin=4.0e-4,
-resdep_precipramp=.false.,
 /
 &cosp
 l_cosp=.false.,
@@ -113,7 +111,7 @@ start_dump_filename='',
 /
 &finite_element
 cellshape='quadrilateral',
-coord_order=1,
+coord_order=2,
 coord_order_nonprime=1,
 coord_space='Wchi',
 coord_system='native',
@@ -138,6 +136,7 @@ p2theta_vert=.true.,
 rotating=.true.,
 shallow=.true.,
 si_momentum_equation=.false.,
+solver_moisture_conservation=.false.,
 theta_moist_source=.false.,
 use_multires_coupling=.false.,
 use_physics=.true.,
@@ -193,11 +192,9 @@ coarse_ozone_ancil=.false.,
 init_option='analytic',
 lbc_option='none',
 ls_option='analytic',
-n_orog_smooth=0,
 read_w2h_wind=.true.,
 sea_ice_source='ancillary',
 snow_source='start_dump',
-w0_orography_mapping=.false.,
 zero_w2v_wind=.false.,
 /
 &initial_density
@@ -316,6 +313,9 @@ l_esm_couple_test=.false.,
 /
 &orography
 orog_init_option='ancil',
+orography_order=2,
+n_orog_smooth=0,
+w0_multigrid_mapping=.true.
 /
 &partitioning
 generate_inner_halos=.false.,
@@ -399,7 +399,7 @@ timestep_start='1',
 &timestepping
 alpha=0.55,
 dt=1800,
-inner_iterations=1,
+inner_iterations_si=1,
 method='semi_implicit',
 outer_iterations=1,
 runge_kutta_method='forward_euler',

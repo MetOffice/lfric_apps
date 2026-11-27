@@ -19,11 +19,11 @@
 
 casim:
     source: git@github.com:MetOffice/casim.git
-    ref: 2026.03.2
+    ref: deab1a05430779d9f29a0a5e184f74aea118acd9
 
 jules:
     source: git@github.com:MetOffice/jules.git
-    ref: 3647a42962613d1f50d02d7660c86dece056f87c
+    ref: 056beaf218777c4480450dfc2177d62b627e7c23
 
 lfric_apps:
     source:
@@ -31,24 +31,23 @@ lfric_apps:
 
 lfric_core:
     source: git@github.com:MetOffice/lfric_core.git
-    ref: 9c85548b702ebb4a1542d52a00cf9533545d3f6d
-
+    ref: 7348febb1f90dd59fc9f83aafb526bd78f48436a
 moci:
     source: git@github.com:MetOffice/moci.git
-    ref: 2026.03.2
+    ref: 2026.07.1
 
 SimSys_Scripts:
     source: git@github.com:MetOffice/SimSys_Scripts.git
-    ref: 3e2998b9d64ad301c737ca810cac55554966ba29
+    ref: 77a5166b7fc656a3411aacd1fca8db76c2382863
 
 socrates:
     source: git@github.com:MetOffice/socrates.git
-    ref: 2026.03.2
+    ref: 2026.07.1
 
 socrates-spectral:
     source: git@github.com:MetOffice/socrates-spectral.git
-    ref: 2026.03.2
+    ref: 2026.07.1
 
 ukca:
     source: git@github.com:MetOffice/ukca.git
-    ref: 1cdb9c26d286260d670a8c7b0c8af685ae3c95ac
+    ref: 7be54590d32a5e8cd2971cffced4a40602cf6405
