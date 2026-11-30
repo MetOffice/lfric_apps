@@ -122,6 +122,7 @@ prog_ent_max=2.5,
 prog_ent_min=0.3,
 qlmin=4.0e-4,
 r_det=0.5,
+tau_conv_prog_precip=10800.0,
 thpixs_mid=0.5,
 /
 &cosp
