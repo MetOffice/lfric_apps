@@ -198,7 +198,7 @@ build: ALWAYS
 # Unit tests
 #
 unit-tests/%: export BIN_DIR ?= $(PROJECT_DIR)/test
-unit-tests/%: export FFLAGS += -DUNIT_TEST
+unit-tests/%: export PRE_PROCESS_MACROS += UNIT_TEST
 unit-tests/%: export IMPORT_PARTS  = $(INTERNAL_DEPENDENCIES)
 unit-tests/%: export META_FILE_DIR = rose-meta/jedi_lfric_tests/HEAD
 unit-tests/%: export PROGRAMS = $(PROJECT_NAME)_unit_tests
