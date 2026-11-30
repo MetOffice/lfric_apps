@@ -4,7 +4,7 @@
 ! under which the code may be used.
 !-----------------------------------------------------------------------------
 ! Some content in this file was generated or refactored with assistance from
-! - Met Office Claude Code via AI Foundry (Claude Opus 5.5).
+! - Met Office Claude Code via AI Foundry (Claude Opus 5.5); PR #946.
 
 !> @brief Column maximum of the orographic drag stress in the height band of
 !>        the mountain wave turbulence predictor.
