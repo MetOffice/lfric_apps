@@ -3,6 +3,8 @@
 # The file LICENCE, distributed with this code, contains details of the terms
 # under which the code may be used.
 ##############################################################################
+# Some content in this file was generated or refactored with assistance from
+# - Met Office GitHub Copilot Enterprise (Claude Opus 5.5); PR #YYY.
 
 # This top level makefile is very order sensitive. Source code extraction and
 # generation must happen in a certain order. Due to this we turn off
