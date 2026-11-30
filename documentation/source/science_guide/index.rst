@@ -18,3 +18,4 @@ the model.
 
     */index
 
+    linear_solver/index
