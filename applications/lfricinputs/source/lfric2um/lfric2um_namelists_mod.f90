@@ -38,7 +38,7 @@ type :: config
                    weights_file_face_centre_to_p_sea_mask_bilinear = 'unset'
   character(len=fnamelen) ::                                                   &
                    weights_file_face_centre_to_p_sea_mask_neareststod = 'unset'
-  character(len=fnamelen) :: um_land_sea_mask_file = 'unset'
+  character(len=fnamelen) :: um_land_fraction_file = 'unset'
   integer(kind=int64), allocatable :: stash_list(:)
   integer(kind=int64), allocatable :: lbtim_list(:)
   integer(kind=int64), allocatable :: lbproc_list(:)
@@ -123,7 +123,7 @@ character(len=fnamelen) ::                                                     &
                    weights_file_face_centre_to_p_sea_mask_bilinear = 'unset'
 character(len=fnamelen) ::                                                     &
                    weights_file_face_centre_to_p_sea_mask_neareststod = 'unset'
-character(len=fnamelen) :: um_land_sea_mask_file = 'unset'
+character(len=fnamelen) :: um_land_fraction_file = 'unset'
 integer(kind=int64) :: stash_list(max_stash_list)
 integer(kind=int64) :: lbtim_list(max_stash_list)
 integer(kind=int64) :: lbproc_list(max_stash_list)
@@ -145,7 +145,7 @@ namelist /configure_lfric2um/ output_filename,                                 &
                           weights_file_face_centre_to_p_land_mask_neareststod, &
                           weights_file_face_centre_to_p_sea_mask_bilinear,     &
                           weights_file_face_centre_to_p_sea_mask_neareststod,  &
-                              um_land_sea_mask_file,                           &
+                              um_land_fraction_file,                           &
                               stash_list, num_ice_cats, num_snow_layers,       &
                               num_snow_layers_and_tiles, num_surface_types,    &
                               lbtim_list,                                      &
@@ -266,7 +266,7 @@ self%weights_file_face_centre_to_p_sea_mask_bilinear =                         &
                             weights_file_face_centre_to_p_sea_mask_bilinear
 self%weights_file_face_centre_to_p_sea_mask_neareststod =                      &
                             weights_file_face_centre_to_p_sea_mask_neareststod
-self%um_land_sea_mask_file = um_land_sea_mask_file
+self%um_land_fraction_file = um_land_fraction_file
 self%num_ice_cats = num_ice_cats
 self%num_snow_layers = num_snow_layers
 self%num_snow_layers_and_tiles = num_snow_layers_and_tiles

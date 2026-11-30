@@ -23,7 +23,7 @@ subroutine lfric2um_initialise_lfric2um()
 ! lfric2um modules
 use lfric2um_namelists_mod,          only: lfric2um_config
 use lfric2um_regrid_weights_mod,     only: lfric2um_regrid_weightsfile_ctl
-use lfric2um_land_sea_mask_mod,      only: lfric2um_read_land_sea_mask
+use lfric2um_land_sea_mask_mod,      only: lfric2um_read_land_fraction
 
 ! lfricinputs modules
 use lfricinp_lfric_driver_mod,       only: local_rank
@@ -49,8 +49,8 @@ if (local_rank == 0) then
   ! Read in weights files
   call lfric2um_regrid_weightsfile_ctl()
 
-  if (trim(lfric2um_config%um_land_sea_mask_file) /= 'unset') then
-    call lfric2um_read_land_sea_mask(lfric2um_config%um_land_sea_mask_file)
+  if (trim(lfric2um_config%um_land_fraction_file) /= 'unset') then
+    call lfric2um_read_land_fraction(lfric2um_config%um_land_fraction_file)
   end if
 end if
 

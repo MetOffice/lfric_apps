@@ -5,7 +5,7 @@
 !-----------------------------------------------------------------------------
 ! Some content in this file was generated or refactored with assistance from
 ! - Met Office Github Copilot Enterprise (Claude Opus 5.5)
-!> @brief   Optional UM land-sea mask functionality
+!> @brief   Optional masking of land and sea fields using the UM land fraction
 module lfric2um_land_sea_mask_mod
 
 use, intrinsic :: iso_fortran_env, only: int64, real64
@@ -20,23 +20,23 @@ implicit none
 
 private
 
-public :: lfric2um_read_land_sea_mask, &
+public :: lfric2um_read_land_fraction, &
           lfric2um_apply_land_sea_mask
 
-! UM P-grid land-sea mask (land = .true.), only allocated on rank 0
-! (Passing the mask as a module-level variable is unpleasant,
+! UM P-grid land fraction, only allocated on rank 0
+! (Passing the land fraction as a module-level variable is unpleasant,
 ! but it is the lfricinputs way)
-logical, allocatable :: um_land_sea_mask(:,:)
+real(kind=real64), allocatable :: um_land_fraction(:,:)
 
 contains
 
-!> @brief Read the UM land-sea mask (stash 30) from a UM file
-!> @param[in] fname UM fieldsfile/ancillary containing the land-sea mask
-subroutine lfric2um_read_land_sea_mask(fname)
+!> @brief Read the UM land fraction (stash 505) from a UM file
+!> @param[in] fname UM fieldsfile/ancillary containing the land fraction
+subroutine lfric2um_read_land_fraction(fname)
 
 ! lfricinputs modules
 use lfricinp_check_shumlib_status_mod, only: shumlib
-use lfricinp_stashmaster_mod,          only: stashcode_lsm
+use lfricinp_stashmaster_mod,          only: stashcode_land_frac
 use lfricinp_um_grid_mod,              only: um_grid
 use lfricinp_um_parameters_mod,        only: fnamelen
 
@@ -48,47 +48,43 @@ implicit none
 
 character(len=fnamelen), intent(in) :: fname
 
-character(len=*), parameter :: routinename = 'lfric2um_read_land_sea_mask'
-type(shum_file_type) :: mask_file
-type(shum_field_type), allocatable :: mask_fields(:)
+character(len=*), parameter :: routinename = 'lfric2um_read_land_fraction'
+type(shum_file_type) :: land_frac_file
+type(shum_field_type), allocatable :: land_frac_fields(:)
 
-call log_event('Loading UM land-sea mask from '//trim(fname), LOG_LEVEL_INFO)
-call shumlib(routinename//'::open_file', mask_file%open_file(fname))
-call shumlib(routinename//'::read_header', mask_file%read_header())
-call shumlib(routinename//'::find_fields_in_file',      &
-             mask_file%find_fields_in_file(mask_fields, &
-                                           stashcode=stashcode_lsm))
+call log_event('Loading UM land fraction from '//trim(fname), LOG_LEVEL_INFO)
+call shumlib(routinename//'::open_file', land_frac_file%open_file(fname))
+call shumlib(routinename//'::read_header', land_frac_file%read_header())
+call shumlib(routinename//'::find_fields_in_file',                &
+             land_frac_file%find_fields_in_file(land_frac_fields, &
+                                           stashcode=stashcode_land_frac))
 
-! Mask may be held as real or integer data depending on the file
-! Convert to a logical mask
-if (allocated(mask_fields(1)%rdata)) then
-  um_land_sea_mask = (mask_fields(1)%rdata /= 0.0_real64)
-else if (allocated(mask_fields(1)%idata)) then
-  um_land_sea_mask = (mask_fields(1)%idata /= 0_int64)
-else
-  call log_event('No data found for UM land-sea mask in '//trim(fname), &
+if (.not. allocated(land_frac_fields(1)%rdata)) then
+  call log_event('No data found for UM land fraction in '//trim(fname), &
                  LOG_LEVEL_ERROR)
 end if
+um_land_fraction = land_frac_fields(1)%rdata
 
-call shumlib(routinename//'::close_file', mask_file%close_file())
+call shumlib(routinename//'::close_file', land_frac_file%close_file())
 
-if (size(um_land_sea_mask, 1) /= um_grid%num_p_points_x .or. &
-    size(um_land_sea_mask, 2) /= um_grid%num_p_points_y) then
-  write(log_scratch_space, '(A,4(I0,A))')                          &
-       'UM land-sea mask shape (', size(um_land_sea_mask, 1), ',', &
-       size(um_land_sea_mask, 2), ') does not match UM P grid (',  &
+if (size(um_land_fraction, 1) /= um_grid%num_p_points_x .or. &
+    size(um_land_fraction, 2) /= um_grid%num_p_points_y) then
+  write(log_scratch_space, '(A,4(I0,A))')                           &
+       'UM land fraction shape (', size(um_land_fraction, 1), ',',  &
+       size(um_land_fraction, 2), ') does not match UM P grid (',   &
        um_grid%num_p_points_x, ',', um_grid%num_p_points_y, ')'
   call log_event(log_scratch_space, LOG_LEVEL_ERROR)
 end if
 
-write(log_scratch_space, '(A,I0,A)') 'UM land-sea mask has ', &
-     count(um_land_sea_mask), ' land points'
+write(log_scratch_space, '(A,2(I0,A))') 'UM land fraction has ',       &
+     count(um_land_fraction > 0.0_real64), ' points with some land and ', &
+     count(um_land_fraction < 1.0_real64), ' points with some sea'
 call log_event(log_scratch_space, LOG_LEVEL_INFO)
 
-end subroutine lfric2um_read_land_sea_mask
+end subroutine lfric2um_read_land_fraction
 
-!> @brief Set sea points of land-compressed fields, and land points of
-!>        sea-only fields, to missing data
+!> @brief Set points with no land in land-compressed fields, and points
+!>        with no sea in sea-only fields, to missing data
 !> @param[in]     stashcode Stashcode of the field
 !> @param[in,out] field     Regridded field on the UM P grid
 subroutine lfric2um_apply_land_sea_mask(stashcode, field)
@@ -104,8 +100,8 @@ implicit none
 integer(kind=int64), intent(in)   :: stashcode
 real(kind=real64),   intent(in out) :: field(:,:)
 
-! If there is no mask, just return
-if (.not. allocated(um_land_sea_mask)) return
+! If there is no land fraction, just return
+if (.not. allocated(um_land_fraction)) return
 
 ! Having an explicit loop would be more OpenMP friendly, but as we don't
 ! use OpenMP in lfricinputs, this is probably the most efficient method
@@ -114,12 +110,12 @@ case (land_compressed)
   write(log_scratch_space, &
     "('Masking out all non-land points in output stashcode: ',i0)") stashcode
   call log_event(log_scratch_space, LOG_LEVEL_INFO)
-  where (.not. um_land_sea_mask) field = um_rmdi
+  where (.not. (um_land_fraction > 0.0_real64)) field = um_rmdi
 case (p_points_values_over_sea)
   write(log_scratch_space, &
     "('Masking out all non-sea points in output stashcode: ',i0)") stashcode
   call log_event(log_scratch_space, LOG_LEVEL_INFO)
-  where (um_land_sea_mask) field = um_rmdi
+  where (.not. (um_land_fraction < 0.95_real64)) field = um_rmdi
 end select
 
 end subroutine lfric2um_apply_land_sea_mask
