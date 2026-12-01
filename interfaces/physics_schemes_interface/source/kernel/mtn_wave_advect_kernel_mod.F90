@@ -185,7 +185,7 @@ contains
 
     ! Offset of each neighbour's centre from this cell's, east and north in
     ! the plane tangent to the unit sphere at this cell
-    call ll2xyz(longitude(smap_lon(1, 1)), latitude(smap_lat(1, 1)),       &
+    call ll2xyz(longitude(map_2d(1)), latitude(map_2d(1)),                 &
                 x_centre(1), x_centre(2), x_centre(3))
     do n = 1, n_nbr
       call ll2xyz(longitude(smap_lon(1, n + 1)),                           &
@@ -198,15 +198,15 @@ contains
 
     ! Bearing the wind blows from, clockwise from north. A calm wind counts
     ! as blowing towards the north, as in the original method.
-    u_wind = u_plev(smap_u(1, 1) + wind_level - 1)
-    v_wind = v_plev(smap_v(1, 1) + wind_level - 1)
+    u_wind = u_plev(map_pl(1) + wind_level - 1)
+    v_wind = v_plev(map_pl(1) + wind_level - 1)
     if ( u_wind == 0.0_r_def .and. v_wind == 0.0_r_def ) then
       upwind = pi
     else
       upwind = atan2(-u_wind, -v_wind)
     end if
 
-    value = max_stress(smap_ms(1, 1))
+    value = max_stress(map_2d(1))
 
     source = upwind_neighbour(east, north, upwind)
     if ( source > 0 ) then
