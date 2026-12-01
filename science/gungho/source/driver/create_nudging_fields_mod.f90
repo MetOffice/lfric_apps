@@ -40,7 +40,7 @@ module create_nudging_fields_mod
   !> @param[in]    twod_mesh  The current 2d mesh
   !> @param[in]    mapper     Provides access to the field collections
   subroutine create_nudging_fields(modeldb, mesh, twod_mesh, mapper)
-    
+
     implicit none
 
     type(modeldb_type),      intent(in) :: modeldb

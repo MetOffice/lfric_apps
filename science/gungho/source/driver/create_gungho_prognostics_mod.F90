@@ -171,7 +171,7 @@ contains
 
     type(mesh_type), intent(in) :: mesh
     type(mesh_type), intent(in) :: twod_mesh
-    
+
     type( field_mapper_type ), intent(in) :: mapper
     class( clock_type ), intent(in)       :: clock
 

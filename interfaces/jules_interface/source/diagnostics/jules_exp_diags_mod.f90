@@ -52,7 +52,7 @@ contains
     type( field_type ), intent(inout) :: chr10m
 
     type( mesh_type ), intent(in) :: mesh
-    
+
     type(mesh_type), pointer :: twod_mesh
     type(function_space_type), pointer :: vector_space
 

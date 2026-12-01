@@ -30,10 +30,8 @@ lfric_apps:
     ref:
 
 lfric_core:
-#   source: cazld000020:/data/users/ricky.wong/GitHub-VScode/lfric_core
-#   ref:
-    source: git@github.com:MetOffice/lfric_core.git
-    ref: a020f348c41778dd4989e389592c4529a413cb87
+    source: git@github.com:mo-rickywong/lfric_core.git
+    ref: PointerIntent
 
 moci:
     source: git@github.com:MetOffice/moci.git

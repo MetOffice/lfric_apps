@@ -152,7 +152,7 @@ module create_lbcs_mod
     !> @param[in]    mapper     Provides access to the field collections
     !> @param[in]    clock      The model clock
     subroutine create_lbc_fields(mesh, twod_mesh, mapper, clock)
-     
+
      implicit none
 
      type(mesh_type),         intent(in) :: mesh
