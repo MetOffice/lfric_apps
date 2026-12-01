@@ -30,8 +30,8 @@ lfric_apps:
     ref:
 
 lfric_core:
-    source: git@github.com:james-bruten-mo/lfric_core.git
-    ref: vn3.3_release_core
+    source: git@github.com:MetOffice/lfric_core.git
+    ref: 2026.11.1
 
 moci:
     source: git@github.com:MetOffice/moci.git
