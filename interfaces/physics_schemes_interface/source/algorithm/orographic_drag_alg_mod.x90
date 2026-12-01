@@ -113,7 +113,7 @@ contains
 
     ! The mountain wave turbulence predictor is computed after the
     ! dynamics, by the diagnostics driver, from the stress of this step
-    logical( l_def ) :: mtn_wave_turb_req
+    logical( l_def ) :: mtn_wave_turb_flag
 
     if ( LPROF ) call start_timing( id, 'orographic_drag' )
 
@@ -158,12 +158,12 @@ contains
                 setval_c(dtemp_orog_gwd, 0.0_r_def) )
 
     ! Initialise orographic drag diagnostics
-    mtn_wave_turb_req = diag_samp('aviation__mtn_wave_turb')
+    mtn_wave_turb_flag = diag_samp('aviation__mtn_wave_turb')
     call initialise_diags_for_orographic_drag(                              &
                                 theta, u_in_w3,                             &
                                 taux_orog_blk, tauy_orog_blk,               &
                                 taux_orog_gwd, tauy_orog_gwd,               &
-                                mtn_wave_turb_req)
+                                mtn_wave_turb_flag)
 
     ! Calculate total ice field
     call mr_n(imr_s)%copy_field_properties(mr_ice)
@@ -190,7 +190,7 @@ contains
                 taux_orog_blk, tauy_orog_blk,                 &
                 taux_orog_gwd, tauy_orog_gwd)
 
-    if (mtn_wave_turb_req) then
+    if (mtn_wave_turb_flag) then
       call orography_fields%get_field('mtn_wave_max_stress',                &
                                       mtn_wave_max_stress)
       call invoke(mtn_wave_max_stress_kernel_type(height_w3,                &
