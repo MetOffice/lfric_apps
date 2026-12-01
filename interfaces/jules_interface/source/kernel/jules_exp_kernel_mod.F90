@@ -2,6 +2,9 @@
 ! (c) Crown copyright 2023 Met Office. All rights reserved.
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
+!
+!   Some content in this file was generated or refactored with assistance from
+!  - Met Office GitHub CoPilot under PR#
 !-----------------------------------------------------------------------------
 !> @brief Interface to the explicit JULES surface exchange scheme.
 module jules_exp_kernel_mod
@@ -46,7 +49,7 @@ module jules_exp_kernel_mod
   !>
   type, public, extends(kernel_type) :: jules_exp_kernel_type
     private
-    type(arg_type) :: meta_args(109) = (/                                      &
+    type(arg_type) :: meta_args(111) = (/                                      &
          arg_type(GH_FIELD, GH_REAL,  GH_READ,      WTHETA),                   &! theta_in_wth
          arg_type(GH_FIELD, GH_REAL,  GH_READ,      WTHETA),                   &! exner_in_wth
          arg_type(GH_FIELD, GH_REAL,  GH_READ,      W3, STENCIL(REGION)),      &! u_in_w3
@@ -155,6 +158,8 @@ module jules_exp_kernel_mod
          arg_type(GH_FIELD, GH_REAL,  GH_WRITE,     ANY_DISCONTINUOUS_SPACE_1),&! diag__gross_prim_prod
          arg_type(GH_FIELD, GH_REAL,  GH_WRITE,     ANY_DISCONTINUOUS_SPACE_1),&! diag__z0h_eff
          arg_type(GH_FIELD, GH_REAL,  GH_WRITE,     ANY_DISCONTINUOUS_SPACE_1),&! diag__chr10m
+         arg_type(GH_FIELD, GH_REAL,  GH_WRITE,     ANY_DISCONTINUOUS_SPACE_1),&! emiss_isoprene_jls
+         arg_type(GH_FIELD, GH_REAL,  GH_WRITE,     ANY_DISCONTINUOUS_SPACE_1),&! emiss_terpene_jls
          arg_type(GH_FIELD, GH_INTEGER, GH_READ,    ANY_DISCONTINUOUS_SPACE_1) &! ocn_cpl_point
          /)
     integer :: operates_on = DOMAIN
@@ -278,6 +283,8 @@ contains
   !> @param[in,out] gross_prim_prod        Diagnostic: Gross Primary Productivity
   !> @param[in,out] z0h_eff                Diagnostic: Gridbox mean effective roughness length for scalars
   !> @param[in,out] chr10m                 Diagnostic: 10m transfer coefficient
+  !> @param[in,out] emiss_isoprene_jls     Isoprene emissions from JULES (kg m-2 s-1)
+  !> @param[in,out] emiss_terpene_jls      Terpene emissions from JULES (kg m-2 s-1)
   !> @param[in,out] ocn_cpl_point          Coupling point mask
   !> @param[in]     ndf_wth                Number of DOFs per cell for potential temperature space
   !> @param[in]     undf_wth               Number of unique DOFs for potential temperature space
@@ -429,6 +436,8 @@ contains
                            gross_prim_prod,                       &
                            z0h_eff,                               &
                            chr10m,                                &
+                           emiss_isoprene_jls,                    &
+                           emiss_terpene_jls,                     &
                            ocn_cpl_point,                         &
                            ndf_wth, undf_wth, map_wth,            &
                            ndf_w3, undf_w3, map_w3,               &
@@ -653,6 +662,8 @@ contains
     real(kind=r_def), pointer, intent(inout) :: soil_respiration(:)
     real(kind=r_def), intent(inout) :: thermal_cond_wet_soil(undf_2d)
     integer(kind=i_def), intent(in) :: ocn_cpl_point(undf_2d)
+    real(kind=r_def), intent(inout) :: emiss_isoprene_jls(undf_2d)
+    real(kind=r_def), intent(inout) :: emiss_terpene_jls(undf_2d)
 
     ! Urban morphology fields (surface_fields)
     real(kind=r_def), intent(in) :: urbwrr(undf_2d)
@@ -1829,6 +1840,18 @@ contains
       ! Cell roughness length for momentum
       z0m_2d(map_2d(1,i)) = real(sf_diag%z0m_gb(i,1), r_def)
       z0msea_2d(map_2d(1,i)) = progs%z0msea_ij(i,1)
+    end do
+
+    ! Biogenic emissions from JULES
+    do i = 1, seg_len
+      emiss_isoprene_jls(map_2d(1,i)) = 0.0_r_def
+      emiss_terpene_jls(map_2d(1,i)) = 0.0_r_def
+    end do
+    do l = 1, land_field
+      emiss_isoprene_jls(map_2d(1,ainfo%land_index(l))) =                      &
+        real(chemvars%isoprene_gb(l), r_def)
+      emiss_terpene_jls(map_2d(1,ainfo%land_index(l))) =                       &
+        real(chemvars%terpene_gb(l), r_def)
     end do
 
     ! Dust fluxes

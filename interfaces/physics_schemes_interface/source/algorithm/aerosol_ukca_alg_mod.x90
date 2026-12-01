@@ -6,6 +6,7 @@
 ! Some content in this file was generated or refactored with assistance from
 ! - Met Office Claude Code via AI Foundry (Claude Fable 5.1); PR #584.
 ! - Met Office Claude Code via AI Foundry (Agent-selected model); PR #743.
+! - Met Office GitHub CoPilot under PR#
 !> @brief Interface to the UKCA GLOMAP-mode aerosol scheme
 
 module aerosol_ukca_alg_mod
@@ -86,7 +87,8 @@ contains
                                              xios_date_get_day_of_year
     use timing_mod,                    only: start_timing, stop_timing, &
                                              tik, LPROF
-    use log_mod,                       only: log_event, LOG_LEVEL_DEBUG
+    use log_mod,                       only: log_event, LOG_LEVEL_DEBUG,       &
+                                             LOG_LEVEL_INFO
 
     use chemistry_config_mod,          only: chem_scheme,                      &
                                              chem_scheme_strattrop,            &
@@ -401,6 +403,8 @@ contains
     type( field_type ), pointer :: emiss_meoh
     type( field_type ), pointer :: emiss_nh3
     type( field_type ), pointer :: emiss_no
+    type( field_type ), pointer :: emiss_isoprene_jls
+    type( field_type ), pointer :: emiss_terpene_jls
     type( field_type ), pointer :: emiss_no_aircrft
 
     ! Aerosol emissions
@@ -713,6 +717,8 @@ contains
     nullify(emiss_meoh)
     nullify(emiss_nh3)
     nullify(emiss_no)
+    nullify(emiss_isoprene_jls)
+    nullify(emiss_terpene_jls)
     nullify(emiss_no_aircrft)
     nullify(dust_flux)
     nullify(emiss_bc_biofuel)
@@ -797,7 +803,11 @@ contains
     call surface_fields%get_field('ustar', ustar)
     call surface_fields%get_field('wspd10m', wspd10m)
     call surface_fields%get_field('chloro_sea', chloro_sea)
+    call surface_fields%get_field('emiss_isoprene_jls',emiss_isoprene_jls)
+    call surface_fields%get_field('emiss_terpene_jls',emiss_terpene_jls)
 
+    call log_field_minmax( LOG_LEVEL_INFO, ' BVOC_isop Bef Chem ', emiss_isoprene_jls )
+    call log_field_minmax( LOG_LEVEL_INFO, ' BVOC_terp Bef Chem ', emiss_terpene_jls )
     call soil_fields%get_field('soil_moisture', soil_moisture)
     call soil_fields%get_field('soil_roughness', soil_roughness)
     call surface_fields%get_field('urbztm', urbztm)
@@ -1070,6 +1080,13 @@ contains
         call invoke( setval_c(photol_rate_jno2, 0.0_r_def) )
       end if
 
+      ! Sample Rates to output; wtheta grid
+      call ls_rain_3d%copy_field_properties(photol_rate_jo1d)
+      call ls_rain_3d%copy_field_properties(photol_rate_jno2)
+
+      call invoke( setval_c(photol_rate_jo1d,  0.0_r_def),                     &
+                   setval_c(photol_rate_jno2,  0.0_r_def) )
+      
       ! Only call photolysis if this is a chemistry timestep as photol rates
       ! are only used by chemistry
       if ( l_chem_timestep ) then
@@ -1503,6 +1520,8 @@ contains
                                           emiss_meoh,                          &
                                           emiss_nh3,                           &
                                           emiss_no,                            &
+                                          emiss_isoprene_jls,                  &
+                                          emiss_terpene_jls,                   &
                                           emiss_bc_biofuel,                    &
                                           emiss_bc_biomass_high,               &
                                           emiss_bc_biomass_low,                &

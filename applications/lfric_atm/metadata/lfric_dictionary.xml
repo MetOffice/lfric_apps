@@ -3,6 +3,10 @@
 <!-- the precision is specified here to ensure any diagnostics inherited from
      this file obtain this value, whilst the checkpoint files obey overriding
      values from the field definitions and the model precision default -->
+<!--
+  Some content in this file was generated or refactored with assistance from
+  - Met Office GitHub CoPilot under PR#
+-->
 <field_definition prec="4">
 <field_group id="lfric_dictionary" operation="instant">
   <!-- gungho fields -->
@@ -303,6 +307,8 @@
   <field id="sea_ice_pensolar" name="sea_ice_pensolar" long_name="sea_ice_pensolar" unit="W m-2"  domain_ref="face" axis_ref="sea_ice_categories"/>
   <field id="sea_surf_temp_pert" name="sea_surf_temp_pert" long_name="sea_surface_temperature_perturbation" unit="K" domain_ref="face" />
   <field id="internal_flux" name="internal_flux" long_name="internal_flux" unit="W m-2" domain_ref="face" />
+  <field id="emiss_isoprene_jls" name="emissions_isoprene_jls" long_name="surface isoprene emissions from vegetation" unit="kgC m-2 s-1" domain_ref="face" />
+  <field id="emiss_terpene_jls" name="emissions_terpene_jls" long_name="surface terpene emissions from vegetation" unit="kgC m-2 s-1" domain_ref="face" />
   <!-- orography fields -->
   <field id="sd_orog" name="sd_orog" long_name="standard_deviation_of_orography"  unit="m" domain_ref="face" />
   <field id="grad_xx_orog" name="grad_xx_orog" long_name="orographic_gradient_XX_component"  unit="1" domain_ref="face" />

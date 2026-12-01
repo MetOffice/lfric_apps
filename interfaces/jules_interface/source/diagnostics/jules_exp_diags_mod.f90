@@ -2,6 +2,9 @@
 ! (c) Crown copyright 2023 Met Office. All rights reserved.
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
+!
+!   Some content in this file was generated or refactored with assistance from
+!  - Met Office GitHub CoPilot under PR#
 !-------------------------------------------------------------------------------
 !> @brief Processes diagnostics for jules_exp_alg
 
@@ -28,7 +31,8 @@ module jules_exp_diags_mod
 
   ! Logical indicating whether diagnostics are requested
   logical( l_def ) :: gross_prim_prod_flag, z0h_eff_flag,  &
-                      soil_respiration_flag
+                      soil_respiration_flag,               &
+                      isoprene_jls_flag, terpene_jls_flag
 
   public :: initialise_diags_for_jules_exp
   public :: output_diags_for_jules_exp
@@ -72,6 +76,8 @@ contains
       call chr10m%initialise(vector_space, name='chr10m', &
                              override_data = empty_real_data)
     end if
+    isoprene_jls_flag = samp_diag('surface__emiss_isoprene_jls')
+    terpene_jls_flag = samp_diag('surface__emiss_terpene_jls')
 
     if ( LPROF ) call stop_timing( id, 'diags.jules_exp' )
 
@@ -91,11 +97,14 @@ contains
   !> @param[in] ustar             surface friction velocity
   !> @param[in] z0m_eff           Gridbox mean effective roughness length for momentum
   !> @param[in] dust_flux         Flux of mineral dust by division
+  !> @param[in] emiss_isoprene_jls  Isoprene emissions from vegetation
+  !> @param[in] emiss_terpene_jls   Terpene emissions from vegetation
   subroutine output_diags_for_jules_exp(z0h_eff, tile_fraction, z0m_tile, z0m, &
                                      canopy_height, leaf_area_index,           &
                                      gross_prim_prod, net_prim_prod, gc_tile,  &
                                      soil_respiration, ustar, z0m_eff,         &
-                                     dust_flux)
+                                     dust_flux, emiss_isoprene_jls,            &
+                                     emiss_terpene_jls)
 
     implicit none
 
@@ -106,6 +115,7 @@ contains
                                          gc_tile, soil_respiration, ustar,     &
                                          z0m_eff, canopy_height, leaf_area_index
     type( field_type ),  intent(in)   :: dust_flux
+    type( field_type ),  intent(in)   :: emiss_isoprene_jls, emiss_terpene_jls
     integer( tik )                    :: id
 
     if ( LPROF ) call start_timing( id, 'diags.jules_exp' )
@@ -122,6 +132,11 @@ contains
     call ustar%write_field('surface__ustar')
     ! Prognostic fields from aerosol collection
     call dust_flux%write_field('aerosol__dust_flux')
+    ! Prognostic fields from chemistry collection
+    if (isoprene_jls_flag)  &
+      call emiss_isoprene_jls%write_field('surface__emiss_isoprene_jls')
+    if (terpene_jls_flag)  &
+      call emiss_terpene_jls%write_field('surface__emiss_terpene_jls')
 
     ! Diagnostics computed in the kernel
     if (z0h_eff_flag) call z0h_eff%write_field()

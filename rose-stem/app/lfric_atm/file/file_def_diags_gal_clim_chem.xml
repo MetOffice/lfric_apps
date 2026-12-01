@@ -1,6 +1,7 @@
 <!--
   Some content in this file was generated or refactored with assistance from
   - Met Office Claude Code via AI Foundry (Claude Fable 5.1); PR #584.
+  - Met Office GitHub CoPilot; PR#
 -->
 <file_definition>
 
@@ -147,6 +148,8 @@
       <field field_ref="surface__grid_moisture_flux"/>
       <field field_ref="surface__surface_taux"/>
       <field field_ref="surface__surface_tauy"/>
+      <field field_ref="surface__emiss_isoprene_jls"/>
+      <field field_ref="surface__emiss_terpene_jls"/>
       <field field_ref="soil__surface_runoff"/>
       <field field_ref="soil__sub_surface_runoff"/>
       <field field_ref="soil__soil_moisture"/>

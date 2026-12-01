@@ -2,6 +2,9 @@
 ! (c) Crown copyright 2020 Met Office. All rights reserved.
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
+!
+!   Some content in this file was generated or refactored with assistance from
+!  - Met Office GitHub CoPilot under PR#
 !-------------------------------------------------------------------------------
 !> @brief Interface to UKCA GLOMAP-mode aerosol scheme
 
@@ -32,7 +35,7 @@ implicit none
 
 type, public, extends(kernel_type) :: aerosol_ukca_kernel_type
   private
-  type(arg_type) :: meta_args(282) = (/                     &
+  type(arg_type) :: meta_args(284) = (/                     &
        arg_type( GH_FIELD, GH_REAL, GH_READWRITE, WTHETA ), & ! o3p
        arg_type( GH_FIELD, GH_REAL, GH_READWRITE, WTHETA ), & ! o1d
        arg_type( GH_FIELD, GH_REAL, GH_READWRITE, WTHETA ), & ! o3
@@ -298,6 +301,8 @@ type, public, extends(kernel_type) :: aerosol_ukca_kernel_type
        arg_type( GH_FIELD, GH_REAL, GH_READ, ANY_DISCONTINUOUS_SPACE_4 ), & ! emiss_meoh
        arg_type( GH_FIELD, GH_REAL, GH_READ, ANY_DISCONTINUOUS_SPACE_4 ), & ! emiss_nh3
        arg_type( GH_FIELD, GH_REAL, GH_READ, ANY_DISCONTINUOUS_SPACE_4 ), & ! emiss_no
+       arg_type( GH_FIELD, GH_REAL, GH_READ, ANY_DISCONTINUOUS_SPACE_4 ), & ! emiss_isoprene_jls
+       arg_type( GH_FIELD, GH_REAL, GH_READ, ANY_DISCONTINUOUS_SPACE_4 ), & ! emiss_terpene_jls
        arg_type( GH_FIELD, GH_REAL, GH_READ, ANY_DISCONTINUOUS_SPACE_4 ), & ! emiss_bc_biofuel
        arg_type( GH_FIELD, GH_REAL, GH_READ, ANY_DISCONTINUOUS_SPACE_4 ), & ! emiss_bc_biomass_high
        arg_type( GH_FIELD, GH_REAL, GH_READ, ANY_DISCONTINUOUS_SPACE_4 ), & ! emiss_bc_biomass_low
@@ -604,6 +609,8 @@ contains
 !> @param[in]     emiss_meoh          Biogenic methanol (CH3OH) emissions (kg m-2 s-1)
 !> @param[in]     emiss_nh3           Ammonia gas emissions (kg m-2 s-1)
 !> @param[in]     emiss_no            NOx emissions (kg m-2 s-1)
+!> @param[in]     emiss_isoprene_jls  Isoprene emissions from JULES (kgC m-2 s-1)
+!> @param[in]     emiss_terpene_jls   Terpene emissions from JULES (kgC m-2 s-1)
 !> @param[in]     emiss_bc_biofuel    Black C biofuel emissions (kg m-2 s-1)
 !> @param[in]     emiss_bc_biomass_high Black C emissions from biomass burning (kg m-2 s-1)
 !> @param[in]     emiss_bc_biomass_low  Black C emissions from biomass burning (kg m-2 s-1)
@@ -921,6 +928,8 @@ subroutine aerosol_ukca_code( nlayers,                                         &
                               emiss_meoh,                                      &
                               emiss_nh3,                                       &
                               emiss_no,                                        &
+                              emiss_isoprene_jls,                              &
+                              emiss_terpene_jls,                               &
                               emiss_bc_biofuel,                                &
                               emiss_bc_biomass_high,                           &
                               emiss_bc_biomass_low,                            &
@@ -1192,6 +1201,8 @@ subroutine aerosol_ukca_code( nlayers,                                         &
                               fldname_t_frac_dsc,                              &
                               fldname_zrzi_dsc,                                &
                               fldname_frac_land,                               &
+                              fldname_ibvoc_isoprene,                          &
+                              fldname_ibvoc_terpene,                           &
                               fldname_soil_moisture_layer1,                    &
                               fldname_frac_surft,                              &
                               fldname_tstar_surft,                             &
@@ -1581,6 +1592,8 @@ subroutine aerosol_ukca_code( nlayers,                                         &
   real(kind=r_def), intent(in), dimension(undf_2d) :: emiss_meoh
   real(kind=r_def), intent(in), dimension(undf_2d) :: emiss_nh3
   real(kind=r_def), intent(in), dimension(undf_2d) :: emiss_no
+  real(kind=r_def), intent(in), dimension(undf_2d) :: emiss_isoprene_jls
+  real(kind=r_def), intent(in), dimension(undf_2d) :: emiss_terpene_jls
   real(kind=r_def), intent(in), dimension(undf_2d) :: emiss_bc_biofuel
   real(kind=r_def), intent(in), dimension(undf_2d) :: emiss_bc_biomass_high
   real(kind=r_def), intent(in), dimension(undf_2d) :: emiss_bc_biomass_low
@@ -3999,6 +4012,18 @@ subroutine aerosol_ukca_code( nlayers,                                         &
         do i = 1, n_land_pts
           environ_land_real( i, m ) =                                          &
             real( soil_moisture( map_soil(1, ainfo%land_index( i ) ) ), r_um )
+        end do
+      case(fldname_ibvoc_isoprene)
+        ! Isoprene emissions from JULES (land points only)
+        do i = 1, n_land_pts
+          environ_land_real( i, m ) =                                          &
+            real( emiss_isoprene_jls( map_2d(1, ainfo%land_index( i )) ), r_um )
+        end do
+      case(fldname_ibvoc_terpene)
+        ! Terpene emissions from JULES (land points only)
+        do i = 1, n_land_pts
+          environ_land_real( i, m ) =                                          &
+            real( emiss_terpene_jls( map_2d(1, ainfo%land_index( i )) ), r_um )
         end do
       case default
         write( log_scratch_space, '(A,A)' )                                    &

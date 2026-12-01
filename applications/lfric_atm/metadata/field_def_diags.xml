@@ -76,6 +76,7 @@
   <field id="chemistry__emiss_no" name="emissions_NO" long_name="NOx surface emissions" unit="kg m-2 s-1" domain_ref="face" />
   <field id="chemistry__emiss_meoh" name="emissions_MeOH" long_name="Biogenic surface methanol (CH3OH) emissions" unit="kg m-2 s-1" domain_ref="face" />
   <field id="chemistry__emiss_no_aircrft" name="emissions_NO_aircrft" long_name="NOx aircraft emissions" unit="kg m-2 s-1" grid_ref="full_level_face_grid" />
+  <!-- surface emissions, written out from JULES -->
   <field id="chemistry__o3p" name="o3p" long_name="mass_fraction_of_oxygen_ground_state_in_air" unit="kg kg-1" grid_ref="full_level_face_grid" />
   <field id="chemistry__o1d" name="o1d" long_name="mass_fraction_of_oxygen_excited_state_in_air" unit="kg kg-1" grid_ref="full_level_face_grid" />
   <field id="chemistry__o3" name="o3" long_name="mass_fraction_of_ozone_in_air" unit="kg kg-1" grid_ref="full_level_face_grid" />
@@ -663,6 +664,8 @@
   <!-- First line extracts level 1, second line removes vertical coordinate, cannot do as one -->
   <field id="zoomed__tauy" field_ref="turbulence__tauy" grid_ref="half_level_1_face_zoom" />
   <field id="surface__surface_tauy" name="surface_tauy" long_name="surface_northward_wind_stress" unit="N m-2" domain_ref="face"> zoomed__tauy </field>
+  <field id="surface__emiss_isoprene_jls" name="emissions_isoprene_jls" long_name="Surface isoprene emissions from JULES" unit="kgC m-2 s-1" domain_ref="face" /> 
+  <field id="surface__emiss_terpene_jls" name="emissions_terpene_jls" long_name="Surface terpene emissions from JULES" unit="kgC m-2 s-1" domain_ref="face" /> 
   <!-- Jules snow diagnostics -->
   <field id="snow__snow_mass" name="snow_mass_on_tiles" long_name="surface_snow_amount" unit="kg m-2" domain_ref="face" axis_ref="surface_tiles" />
   <field id="snow__grid_snow_mass" name="grid_snow_mass" long_name="grid_surface_snow_amount" unit="kg m-2" domain_ref="face" />
