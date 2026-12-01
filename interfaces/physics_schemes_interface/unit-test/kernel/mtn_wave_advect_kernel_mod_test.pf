@@ -18,7 +18,8 @@ module mtn_wave_advect_kernel_mod_test
   private
   public :: test_sectors_equator, test_sectors_60n, test_upwind,       &
             test_contours, test_calm_source, test_calm_centre,         &
-            test_cube_corner, test_domain_edge
+            test_missing_diagonal, test_cube_corner, test_dateline,    &
+            test_domain_edge
 
   ! A 3x3 latitude-longitude patch, in the slot order of a depth-1 region
   ! stencil: centre, then west, south-west, south, south-east, east,
@@ -45,13 +46,97 @@ module mtn_wave_advect_kernel_mod_test
 contains
 
   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-  !> Run the kernel on the centre of the patch.
-  !> The stencil holds the centre and the slots flagged in in_stencil.
-  !> u and v are the 200 hPa wind in each slot; the other level holds the
-  !> opposite wind, so reading the wrong level picks the wrong neighbour.
-  function predictor(lat0, in_stencil, stress, u, v) result(value)
+  !> Cell centres of the latitude-longitude patch centred on lat0, lon0,
+  !> with longitudes in (-180, 180] degrees.
+  subroutine latlon_patch(lat0, lon0, latitude, longitude)
 
-    use mtn_wave_advect_kernel_mod, only : mtn_wave_advect_code
+    implicit none
+
+    real(r_def), intent(in)  :: lat0, lon0
+    real(r_def), intent(out) :: latitude(nslot), longitude(nslot)
+
+    integer(i_def) :: slot
+
+    do slot = 1, nslot
+      latitude(slot)  = lat0 + dj(slot) * spacing
+      longitude(slot) = lon0 + di(slot) * spacing
+      if ( longitude(slot) > pi ) then
+        longitude(slot) = longitude(slot) - 2.0_r_def * pi
+      end if
+    end do
+
+  end subroutine latlon_patch
+
+  !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+  !> Cell centres around a corner of an equiangular cubed sphere with
+  !> n_panel cells along each panel edge. The centre cell is in the corner
+  !> of the panel facing longitude 0, with the cube's vertex at its
+  !> south-west corner. Its west and north-west neighbours are on the
+  !> panel to the west and its south and south-east neighbours on the
+  !> panel below; it has no south-west neighbour. The slots are named in
+  !> the frame of the centre cell's panel.
+  subroutine corner_patch(n_panel, latitude, longitude)
+
+    implicit none
+
+    integer(i_def), intent(in)  :: n_panel
+    real(r_def),    intent(out) :: latitude(nslot), longitude(nslot)
+
+    real(r_def)    :: width, first, second, last, x(3, nslot)
+    integer(i_def) :: slot
+
+    ! Angle across a cell, and the angles of the centres of the first,
+    ! second and last cells along a panel edge
+    width  = 0.5_r_def * pi / n_panel
+    first  = -0.25_r_def * pi + 0.5_r_def * width
+    second = first + width
+    last   = 0.25_r_def * pi - 0.5_r_def * width
+
+    ! Points on the cube: the panel facing longitude 0 is x = 1, the one
+    ! to its west y = -1 and the one below z = -1
+    x(:, centre) = (/ 1.0_r_def,  tan(first),  tan(first)  /)
+    x(:, e)      = (/ 1.0_r_def,  tan(second), tan(first)  /)
+    x(:, n)      = (/ 1.0_r_def,  tan(first),  tan(second) /)
+    x(:, ne)     = (/ 1.0_r_def,  tan(second), tan(second) /)
+    x(:, w)      = (/ tan(last), -1.0_r_def,   tan(first)  /)
+    x(:, nw)     = (/ tan(last), -1.0_r_def,   tan(second) /)
+    x(:, s)      = (/ tan(last),  tan(first),  -1.0_r_def  /)
+    x(:, se)     = (/ tan(last),  tan(second), -1.0_r_def  /)
+    x(:, sw)     = x(:, centre)
+
+    do slot = 1, nslot
+      latitude(slot)  = atan2(x(3, slot),                                &
+                              sqrt(x(1, slot)**2 + x(2, slot)**2))
+      longitude(slot) = atan2(x(2, slot), x(1, slot))
+    end do
+
+  end subroutine corner_patch
+
+  !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+  !> Bearing of a slot's centre from the centre cell's, along the great
+  !> circle (degrees clockwise from north).
+  function bearing_to(latitude, longitude, slot) result(bearing)
+
+    implicit none
+
+    real(r_def),    intent(in) :: latitude(nslot), longitude(nslot)
+    integer(i_def), intent(in) :: slot
+    real(r_def)                :: bearing
+
+    real(r_def) :: dlon
+
+    dlon = longitude(slot) - longitude(centre)
+    bearing = atan2(sin(dlon) * cos(latitude(slot)),                     &
+                    cos(latitude(centre)) * sin(latitude(slot))          &
+                    - sin(latitude(centre)) * cos(latitude(slot))        &
+                      * cos(dlon)) / deg
+
+  end function bearing_to
+
+  !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+  !> Run the kernel on the centre of the latitude-longitude patch centred
+  !> on lat0 and longitude 0.
+  function predictor(lat0, in_stencil, stress, u, v) result(value)
 
     implicit none
 
@@ -60,7 +145,32 @@ contains
     real(r_def),    intent(in) :: stress(nslot), u(nslot), v(nslot)
     real(r_def)                :: value
 
-    real(r_def)    :: latitude(nslot), longitude(nslot), output(nslot)
+    real(r_def) :: latitude(nslot), longitude(nslot)
+
+    call latlon_patch(lat0, 0.0_r_def, latitude, longitude)
+    value = predictor_at(latitude, longitude, in_stencil, stress, u, v)
+
+  end function predictor
+
+  !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+  !> Run the kernel on the centre cell, with the cells at the given
+  !> latitudes and longitudes.
+  !> The stencil holds the centre and the slots flagged in in_stencil.
+  !> u and v are the 200 hPa wind in each slot; the other level holds the
+  !> opposite wind, so reading the wrong level picks the wrong neighbour.
+  function predictor_at(latitude, longitude, in_stencil, stress, u, v) &
+       result(value)
+
+    use mtn_wave_advect_kernel_mod, only : mtn_wave_advect_code
+
+    implicit none
+
+    real(r_def),    intent(in) :: latitude(nslot), longitude(nslot)
+    logical(l_def), intent(in) :: in_stencil(nslot)
+    real(r_def),    intent(in) :: stress(nslot), u(nslot), v(nslot)
+    real(r_def)                :: value
+
+    real(r_def)    :: output(nslot)
     real(r_def)    :: u_plev(nslot * nplev), v_plev(nslot * nplev)
     integer(i_def) :: smap_2d(1, nslot), smap_pl(1, nslot)
     integer(i_def) :: map_2d(1), map_pl(1)
@@ -68,8 +178,6 @@ contains
 
     ncell = 0
     do slot = 1, nslot
-      latitude(slot)  = lat0 + dj(slot) * spacing
-      longitude(slot) = di(slot) * spacing
       u_plev((slot - 1) * nplev + 1) = -u(slot)
       v_plev((slot - 1) * nplev + 1) = -v(slot)
       u_plev((slot - 1) * nplev + 2) = u(slot)
@@ -96,12 +204,11 @@ contains
 
     value = output(centre)
 
-  end function predictor
+  end function predictor_at
 
   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-  !> The neighbour picked by a uniform wind blowing from the given
-  !> bearing (degrees clockwise from north), identified by its stress;
-  !> 0 if the cell keeps its own value. The stencil holds every slot unless
+  !> The neighbour picked on the latitude-longitude patch centred on lat0
+  !> and longitude 0, as source_at. The stencil holds every slot unless
   !> stencil says otherwise.
   function source_from(lat0, bearing, stencil) result(slot)
 
@@ -111,11 +218,32 @@ contains
     logical(l_def), intent(in), optional :: stencil(nslot)
     integer(i_def)                       :: slot
 
-    real(r_def)    :: stress(nslot), u(nslot), v(nslot), value
+    real(r_def)    :: latitude(nslot), longitude(nslot)
     logical(l_def) :: in_stencil(nslot)
 
     in_stencil(:) = .true.
     if ( present(stencil) ) in_stencil(:) = stencil(:)
+
+    call latlon_patch(lat0, 0.0_r_def, latitude, longitude)
+    slot = source_at(latitude, longitude, bearing, in_stencil)
+
+  end function source_from
+
+  !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+  !> The neighbour picked by a uniform wind blowing from the given
+  !> bearing (degrees clockwise from north), identified by its stress;
+  !> 0 if the cell keeps its own value.
+  function source_at(latitude, longitude, bearing, in_stencil) &
+       result(slot)
+
+    implicit none
+
+    real(r_def),    intent(in) :: latitude(nslot), longitude(nslot)
+    real(r_def),    intent(in) :: bearing
+    logical(l_def), intent(in) :: in_stencil(nslot)
+    integer(i_def)             :: slot
+
+    real(r_def) :: stress(nslot), u(nslot), v(nslot), value
 
     ! The centre is below every contour; each neighbour is above them all
     ! and different from the others
@@ -126,10 +254,10 @@ contains
     u(:) = -speed * sin(bearing * deg)
     v(:) = -speed * cos(bearing * deg)
 
-    value = predictor(lat0, in_stencil, stress, u, v)
+    value = predictor_at(latitude, longitude, in_stencil, stress, u, v)
     slot = nint(value, i_def)
 
-  end function source_from
+  end function source_at
 
   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
   !> On a square grid at the equator the sectors change 26.6 and 63.4
@@ -282,10 +410,10 @@ contains
   end subroutine test_calm_centre
 
   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-  !> With a diagonal neighbour missing, as at a cube corner, the
-  !> neighbours either side share its directions
+  !> With a diagonal neighbour missing, the neighbours either side share
+  !> its directions
   @test
-  subroutine test_cube_corner()
+  subroutine test_missing_diagonal()
 
     implicit none
 
@@ -297,7 +425,74 @@ contains
     @assertEqual(n, source_from(0.0_r_def, 40.0_r_def, in_stencil))
     @assertEqual(e, source_from(0.0_r_def, 50.0_r_def, in_stencil))
 
+  end subroutine test_missing_diagonal
+
+  !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+  !> At a corner of the cubed sphere the cell has seven neighbours, 41 to
+  !> 60 degrees apart. A wind from straight at a neighbour picks it, and
+  !> every wind finds a neighbour.
+  @test
+  subroutine test_cube_corner()
+
+    implicit none
+
+    integer(i_def), parameter :: resolutions(2) = (/ 12, 896 /)
+
+    real(r_def)    :: latitude(nslot), longitude(nslot)
+    logical(l_def) :: in_stencil(nslot)
+    integer(i_def) :: r, slot, picked, bearing
+
+    in_stencil(:) = .true.
+    in_stencil(sw) = .false.
+
+    do r = 1, size(resolutions)
+      call corner_patch(resolutions(r), latitude, longitude)
+
+      do slot = 2, nslot
+        if ( .not. in_stencil(slot) ) cycle
+        picked = source_at(latitude, longitude,                          &
+                           bearing_to(latitude, longitude, slot),        &
+                           in_stencil)
+        @assertEqual(slot, picked)
+      end do
+
+      do bearing = 0, 359
+        picked = source_at(latitude, longitude, real(bearing, r_def),    &
+                           in_stencil)
+        @assertTrue(picked > 0)
+      end do
+    end do
+
   end subroutine test_cube_corner
+
+  !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+  !> A cell beside the 180 degree meridian finds its neighbours on the
+  !> other side, whose longitudes are near -180 degrees
+  @test
+  subroutine test_dateline()
+
+    implicit none
+
+    integer(i_def), parameter :: compass(8) =                           &
+         (/ n, ne, e, se, s, sw, w, nw /)
+
+    real(r_def)    :: latitude(nslot), longitude(nslot)
+    logical(l_def) :: in_stencil(nslot)
+    integer(i_def) :: k, picked
+
+    in_stencil(:) = .true.
+
+    ! The meridian runs between the centre and the eastern column
+    call latlon_patch(0.0_r_def, pi - 0.5_r_def * spacing,              &
+                      latitude, longitude)
+
+    do k = 1, size(compass)
+      picked = source_at(latitude, longitude, 45.0_r_def * (k - 1),      &
+                         in_stencil)
+      @assertEqual(compass(k), picked)
+    end do
+
+  end subroutine test_dateline
 
   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
   !> At the southern edge of a limited-area domain, a wind from anywhere
