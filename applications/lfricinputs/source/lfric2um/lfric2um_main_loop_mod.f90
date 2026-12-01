@@ -15,7 +15,8 @@ use lfric2um_conv_exner_mod,        only: lfric2um_conv_p_exner,            &
                                           lfric2um_conv_exner_p
 use lfric2um_exner_above_top_mod,   only: lfric2um_exner_above_top
 use lfric2um_initialise_um_mod,     only: um_output_file
-use lfric2um_land_sea_mask_mod,     only: lfric2um_apply_land_sea_mask
+use lfric2um_land_sea_mask_mod,     only: lfric2um_apply_land_sea_mask, &
+                                          lfric2um_write_land_sea_mask
 use lfric2um_namelists_mod,         only: lfric2um_config
 use lfric2um_regrid_weights_mod,    only: get_weights
 
@@ -295,6 +296,11 @@ do i_stash = 1, lfric2um_config%num_fields
 end do  ! end loop over field stashcodes
 
 if (local_rank == 0) then ! Only write UM file with rank 0
+  !---------------------------------------------------------------------------
+  ! Add the UM land-sea mask, if a land fraction was provided
+  !---------------------------------------------------------------------------
+  call lfric2um_write_land_sea_mask(um_output_file)
+
   !---------------------------------------------------------------------------
   ! Write output header
   !---------------------------------------------------------------------------
