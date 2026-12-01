@@ -310,7 +310,12 @@ contains
 !!$        call ancil_fields%get_field('land_area_fraction', land_area_fraction)
 !!$        call ancil_fields%get_field('land_tile_fraction', land_tile_fraction)
 !!$        call fd_fields%get_field('land_tile_temp', land_tile_temp)
-!!$        call fd_fields%get_field('tstar_sea_ice', tstar_sea_ice)
+    call surface_fields%get_field('sea_ice_temperature', tstar_sea_ice)
+    call ancil_fields%get_field('tstar_sea', tstar_sea)
+    call invoke( multi_insert_kernel_type(tile_temperature, tstar_sea_ice,   &
+                                         first_sea_ice_tile, n_sea_ice_tile ))
+    call invoke( multi_insert_kernel_type(tile_temperature, tstar_sea,   &
+                                         first_sea_tile, n_sea_tile ) )
 !!$        !call fd_fields%get_field('can_water_in', can_water_in)
 !!$        call surface_fields%get_field('canopy_water', canopy_water)
 !!$      end if

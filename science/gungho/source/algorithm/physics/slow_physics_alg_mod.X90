@@ -391,9 +391,14 @@ contains
 
     call cloud_fields%get_field('liquid_fraction', liquid_fraction)
     call cloud_fields%get_field('frozen_fraction', frozen_fraction)
+    !call cloud_fields%get_field('area_fraction', area_fraction)
     call cloud_fields%get_field('bulk_fraction', bulk_fraction)
+    call invoke(setval_c(liquid_fraction, 0.0_r_def))
+    call invoke(setval_c(frozen_fraction, 0.0_r_def))
+    !call invoke(setval_c(area_fraction, 0.0_r_def))
     call log_field_minmax(LOG_LEVEL_INFO, 'liquid_fraction', liquid_fraction)
     call log_field_minmax(LOG_LEVEL_INFO, 'frozen_fraction', frozen_fraction)
+    !call log_field_minmax(LOG_LEVEL_INFO, 'area_fraction', area_fraction)
     call log_field_minmax(LOG_LEVEL_INFO, 'bulk_fraction', bulk_fraction)
     
     ! Save time n cloud fractions for Comorph
