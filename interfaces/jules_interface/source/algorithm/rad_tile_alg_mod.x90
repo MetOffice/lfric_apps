@@ -17,7 +17,8 @@ use constants_mod,                 only: r_def, i_def
 use empty_data_mod,                only: empty_real_data
 use log_mod,                       only: log_event, &
                                          log_scratch_space, &
-                                         LOG_LEVEL_ERROR
+                                         LOG_LEVEL_ERROR, &
+                                         LOG_LEVEL_INFO
 use timing_mod,                    only: start_timing, stop_timing, &
                                          tik, LPROF
 use jules_control_init_mod,        only: n_surf_tile
@@ -29,6 +30,8 @@ use radiation_config_mod,          only: l_planet_grey_surface, &
                                          l_inc_radstep, n_inc_radstep
 use section_choice_config_mod,     only: surface, surface_jules, radiation, &
                                          radiation_socrates
+use sci_field_minmax_alg_mod,      only : log_field_minmax
+
 
 use socrates_init_mod, only: wavelength_short, wavelength_long, &
   n_band_exclude, index_exclude, weight_blue, &
@@ -228,6 +231,39 @@ subroutine rad_tile_alg(config,                                              &
 
     dz_wth => get_dz_at_wtheta(config, u_in_w3%get_mesh())
 
+   
+  !  call log_field_minmax(LOG_LEVEL_INFO, 'tile_sw_direct_albedo', tile_sw_direct_albedo)
+  !  call log_field_minmax(LOG_LEVEL_INFO, 'tile_sw_diffuse_albedo', tile_sw_diffuse_albedo)
+    call log_field_minmax(LOG_LEVEL_INFO, 'tile_fraction', tile_fraction)
+    call log_field_minmax(LOG_LEVEL_INFO, 'leaf_area_index', leaf_area_index)
+    call log_field_minmax(LOG_LEVEL_INFO, 'canopy_height', canopy_height)
+    call log_field_minmax(LOG_LEVEL_INFO, 'sd_orog', sd_orog)
+    call log_field_minmax(LOG_LEVEL_INFO, 'soil_albedo', soil_albedo)
+    call log_field_minmax(LOG_LEVEL_INFO, 'soil_roughness', soil_roughness)
+    call log_field_minmax(LOG_LEVEL_INFO, 'albedo_obs_vis', albedo_obs_vis)
+    call log_field_minmax(LOG_LEVEL_INFO, 'albedo_obs_nir', albedo_obs_nir)
+  !  call log_field_minmax(LOG_LEVEL_INFO, 'albedo_obs_scaling', albedo_obs_scaling)
+    call log_field_minmax(LOG_LEVEL_INFO, 'tile_temperature  ', tile_temperature)
+    call log_field_minmax(LOG_LEVEL_INFO, 'tile_snow_mass', tile_snow_mass )
+    call log_field_minmax(LOG_LEVEL_INFO, 'tile_snow_rgrain', tile_snow_rgrain )
+    call log_field_minmax(LOG_LEVEL_INFO, 'snow_depth', snow_depth )
+    call log_field_minmax(LOG_LEVEL_INFO, 'snowpack_density', snow_depth )
+    call log_field_minmax(LOG_LEVEL_INFO, 'snow_soot', snow_soot )
+    call log_field_minmax(LOG_LEVEL_INFO, 'chloro_sea', chloro_sea )
+    call log_field_minmax(LOG_LEVEL_INFO, 'sea_ice_thickness', sea_ice_thickness )
+    call log_field_minmax(LOG_LEVEL_INFO, 'melt_pond_fraction', melt_pond_depth )
+  !  call log_field_minmax(LOG_LEVEL_INFO, 'sea_ice_pensolar_frac_direct', sea_ice_pensolar_frac_direct )
+  !  call log_field_minmax(LOG_LEVEL_INFO, 'sea_ice_pensolar_frac_diffuse', sea_ice_pensolar_frac_diffuse )
+    call log_field_minmax(LOG_LEVEL_INFO, 'u_in_w3', u_in_w3 )
+    call log_field_minmax(LOG_LEVEL_INFO, 'v_in_w3', v_in_w3 )
+    call log_field_minmax(LOG_LEVEL_INFO, 'dz_wth', dz_wth )
+    call log_field_minmax(LOG_LEVEL_INFO, 'z0msea', z0msea )
+    call log_field_minmax(LOG_LEVEL_INFO, 'cos_zenith_angle_rts', cos_zenith_angle_rts )
+    call log_field_minmax(LOG_LEVEL_INFO, 'urbhwr', urbhwr )
+    call log_field_minmax(LOG_LEVEL_INFO, 'urbztm', urbztm )
+    call log_field_minmax(LOG_LEVEL_INFO, 'urbalbwl', urbalbwl )
+    call log_field_minmax(LOG_LEVEL_INFO, 'urbalbrd', urbalbrd )
+    
     ! SW albedos only required on radiation timesteps
     if (radiation == radiation_socrates .and. &
          mod(timestep-1_i_def, n_radstep) == 0) then
@@ -249,7 +285,7 @@ subroutine rad_tile_alg(config,                                              &
         cos_zenith_angle_rts, urbhwr, urbztm, urbalbwl, urbalbrd, &
         n_sw_band))
     end if
-
+    
     if (radiation == radiation_socrates .and. l_inc_radstep) then
       ! Albedos required on different bands for the radiation increments
       if (mod(timestep-1_i_def, n_inc_radstep) == 0) then

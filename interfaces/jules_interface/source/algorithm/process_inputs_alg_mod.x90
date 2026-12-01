@@ -257,8 +257,8 @@ contains
     call invoke( setval_x(soil_moisture, soil_moisture_in))
 
     call surface_fields%get_field('z0msea', z0msea)
-    call fd_fields%get_field('z0msea', z0msea_in)
-    call invoke( setval_x(z0msea, z0msea_in))
+!    call fd_fields%get_field('z0msea', z0msea_in)
+!    call invoke( setval_x(z0msea, z0msea_in))
 
     call surface_fields%get_field('surface_conductance', surface_conductance)
     call fd_fields%get_field('surface_conductance', surface_conductance_in)
@@ -657,6 +657,11 @@ contains
    call soil_fields%get_field('soil_moisture', temp_field)
    call log_field_minmax(LOG_LEVEL_INFO, 'soil_moisture', temp_field)
 
+   call surface_fields%get_field('z0msea', temp_field)
+   call invoke( setval_c(z0msea,              1.5e-4_r_def) )
+
+   call log_field_minmax(LOG_LEVEL_INFO, 'z0msea', temp_field)
+   
   end subroutine process_inputs_alg
 
 end module process_inputs_alg_mod

@@ -264,8 +264,8 @@ contains
                            fd_field_collection, mesh, twod_mesh)
 
     ! surface fields
-    call setup_ancil_field("z0msea", depository, fd_field_collection, &
-                           mesh, twod_mesh, twod=.true.)
+    !call setup_ancil_field("z0msea", depository, fd_field_collection, &
+    !                       mesh, twod_mesh, twod=.true.)
 
     if (ancil_option == ancil_option_start_dump) then
       call setup_ancil_field("tstar", depository, fd_field_collection, &

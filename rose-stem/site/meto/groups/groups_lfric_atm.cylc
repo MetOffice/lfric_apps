@@ -39,6 +39,7 @@
         "lfric_atm_ral3-seuk_MG_azspice_gnu_fast-debug-32bit",
     ],
     "lfric_atm_ral_azspice_developer": [
+        "lfric_atm_ral3-seuk_MG_azspice_gnu_full-debug-32bit",
         "lfric_atm_ral3-seuk_MG_azspice_gnu_fast-debug-32bit",
         "lfric_atm_ral3_ens-seuk_MG_azspice_gnu_fast-debug-32bit",
         "lfric_atm_ral3_mixmol-seuk_MG_azspice_gnu_fast-debug-32bit",

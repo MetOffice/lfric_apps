@@ -62,7 +62,6 @@
         <field id="read_zh" name="zh" long_name="boundary_layer_depth" unit="m" prec="8" domain_ref="face" operation="once" />
 
         <!-- Surface fields -->
-        <field id="read_z0msea" name="z0msea" long_name="sea_surface_roughness_length" unit="m" domain_ref="face" operation="once" />
         <field id="read_surface_conductance" name="surface_conductance" long_name="conductance" unit="m s-1" domain_ref="face" operation="once" />
         <field id="read_tile_fraction" name="tile_fraction" long_name="tile_fraction" unit="1" domain_ref="face" axis_ref="surface_tiles" operation="once" />
         <field id="read_tile_temperature" name="tile_temperature" long_name="tile_temperature" unit="K" domain_ref="face" axis_ref="surface_tiles" operation="once" />

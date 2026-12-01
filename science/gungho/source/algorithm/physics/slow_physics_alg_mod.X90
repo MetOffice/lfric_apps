@@ -160,6 +160,8 @@ module slow_physics_alg_mod
                                   coarse_rad_aerosol
   use initialization_config_mod, only: coarse_aerosol_ancil
 
+  use sci_field_minmax_alg_mod,  only : log_field_minmax
+
   implicit none
 
 contains
@@ -387,11 +389,15 @@ contains
 
     call derived_fields%get_field('rho_in_wth', rho_in_wth)
 
+    call cloud_fields%get_field('liquid_fraction', liquid_fraction)
+    call cloud_fields%get_field('frozen_fraction', frozen_fraction)
+    call cloud_fields%get_field('bulk_fraction', bulk_fraction)
+    call log_field_minmax(LOG_LEVEL_INFO, 'liquid_fraction', liquid_fraction)
+    call log_field_minmax(LOG_LEVEL_INFO, 'frozen_fraction', frozen_fraction)
+    call log_field_minmax(LOG_LEVEL_INFO, 'bulk_fraction', bulk_fraction)
+    
     ! Save time n cloud fractions for Comorph
     if (cv_scheme == cv_scheme_comorph) then
-      call cloud_fields%get_field('liquid_fraction', liquid_fraction)
-      call cloud_fields%get_field('frozen_fraction', frozen_fraction)
-      call cloud_fields%get_field('bulk_fraction', bulk_fraction)
       call cloud_fields%get_field('cf_liq_n', cf_liq_n)
       call cloud_fields%get_field('cf_fro_n', cf_fro_n)
       call cloud_fields%get_field('cf_bulk_n', cf_bulk_n)
