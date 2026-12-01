@@ -254,14 +254,10 @@
         "lfricinputs_lfric2um-umlam-C48L70_N512L70_ex1a_gnu_fast-debug-64bit",
     ],
     "lfric2um_ex1a_weekly": [
-<<<<<<< HEAD
-        "lfric2um_ex1a_C224",
-        "lfric2um_ex1a_N320",
-        "lfric2um_ex1a_C896",
-=======
         "lfric2um_ex1a_nwp_gal9_C224",
+        "lfric2um_ex1a_nwp_gal9_N320",
+        "lfric2um_ex1a_nwp_gal9_C896",
         "lfric2um_ex1a_r2o_C448",
->>>>>>> origin/main
     ],
     "scintelapi_ex1a_developer": [
         "lfricinputs_scintelapi-basic-C48L38_C48L38_ex1a_gnu_fast-debug-64bit",
