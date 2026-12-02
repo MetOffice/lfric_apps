@@ -32,13 +32,16 @@ if ((RANK < 0 || RANK >= RANK_COUNT)); then
   exit 1
 fi
 
-# Ranks are placed into CPU blocks of size `depth`. `rank % ppn` gives
-# this rank's position on the current node, which is multiplied by `depth`
-# to find its CPU block. `cpu_start` offsets that block past any CPUs
-# reserved for executables placed earlier on the node.
-BASE=$((CPU_START + RANK % PPN * DEPTH))
+# Ranks are placed into CPU blocks of size `depth`. First, calculate how many
+# ranks per node: PPN / DEPTH. Then RANK % RANKS_PER_NODE gives this rank's
+# position within its node, which is multiplied by `depth` to find its CPU block.
+# `cpu_start` offsets that block past any CPUs reserved for executables placed
+# earlier on the node.
+RANKS_PER_NODE=$((PPN / DEPTH))
+LOCAL_RANK_ON_NODE=$((RANK % RANKS_PER_NODE))
+BASE=$((CPU_START + LOCAL_RANK_ON_NODE * DEPTH))
 
 # Restrict this rank to `depth` consecutive CPUs, starting at `base`.
 # For example, if base=8 and depth=4, the process may run on CPUs 8-11.
-# `exec` then replaces this wrapper script with the requested executable.
+# `exec` then replaces this wrapper script with the requested executable
 exec taskset --cpu-list "$BASE-$((BASE + DEPTH - 1))" "$@"
