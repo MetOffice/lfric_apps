@@ -3,6 +3,9 @@
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
 !-----------------------------------------------------------------------------
+! Some of the content of this file has been produced with the assistance of
+! Met Office GitHub Copilot Enterprise.
+!-----------------------------------------------------------------------------
 !> @brief Drives the execution of the GungHo model.
 !>
 !> This is a temporary solution until we have a proper driver layer.
