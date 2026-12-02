@@ -158,7 +158,7 @@ fixed_length_header(t1_day) = lfric2um_config%dump_validity_time(3)
 fixed_length_header(t1_hour) = lfric2um_config%dump_validity_time(4)
 fixed_length_header(t1_minute) = lfric2um_config%dump_validity_time(5)
 fixed_length_header(t1_second) = lfric2um_config%dump_validity_time(6)
-fixed_length_header(t1_year_day_number) = 0 ! xios_date_get_day_of_year(date_t1)
+fixed_length_header(t1_year_day_number) = int(xios_date_get_day_of_year(date_t1))
 ! Validity time of data
 date_t2 = xios_date(lfric2um_config%dump_validity_time(1), &
                     lfric2um_config%dump_validity_time(2), &
@@ -172,14 +172,14 @@ fixed_length_header(t2_day) = lfric2um_config%dump_validity_time(3)
 fixed_length_header(t2_hour) = lfric2um_config%dump_validity_time(4)
 fixed_length_header(t2_minute) = lfric2um_config%dump_validity_time(5)
 fixed_length_header(t2_second) = lfric2um_config%dump_validity_time(6)
-fixed_length_header(t2_year_day_number) = 0 ! xios_date_get_day_of_year(date_t2)
+fixed_length_header(t2_year_day_number) = int(xios_date_get_day_of_year(date_t2))
 
 ! This is normally the time the file was produced, don't have access
 ! to that information right now (presumably can get it from system)
 call xios_get_current_date(xios_current_date)
 call xios_date_convert_to_string(xios_current_date, xios_current_date_str)
-!write(log_scratch_space, '(A,I0)') "XIOS date is", xios_current_date_str
-!call log_event(log_scratch_space, LOG_LEVEL_INFO)
+write(log_scratch_space, *) "XIOS date is", xios_current_date_str
+call log_event(log_scratch_space, LOG_LEVEL_INFO)
 fixed_length_header(t3_year) = 0 ! xios_current_date(1)
 fixed_length_header(t3_month) = 0 ! xios_current_date(2)
 fixed_length_header(t3_day) = 0 ! xios_current_date(3)
