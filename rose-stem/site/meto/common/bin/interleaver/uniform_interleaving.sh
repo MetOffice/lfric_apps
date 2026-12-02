@@ -100,7 +100,7 @@ function generate_interleaving_vars () {
     done
 
     # Essentially a ceil calculation
-    export REQ_INTERLEAVING_NODES=$(( (SUM_TOTAL_CORES + USED_CORES - 1) / USED_CORES ))
+    export REQ_INTERLEAVING_NODES=$(( (SUM_TOTAL_CORES + CORES_PER_NODE - 1) / CORES_PER_NODE ))
 
     # For uniform interleaving, all ranks have the same required nodes
     for name in ${EXEC_LABELS}; do
