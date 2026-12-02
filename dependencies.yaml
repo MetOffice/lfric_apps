@@ -30,7 +30,7 @@ lfric_apps:
     ref:
 
 lfric_core:
-   source: git@github.com:MetOffice/lfric_core.git
+   source: git@github.com:tommbendall/lfric_core.git
    ref: tag3.2_dateline_coords_fix
 
 moci:

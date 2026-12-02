@@ -387,7 +387,7 @@
 {% elif task_ns.conf_name == "sbr_lam-n96_MG_lam_dateline" %}
 
     {% do task_dict.update({
-        "opt_confs": ["sbr_lam"],
+        "opt_confs": ["sbr_lam", "native_wind_transport"],
         "resolution": "n96_MG_lam_dateline",
         "DT": 3600,
         "mpi_parts": 4,
