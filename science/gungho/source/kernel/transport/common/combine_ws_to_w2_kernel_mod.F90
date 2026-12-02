@@ -104,8 +104,6 @@ subroutine combine_ws_to_w2_code(nlayers,                    &
   integer(kind=i_def), dimension(undf_w3_2d), intent(in)    :: face_selector_ns
 
   integer(kind=i_def) :: j, df, id1, id2
-  integer(kind=i_def), parameter :: local_dofs_x(2) = (/ W, E /)
-  integer(kind=i_def), parameter :: local_dofs_y(2) = (/ S, N /)
 
   do j = 1, ABS(face_selector_ew(map_w3_2d(1))) + ABS(face_selector_ns(map_w3_2d(1)))
     df = face_from_face_selector(j, face_selector_ew(map_w3_2d(1)), face_selector_ns(map_w3_2d(1)))
@@ -115,7 +113,7 @@ subroutine combine_ws_to_w2_code(nlayers,                    &
   end do
 
   uvw(map_w2(B)) = 0.0_r_def
-  uvw(map_w2(B)+1:map_w2(5)+nlayers-1) = w_wt(map_wt(1)+1:map_wt(1)+nlayers-1)
+  uvw(map_w2(B)+1:map_w2(B)+nlayers-1) = w_wt(map_wt(1)+1:map_wt(1)+nlayers-1)
   uvw(map_w2(T)+nlayers-1) = 0.0_r_def
 
 end subroutine combine_ws_to_w2_code
