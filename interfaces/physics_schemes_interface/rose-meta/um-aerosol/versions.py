@@ -2,7 +2,7 @@ import sys
 
 from metomi.rose.upgrade import MacroUpgrade  # noqa: F401
 
-from .version31_32 import *
+from .version32_33 import *
 
 
 class UpgradeError(Exception):
@@ -18,25 +18,16 @@ class UpgradeError(Exception):
     __str__ = __repr__
 
 
-class vn32_t698(MacroUpgrade):
-    """Upgrade macro for ticket #698 by Alan J Hewitt."""
+"""
+Copy this template and complete to add your macro
 
-    BEFORE_TAG = "vn3.2"
-    AFTER_TAG = "vn3.2_t698"
+class vnXX_txxx(MacroUpgrade):
+    # Upgrade macro for <TICKET> by <Author>
+
+    BEFORE_TAG = "vnX.X"
+    AFTER_TAG = "vnX.X_txxx"
 
     def upgrade(self, config, meta_config=None):
-        # Commands From: rose-meta/um-aerosol
-        # Add new settings with the default option SUBCOCSSDU_7mode
-        self.add_setting(
-            config, ["namelist:aerosol", "mode_setup"], "'SUBCOCSSDU_7mode'"
-        )
-        # Default to false since this is the setting in all existing tests
-        self.add_setting(
-            config, ["namelist:aerosol", "l_dust_mp_ageing"], ".false."
-        )
-        # Default to true since this is the setting in all existing tests
-        self.add_setting(
-            config, ["namelist:aerosol", "l_ukca_radaer_sustrat"], ".true."
-        )
-
+        # Add settings
         return config, self.reports
+"""
