@@ -84,7 +84,7 @@ contains
              (u_physics(map_w2(3) + k) - u_physics(map_w2(3) + k-1))**2 + &
              (u_physics(map_w2(4) + k) - u_physics(map_w2(4) + k-1))**2 ) &
             / 2.0_r_def
-      shear(map_wth(1) + k) = sqrt(ssq * idz + eps)
+      shear(map_wth(1) + k) = sqrt(ssq * idz_2 + eps)
     end do
 
     ! Horizontal W2 dofs only exist for layers 0 to nlayers-1
