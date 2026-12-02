@@ -104,10 +104,10 @@ module adjt_schur_backsub_alg_mod
   !=============================================================================
   !> @brief Runs the adjoint test for adj_schur_backsub_kernel
   !!        for a given set of parameters
-  !> @param[in]      vector_space_w2h_ptr     W2h function space pointer
-  !> @param[in]      vector_space_w2v_ptr     W2v function space pointer
-  !> @param[in]      vector_space_w2_ptr      W2 function space pointer
-  !> @param[in]      vector_space_w3_ptr      W3 function space pointer
+  !> @param[in]      vector_space_w2h         W2h function space
+  !> @param[in]      vector_space_w2v         W2v function space
+  !> @param[in]      vector_space_w2          W2 function space
+  !> @param[in]      vector_space_w3          W3 function space
   !> @param[in]      div                      Local matrix assembly form
   !!                                          of the weighted diverence operator
   !> @param[in]      norm                     Normalisation field to scale output by
@@ -116,13 +116,13 @@ module adjt_schur_backsub_alg_mod
   !!                                          Should be read-only but the routines below
   !!                                          need to perform halo exchanges on it.
 
-  subroutine run_adjt_schur_backsub_alg(vector_space_w2h_ptr, &
-                                        vector_space_w2v_ptr, &
-                                        vector_space_w2_ptr,  &
-                                        vector_space_w3_ptr,  &
-                                        div,                  &
-                                        norm,                 &
-                                        lam,                  &
+  subroutine run_adjt_schur_backsub_alg(vector_space_w2h, &
+                                        vector_space_w2v, &
+                                        vector_space_w2,  &
+                                        vector_space_w3,  &
+                                        div,              &
+                                        norm,             &
+                                        lam,              &
                                         mask)
 
     use schur_backsub_kernel_mod,     only : schur_backsub_kernel_type
@@ -131,14 +131,14 @@ module adjt_schur_backsub_alg_mod
     implicit none
 
     ! Arguments
-    type(function_space_type),          intent(in)    :: vector_space_w2h_ptr
-    type(function_space_type),          intent(in)    :: vector_space_w2v_ptr
-    type(function_space_type),          intent(in)    :: vector_space_w2_ptr
-    type(function_space_type),          intent(in)    :: vector_space_w3_ptr
-    type(r_solver_operator_type),       intent(in)    :: div
-    type(r_solver_field_type),          intent(in)    :: norm
-    logical(kind=l_def),                intent(in)    :: lam
-    type(r_solver_field_type),          intent(inout) :: mask
+    type(function_space_type),    intent(in)    :: vector_space_w2h
+    type(function_space_type),    intent(in)    :: vector_space_w2v
+    type(function_space_type),    intent(in)    :: vector_space_w2
+    type(function_space_type),    intent(in)    :: vector_space_w3
+    type(r_solver_operator_type), intent(in)    :: div
+    type(r_solver_field_type),    intent(in)    :: norm
+    logical(kind=l_def),          intent(in)    :: lam
+    type(r_solver_field_type),    intent(inout) :: mask
 
     ! Active arguments for tl and adj calls
     type(r_solver_field_type) :: lhs_h
@@ -173,10 +173,10 @@ module adjt_schur_backsub_alg_mod
     real(kind=r_solver)            :: machine_tol
     real(kind=r_solver)            :: relative_diff
 
-    call lhs_h%initialise(vector_space=vector_space_w2h_ptr, name='lhs_h')
-    call lhs_v%initialise(vector_space=vector_space_w2v_ptr, name='lhs_v')
-    call rhs%initialise(vector_space=vector_space_w2_ptr, name='rhs')
-    call exner_inc%initialise(vector_space=vector_space_w3_ptr, name='exner_inc')
+    call lhs_h%initialise(vector_space=vector_space_w2h, name='lhs_h')
+    call lhs_v%initialise(vector_space=vector_space_w2v, name='lhs_v')
+    call rhs%initialise(vector_space=vector_space_w2, name='rhs')
+    call exner_inc%initialise(vector_space=vector_space_w3, name='exner_inc')
 
     call lhs_h%copy_field_properties(lhs_h_input)
     call lhs_v%copy_field_properties(lhs_v_input)

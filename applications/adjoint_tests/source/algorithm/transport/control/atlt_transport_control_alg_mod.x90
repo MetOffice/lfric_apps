@@ -121,9 +121,9 @@ module atlt_transport_control_alg_mod
   !=============================================================================
   !> @brief Runs the adjoint test for atl_transport_control_alg for a given set of parameters
   !> @param[in]  config                   Application namelist configuration object
-  !> @param[in]  vector_space_wtheta_ptr  Wtheta function space pointer
-  !> @param[in]  vector_space_w2_ptr      W2 function space pointer
-  !> @param[in]  vector_space_w3_ptr      W3 function space pointer
+  !> @param[in]  vector_space_wtheta      Wtheta function space
+  !> @param[in]  vector_space_w2          W2 function space
+  !> @param[in]  vector_space_w3          W3 function space
   !> @param[in]  ls_advected_fields       Linearisation state advected fields
   !> @param[in]  ls_wind_np1              Linearisation state wind at time np1
   !> @param[in]  ls_wind_n                Linearisation state wind at time n
@@ -133,9 +133,9 @@ module atlt_transport_control_alg_mod
   !> @param[in]  adj_lookup_table_cache   Lookup table cache
   !>
   subroutine run_atlt_transport_control_alg( config,                  &
-                                             vector_space_wtheta_ptr, &
-                                             vector_space_w2_ptr,     &
-                                             vector_space_w3_ptr,     &
+                                             vector_space_wtheta,     &
+                                             vector_space_w2,         &
+                                             vector_space_w3,         &
                                              ls_advected_fields,      &
                                              ls_wind_np1,             &
                                              ls_wind_n,               &
@@ -151,9 +151,9 @@ module atlt_transport_control_alg_mod
 
     ! Arguments
     type(config_type),                  intent(in) :: config
-    type(function_space_type),          intent(in) :: vector_space_wtheta_ptr
-    type(function_space_type),          intent(in) :: vector_space_w2_ptr
-    type(function_space_type),          intent(in) :: vector_space_w3_ptr
+    type(function_space_type),          intent(in) :: vector_space_wtheta
+    type(function_space_type),          intent(in) :: vector_space_w2
+    type(function_space_type),          intent(in) :: vector_space_w3
     type(field_type),     dimension(:), intent(in) :: ls_advected_fields
     type(field_type),                   intent(in) :: ls_wind_np1
     type(field_type),                   intent(in) :: ls_wind_n
@@ -209,34 +209,34 @@ module atlt_transport_control_alg_mod
     real(kind=r_def)            :: machine_tol
     real(kind=r_def)            :: relative_diff
 
-    call advection_inc(igh_u)%initialise( vector_space = vector_space_w2_ptr )
-    call advection_inc(igh_t)%initialise( vector_space = vector_space_wtheta_ptr )
-    call advection_inc(igh_d)%initialise( vector_space = vector_space_w3_ptr )
-    call advection_inc(igh_p)%initialise( vector_space = vector_space_w3_ptr )
+    call advection_inc(igh_u)%initialise( vector_space = vector_space_w2 )
+    call advection_inc(igh_t)%initialise( vector_space = vector_space_wtheta )
+    call advection_inc(igh_d)%initialise( vector_space = vector_space_w3 )
+    call advection_inc(igh_p)%initialise( vector_space = vector_space_w3 )
 
     call advection_inc(igh_u)%copy_field_properties( adv_inc_inp(igh_u) )
     call advection_inc(igh_t)%copy_field_properties( adv_inc_inp(igh_t) )
     call advection_inc(igh_d)%copy_field_properties( adv_inc_inp(igh_d) )
     call advection_inc(igh_p)%copy_field_properties( adv_inc_inp(igh_p) )
 
-    call advected_fields(igh_u)%initialise( vector_space = vector_space_w2_ptr )
-    call advected_fields(igh_t)%initialise( vector_space = vector_space_wtheta_ptr )
-    call advected_fields(igh_d)%initialise( vector_space = vector_space_w3_ptr )
-    call advected_fields(igh_p)%initialise( vector_space = vector_space_w3_ptr )
+    call advected_fields(igh_u)%initialise( vector_space = vector_space_w2 )
+    call advected_fields(igh_t)%initialise( vector_space = vector_space_wtheta )
+    call advected_fields(igh_d)%initialise( vector_space = vector_space_w3 )
+    call advected_fields(igh_p)%initialise( vector_space = vector_space_w3 )
 
     call advected_fields(igh_u)%copy_field_properties( adv_flds_inp(igh_u) )
     call advected_fields(igh_t)%copy_field_properties( adv_flds_inp(igh_t) )
     call advected_fields(igh_d)%copy_field_properties( adv_flds_inp(igh_d) )
     call advected_fields(igh_p)%copy_field_properties( adv_flds_inp(igh_p) )
 
-    call wind_np1%initialise( vector_space = vector_space_w2_ptr )
+    call wind_np1%initialise( vector_space = vector_space_w2 )
     call wind_np1%copy_field_properties( wnp1_inp )
-    call wind_n%initialise( vector_space = vector_space_w2_ptr )
+    call wind_n%initialise( vector_space = vector_space_w2 )
     call wind_n%copy_field_properties( wn_inp )
 
     do imr = 1, nummr
-      call mr_out(imr)%initialise( vector_space = vector_space_wtheta_ptr )
-      call mr_in(imr)%initialise( vector_space = vector_space_wtheta_ptr )
+      call mr_out(imr)%initialise( vector_space = vector_space_wtheta )
+      call mr_in(imr)%initialise( vector_space = vector_space_wtheta )
       call mr_out(imr)%copy_field_properties( mr_out_inp(imr) )
       call mr_in(imr)%copy_field_properties( mr_in_inp(imr) )
     end do

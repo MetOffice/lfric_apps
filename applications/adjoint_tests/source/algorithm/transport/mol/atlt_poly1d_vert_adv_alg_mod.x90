@@ -92,8 +92,8 @@ module atlt_poly1d_vert_adv_alg_mod
 
   !=============================================================================
   !> @brief Runs the adjoint test for atl_poly1d_vert_adv_kernel for a given set of parameters
-  !> @param[in]  vector_space_w2v_ptr     W2v function space pointer
-  !> @param[in]  vector_space_wtheta_ptr  Wtheta function space pointer
+  !> @param[in]  vector_space_w2v         W2v function space
+  !> @param[in]  vector_space_wtheta      Wtheta function space
   !> @param[in]  ls_wind                  Lin state for wind field
   !> @param[in]  ls_tracer                Lin state for tracer field to advect
   !> @param[in]  coeff                    Array of polynomial coefficients for interpolation
@@ -101,13 +101,13 @@ module atlt_poly1d_vert_adv_alg_mod
   !> @param[in]  global_order             Desired order of polynomial reconstruction
   !> @param[in]  logspace                 Boolean to control whether or not to perform
   !!                                      interpolation in log space
-  subroutine run_atlt_poly1d_vert_adv_alg(vector_space_w2v_ptr,    &
-                                          vector_space_wtheta_ptr, &
-                                          ls_wind,                 &
-                                          ls_tracer,               &
-                                          coeff,                   &
-                                          ndata,                   &
-                                          global_order,            &
+  subroutine run_atlt_poly1d_vert_adv_alg(vector_space_w2v,    &
+                                          vector_space_wtheta, &
+                                          ls_wind,             &
+                                          ls_tracer,           &
+                                          coeff,               &
+                                          ndata,               &
+                                          global_order,        &
                                           logspace)
 
     use tl_poly1d_vert_adv_kernel_mod,  only : tl_poly1d_vert_adv_kernel_type
@@ -116,14 +116,14 @@ module atlt_poly1d_vert_adv_alg_mod
     implicit none
 
     ! Arguments
-    type(function_space_type),          intent(in) :: vector_space_w2v_ptr
-    type(function_space_type),          intent(in) :: vector_space_wtheta_ptr
-    type(field_type),                   intent(in) :: ls_wind
-    type(field_type),                   intent(in) :: ls_tracer
-    type(field_type),                   intent(in) :: coeff
-    integer(kind=i_def),                intent(in) :: ndata
-    integer(kind=i_def),                intent(in) :: global_order
-    logical(kind=l_def),                intent(in) :: logspace
+    type(function_space_type), intent(in) :: vector_space_w2v
+    type(function_space_type), intent(in) :: vector_space_wtheta
+    type(field_type),          intent(in) :: ls_wind
+    type(field_type),          intent(in) :: ls_tracer
+    type(field_type),          intent(in) :: coeff
+    integer(kind=i_def),       intent(in) :: ndata
+    integer(kind=i_def),       intent(in) :: global_order
+    logical(kind=l_def),       intent(in) :: logspace
 
     ! Active arguments for tl and adj calls
     type(field_type) :: advective
@@ -153,9 +153,9 @@ module atlt_poly1d_vert_adv_alg_mod
     real(kind=r_def)            :: machine_tol
     real(kind=r_def)            :: relative_diff
 
-    call advective%initialise(vector_space=vector_space_wtheta_ptr, name='advective')
-    call wind%initialise(vector_space=vector_space_w2v_ptr, name='wind')
-    call tracer%initialise(vector_space=vector_space_wtheta_ptr, name='tracer')
+    call advective%initialise(vector_space=vector_space_wtheta, name='advective')
+    call wind%initialise(vector_space=vector_space_w2v, name='wind')
+    call tracer%initialise(vector_space=vector_space_wtheta, name='tracer')
 
     call advective%copy_field_properties(advective_input)
     call wind%copy_field_properties(wind_input)
