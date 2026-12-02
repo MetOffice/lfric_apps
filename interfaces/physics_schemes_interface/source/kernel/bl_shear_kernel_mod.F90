@@ -3,8 +3,8 @@
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
 !-----------------------------------------------------------------------------
-!> @brief Calculate the vertical shear on wtheta levels of the horizontal wind, for use in the
-!>        boundary layer scheme.
+!> @brief Calculate the vertical shear on wtheta levels of the horizontal wind,
+!>        for use in the boundary layer scheme.
 module bl_shear_kernel_mod
 
   use argument_mod,      only : arg_type,                  &
