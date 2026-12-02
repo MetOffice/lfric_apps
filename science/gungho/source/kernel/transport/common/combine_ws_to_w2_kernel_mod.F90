@@ -23,6 +23,7 @@ module combine_ws_to_w2_kernel_mod
   use reference_element_mod,  only: W, E, N, S, T, B
   use sci_face_selector_support_mod, &
                               only: face_from_face_selector
+
   implicit none
 
   private
