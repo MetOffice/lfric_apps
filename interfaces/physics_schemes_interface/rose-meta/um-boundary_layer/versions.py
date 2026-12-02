@@ -2,7 +2,7 @@ import sys
 
 from metomi.rose.upgrade import MacroUpgrade  # noqa: F401
 
-from .version31_32 import *
+from .version32_33 import *
 
 
 class UpgradeError(Exception):
@@ -31,11 +31,11 @@ class vnXX_txxx(MacroUpgrade):
         # Add settings
         return config, self.reports
 """
-class vn32_t944(MacroUpgrade):
+class vn33_t944(MacroUpgrade):
     # Upgrade macro for #944 by Ian Boutle
 
-    BEFORE_TAG = "vn3.2"
-    AFTER_TAG = "vn3.2_t944"
+    BEFORE_TAG = "vn3.3"
+    AFTER_TAG = "vn3.3_t944"
 
     def upgrade(self, config, meta_config=None):
         # Add settings
