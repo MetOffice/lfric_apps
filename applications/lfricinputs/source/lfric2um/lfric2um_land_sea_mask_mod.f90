@@ -108,13 +108,13 @@ if (.not. allocated(um_land_fraction)) return
 ! use OpenMP in lfricinputs, this is probably the most efficient method
 select case (get_stashmaster_item(stashcode, grid))
 case (land_compressed)
-  write(log_scratch_space, &
-    "('Masking out all non-land points in output stashcode: ',i0)") stashcode
+  write(log_scratch_space, "(A,I0)") &
+    'Masking out all non-land points in output stashcode: ',stashcode
   call log_event(log_scratch_space, LOG_LEVEL_INFO)
   where (.not. (um_land_fraction > 0.0_real64)) field = um_rmdi
 case (p_points_values_over_sea)
-  write(log_scratch_space, &
-    "('Masking out all non-sea points in output stashcode: ',i0)") stashcode
+  write(log_scratch_space, "(A,I0)") &
+    'Masking out all non-sea points in output stashcode: ',stashcode
   call log_event(log_scratch_space, LOG_LEVEL_INFO)
   where (.not. (um_land_fraction < 1.0_real64)) field = um_rmdi
 end select

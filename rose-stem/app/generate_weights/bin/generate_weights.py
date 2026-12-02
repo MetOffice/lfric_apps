@@ -85,6 +85,7 @@ class INTER:
             # weights won't be correct, but we can continue to build the rest
             # of the process. When the bug is fixed, remove this override.
             if esmf_method == 'bilinear':
+                print('Masked bilinear regridding is not curently available. Reverting to masked nearest neighbour regridding.')
                 esmf_method = 'neareststod'
         else:
             options = ' -s ' + self.lfric_grid_path
