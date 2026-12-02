@@ -78,7 +78,7 @@ contains
     shear(map_wth(1)) = 0.0_r_def
 
     do k = 1, nlayers - 1
-      idz = (1.0_r_def / dz_wth(map_wth(1) + k))**2
+      idz_2 = (1.0_r_def / dz_wth(map_wth(1) + k))**2
       ssq = ((u_physics(map_w2(1) + k) - u_physics(map_w2(1) + k-1))**2 + &
              (u_physics(map_w2(2) + k) - u_physics(map_w2(2) + k-1))**2 + &
              (u_physics(map_w2(3) + k) - u_physics(map_w2(3) + k-1))**2 + &
