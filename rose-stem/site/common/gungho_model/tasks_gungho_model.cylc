@@ -384,6 +384,18 @@
         "plot_str": "sbr.py $NODAL_DATA_DIR/lfric_diag.nc $PLOT_DIR dcmip 30 31 sbr-lam",
     }) %}
 
+{% elif task_ns.conf_name == "sbr_lam-n96_MG_lam_dateline" %}
+
+    {% do task_dict.update({
+        "opt_confs": ["sbr_lam"],
+        "resolution": "n96_MG_lam_dateline",
+        "DT": 3600,
+        "mpi_parts": 4,
+        "tsteps": 240,
+        "threads": 6,
+        "plot_str": "sbr.py $NODAL_DATA_DIR/lfric_diag.nc $PLOT_DIR dcmip 30 31 sbr-lam",
+    }) %}
+
 {% elif task_ns.conf_name == "schar_cart-BiP200x8-500x500" %}
 
     {% do task_dict.update({
