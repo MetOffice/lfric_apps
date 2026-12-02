@@ -1044,14 +1044,15 @@ contains
          theta_conv, q_conv, qcl_conv, qcf_conv, dtheta_conv,                &
          qrain_conv, qcf2_conv, qgraup_conv, cf_liquid_conv, cf_frozen_conv, &
          bulk_cf_conv, u_conv, v_conv, dubydt_p,                             &
-         dvbydt_p, tnuc_new, cca_3d0, ccw_3d0, conv_prog_precip_conv
+         dvbydt_p, tnuc_new, cca_3d0, ccw_3d0
 
     real(r_um), target :: cca_3d ( row_length, rows, nlayers )
     real(r_um), target :: ccw_3d ( row_length, rows, nlayers )
 
     ! profile fields from level 0 upwards
     real(r_um), dimension(row_length,rows,0:nlayers) ::                      &
-         p_theta_levels, w, r_theta_levels, exner_theta_levels
+         p_theta_levels, w, r_theta_levels, exner_theta_levels,              &
+         conv_prog_precip_conv
     real(r_um), dimension(row_length,rows,nlayers+1) :: p_rho_levels
 
     ! single level real fields
