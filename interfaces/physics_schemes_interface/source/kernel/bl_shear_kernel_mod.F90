@@ -73,7 +73,7 @@ contains
 
     ! Local variables
     integer(kind=i_def) :: k
-    real(kind=r_def)    :: idz, ssq
+    real(kind=r_def)    :: idz_2, ssq
 
     shear(map_wth(1)) = 0.0_r_def
 
