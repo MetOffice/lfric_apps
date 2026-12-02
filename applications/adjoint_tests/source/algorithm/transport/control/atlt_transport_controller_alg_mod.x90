@@ -53,9 +53,9 @@ module atlt_transport_controller_alg_mod
     implicit none
 
     ! Arguments
-    type(config_type),        intent(in) :: config
-    type(mesh_type), pointer, intent(in) :: mesh
-    type(model_clock_type),   intent(in) :: model_clock
+    type(config_type),      intent(in) :: config
+    type(mesh_type),        intent(in) :: mesh
+    type(model_clock_type), intent(in) :: model_clock
 
     ! Passive arguments for tl and adj calls
     type(field_type)                     :: ls_ref_field_rdef
@@ -104,8 +104,8 @@ module atlt_transport_controller_alg_mod
   !=============================================================================
   !> @brief Runs the adjoint test for atl_transport_controller_initialiser for a given set of parameters
   !> @param[in]  config               Application namelist configuration object
-  !> @param[in]  vector_space_w2_ptr  W2 function space pointer
-  !> @param[in]  vector_space_w3_ptr  W3 function space pointer
+  !> @param[in]  vector_space_w2      W2 function space
+  !> @param[in]  vector_space_w3      W3 function space
   !> @param[in]  ls_ref_field_rdef    The LS reference field at rdef precision
   !> @param[in]  ls_wind_n_rdef       The LS wind field at timestep n and rdef precision
   !> @param[in]  ls_wind_np1_rdef     The LS wind field at timestep n + 1 and rdef precision
@@ -114,8 +114,8 @@ module atlt_transport_controller_alg_mod
   !> @param[in]  cheap_update_step    Boolean to determine whether or not to do cheap update
   !>
   subroutine run_atlt_transport_ctrl_init_alg( config,              &
-                                               vector_space_w2_ptr, &
-                                               vector_space_w3_ptr, &
+                                               vector_space_w2,     &
+                                               vector_space_w3,     &
                                                ls_ref_field_rdef,   &
                                                ls_wind_n_rdef,      &
                                                ls_wind_np1_rdef,    &
@@ -131,14 +131,14 @@ module atlt_transport_controller_alg_mod
     ! Arguments
     type(config_type), intent(in) :: config
 
-    type(function_space_type), pointer, intent(in) :: vector_space_w2_ptr
-    type(function_space_type), pointer, intent(in) :: vector_space_w3_ptr
-    type(field_type),                   intent(in) :: ls_ref_field_rdef
-    type(field_type),                   intent(in) :: ls_wind_n_rdef
-    type(field_type),                   intent(in) :: ls_wind_np1_rdef
-    type(model_clock_type),             intent(in) :: model_clock
-    integer(kind=i_def),                intent(in) :: outer
-    logical(kind=l_def),                intent(in) :: cheap_update_step
+    type(function_space_type), intent(in) :: vector_space_w2
+    type(function_space_type), intent(in) :: vector_space_w3
+    type(field_type),          intent(in) :: ls_ref_field_rdef
+    type(field_type),          intent(in) :: ls_wind_n_rdef
+    type(field_type),          intent(in) :: ls_wind_np1_rdef
+    type(model_clock_type),    intent(in) :: model_clock
+    integer(kind=i_def),       intent(in) :: outer
+    logical(kind=l_def),       intent(in) :: cheap_update_step
 
     ! Active arguments for tl and adj calls
     type(tl_transport_controller_type)   :: tl_transport_controller
@@ -182,9 +182,9 @@ module atlt_transport_controller_alg_mod
     real(kind=r_def)            :: machine_tol
     real(kind=r_def)            :: relative_diff
 
-    call ref_field_rdef%initialise( vector_space = vector_space_w3_ptr )
-    call wind_n_rdef%initialise( vector_space = vector_space_w2_ptr )
-    call wind_np1_rdef%initialise( vector_space = vector_space_w2_ptr )
+    call ref_field_rdef%initialise( vector_space = vector_space_w3 )
+    call wind_n_rdef%initialise( vector_space = vector_space_w2 )
+    call wind_np1_rdef%initialise( vector_space = vector_space_w2 )
 
     call ref_field_rdef%copy_field_properties( ref_field_rdef_inp )
     call wind_n_rdef%copy_field_properties( wind_n_rdef_inp )
