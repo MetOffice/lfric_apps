@@ -3,6 +3,9 @@
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
 !-----------------------------------------------------------------------------
+! Some of the content of this file has been produced with the assistance of
+! Met Office GitHub Copilot Enterprise.
+!-----------------------------------------------------------------------------
 !> @brief Initialise, copy and finalise the data set.
 !>
 !> Methods to initialise (create and read), copy and finalise (write and
@@ -551,11 +554,15 @@ subroutine create_model_data( modeldb,           &
   !> @param[in]    twod_mesh The current 2d mesh
   !> @param[in]    aerosol_mesh      Aerosol 3d mesh
   !> @param[in]    aerosol_twod_mesh Aerosol 2d mesh
-  subroutine create_physics_model_data( modeldb,      &
-                                        mesh,         &
-                                        twod_mesh,    &
-                                        aerosol_mesh, &
-                                        aerosol_twod_mesh )
+  !> @param[in]    easyaerosol_mesh      EasyAerosol 3d mesh
+  !> @param[in]    easyaerosol_twod_mesh EasyAerosol 2d mesh
+  subroutine create_physics_model_data( modeldb,             &
+                                        mesh,                &
+                                        twod_mesh,           &
+                                        aerosol_mesh,        &
+                                        aerosol_twod_mesh,   &
+                                        easyaerosol_mesh,    &
+                                        easyaerosol_twod_mesh )
 
     implicit none
 
@@ -564,6 +571,8 @@ subroutine create_model_data( modeldb,           &
     type( mesh_type ),    intent(in), pointer :: twod_mesh
     type( mesh_type ),    intent(in), pointer :: aerosol_mesh
     type( mesh_type ),    intent(in), pointer :: aerosol_twod_mesh
+    type( mesh_type ),    intent(in), pointer :: easyaerosol_mesh
+    type( mesh_type ),    intent(in), pointer :: easyaerosol_twod_mesh
 
     type(field_collection_type), pointer :: depository
     type(field_collection_type), pointer :: fd_fields
@@ -593,6 +602,8 @@ subroutine create_model_data( modeldb,           &
                                  mesh, twod_mesh ,                &
                                  aerosol_mesh,                    &
                                  aerosol_twod_mesh,               &
+                                 easyaerosol_mesh,                &
+                                 easyaerosol_twod_mesh,           &
                                  model_axes%ancil_times_list )
         case ( ancil_option_idealised )
           call create_fd_ancils_idealised( depository, &

@@ -31,3 +31,23 @@ class vnXX_txxx(MacroUpgrade):
         # Add settings
         return config, self.reports
 """
+
+
+class vn33_t917(MacroUpgrade):
+    """Upgrade macro for ticket #917 by Ian Boutle."""
+
+    BEFORE_TAG = "vn3.3"
+    AFTER_TAG = "vn3.3_t917"
+
+    def upgrade(self, config, meta_config=None):
+        self.add_setting(
+            config,
+            ["namelist:initialization", "coarse_easyaerosol_ancil"],
+            ".false.",
+        )
+        self.add_setting(
+            config,
+            ["namelist:multires_coupling", "easyaerosol_mesh_name"],
+            "''",
+        )
+        return config, self.reports
