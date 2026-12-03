@@ -1475,8 +1475,8 @@ if ( gnorm /= minpack_zero_real ) then
     temp = (bnorm / gnorm) * (bnorm / qnorm) * (sgnorm / delta)
     temp = temp - (delta / qnorm) * ( (sgnorm / delta)                  **     &
                                        minpack_two_int )                 +     &
-           sqrt( ( temp             - ( ( delta  / qnorm )              **     &
-                   minpack_two_int ) )                                   +     &
+           sqrt( ( ( temp           -   ( delta  / qnorm ) )            **     &
+                   minpack_two_int )                                     +     &
                  ( minpack_one_real - ( ( delta  / qnorm )              **     &
                    minpack_two_int ) )                                   *     &
                  ( minpack_one_real - ( ( sgnorm / delta )              **     &
