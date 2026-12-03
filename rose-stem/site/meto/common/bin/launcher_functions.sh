@@ -35,27 +35,24 @@ function utils::set_default_env () {
     : "${OMP_NUM_THREADS:=1}"
     : "${CORES_PER_NODE_OVERRIDE:=0}"
     : "${RANKS_DEPTH_PAD:=1}"
-    : "${XIOS_SERVER_MODE:="False"}"
+    : "${XIOS_SERVER_MODE:=False}"
 
-    if [ "${XIOS_SERVER_MODE}" = "False" ]; then
-        : "${XIOS_SERVER_RANKS:="${mpi_parts_xios:=0}"}"
-        : "${XIOS_NODES:="${xios_nodes:=0}"}"
-    elif [ "${XIOS_SERVER_MODE}" = "True" ]; then
-        : "${XIOS_SERVER_RANKS:="${mpi_parts_xios:=1}"}"
-        : "${XIOS_NODES:="${xios_nodes:=1}"}"
+    if [ "${XIOS_SERVER_MODE}" = "True" ]; then
+        : "${mpi_parts_xios:=1}"
+        : "${xios_nodes:=1}"
     else
-        # For any setting not in True or False, this is invalid anyway so just
-        # set these to anything.
-        : "${XIOS_SERVER_RANKS:="${mpi_parts_xios:=0}"}"
-        : "${XIOS_NODES:="${xios_nodes:=0}"}"
+        : "${mpi_parts_xios:=0}"
+        : "${xios_nodes:=0}"
     fi
+        : "${XIOS_SERVER_RANKS:=${mpi_parts_xios}}"
+        : "${XIOS_NODES:=${xios_nodes}}"
 
-    : "${MEMORY_PROFILE:="False"}"
+    : "${MEMORY_PROFILE:=False}"
     : "${EXTRA_LAUNCHER_OPTS:=""}"
     : "${TEST_LAUNCH_EXE_EXEC:=""}"
     : "${TEST_MODE:=""}"
     : "${NAMELIST_FILE="${EXTRA_NAMELIST_FILES:=configuration.nml}"}"
-    : "${INTERLEAVE_EXECS:="False"}"
+    : "${INTERLEAVE_EXECS:=False}"
 
     # Set default values for UNSET env vars - preserves empty
     : "${XIOS_SERVER_EXEC_PATH="xios_server.exe"}"
