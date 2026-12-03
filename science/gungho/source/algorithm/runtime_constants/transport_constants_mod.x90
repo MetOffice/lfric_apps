@@ -615,12 +615,8 @@ contains
 
   !> @brief Computes a copy of the coordinate field in which the longitude is
   !!        continuous across the dateline
-  !> @details If the longitude spans the dateline (which can be detected by
-  !!          the range of longitudes being greater than pi), then 2*pi is
-  !!          added to all longitudes to the east of the dateline. These are
-  !!          the values below the midpoint of the longitude range, which makes
-  !!          this independent of whether longitudes lie in (0, 2*pi) or
-  !!          (-pi, pi).
+  !> @details If the longitude spans the dateline, then 2*pi is added to all
+  !!          longitudes to the east of the dateline.
   !> @param[in] mesh  Mesh object to compute the coordinates for
   subroutine compute_chi_transport(mesh)
 
@@ -651,10 +647,23 @@ contains
                  setval_X(chi_transport(2), chi(2)),                           &
                  setval_X(chi_transport(3), chi(3)) )
 
-    if ( geometry == geometry_spherical ) then
+    if ( mesh%geometry() == geometry_spherical .and.                           &
+         mesh%topology() /= topology_periodic ) then
+      ! Determine presence of dateline by checking if the range of longitudes
+      ! is close to 2*pi. This won't work for channel domains
       call get_field_minmax(chi(1), chi1_min, chi1_max)
-      if ( chi1_max - chi1_min > PI ) then
-        threshold = 0.5_r_def * (chi1_min + chi1_max)
+      if ( chi1_max - chi1_min > 1.9_r_def*PI ) then
+        ! Adjust any longitude to east of dateline, adding 2*pi
+        ! Determine threshold based on convention (-pi, pi) or (0, 2*pi)
+        if (chi1_max > 1.5_r_def*PI) then
+          ! Convention is (0, 2*pi), east of dateline values will be ~ 0 and
+          ! adjusted to be > 2*pi. Set threshold to pi (midpoint of range)
+          threshold = PI
+        else
+          ! Convention is (-pi, pi), east of dateline values will be < -pi and
+          ! adjusted to be > pi. Set threshold to 0 (midpoint of range)
+          threshold = 0.0_r_def
+        end if
         call invoke( shift_longitude_kernel_type(chi_transport(1), chi(1),     &
                                                  threshold) )
       end if
