@@ -1,9 +1,8 @@
-import re
 import sys
 
 from metomi.rose.upgrade import MacroUpgrade  # noqa: F401
 
-from .version31_32 import *
+from .version32_33 import *
 
 
 class UpgradeError(Exception):
@@ -21,34 +20,24 @@ class UpgradeError(Exception):
 
 """
 Copy this template and complete to add your macro
+
 class vnXX_txxx(MacroUpgrade):
     # Upgrade macro for <TICKET> by <Author>
+
     BEFORE_TAG = "vnX.X"
     AFTER_TAG = "vnX.X_txxx"
+
     def upgrade(self, config, meta_config=None):
         # Add settings
         return config, self.reports
 """
 
-class vn32_t709(MacroUpgrade):
-    """Upgrade macro for ticket #709 by Ian Boutle."""
 
-    BEFORE_TAG = "vn3.2"
-    AFTER_TAG = "vn3.2_t709"
-
-    def upgrade(self, config, meta_config=None):
-        # Commands From: rose-meta/um-microphysics
-        self.add_setting(
-            config, ["namelist:microphysics", "casim_activation"], "'fixed'"
-        )
-
-        return config, self.reports
-
-class vn32_t241(MacroUpgrade):
+class vn33_t241(MacroUpgrade):
     # Upgrade macro for Issue#241 by Mike Whitall
 
-    BEFORE_TAG = "vn3.2_t709"
-    AFTER_TAG = "vn3.2_t241"
+    BEFORE_TAG = "vn3.3"
+    AFTER_TAG = "vn3.3_t241"
 
     def upgrade(self, config, meta_config=None):
         # Add settings
