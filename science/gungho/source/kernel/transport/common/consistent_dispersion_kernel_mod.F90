@@ -40,7 +40,7 @@ type, public, extends(kernel_type) :: consistent_dispersion_kernel_type
        arg_type(GH_FIELD, GH_INTEGER, GH_READ,  ANY_DISCONTINUOUS_SPACE_3), &
        arg_type(GH_FIELD, GH_INTEGER, GH_READ,  ANY_DISCONTINUOUS_SPACE_3), &
        ! NB: dA_prime and dA_shifted are in W2, but the other fluxes may be in
-       ! W2H, so they need their own DoF-maps
+       ! W2H, so they need their own function space metadata
        arg_type(GH_FIELD, GH_REAL,    GH_READ,  ANY_SPACE_5),               &
        arg_type(GH_FIELD, GH_REAL,    GH_READ,  ANY_SPACE_4)                &
        /)
@@ -146,8 +146,7 @@ subroutine consistent_dispersion_code( nlayers_shifted,    &
 
     ! No contributions to bottom or top layers, so loop over internal layers
     do k = 1, nlayers_shifted - 2
-      ! Divide by face area on the prime mesh, and multiply by that on the
-      ! shifted mesh
+      ! Divide by face area on prime mesh, and multiply by area on shifted mesh
       flux_X_correction(map_w2_shifted(face)+k) =                              &
         theta_factor(map_w2_shifted(face)+k)                                   &
         * real(dA_shifted(map_dA_shifted(face)+k), r_tran)                     &

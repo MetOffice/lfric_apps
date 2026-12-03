@@ -1,11 +1,12 @@
 !-----------------------------------------------------------------------------
-! (c) Crown copyright 2023 Met Office. All rights reserved.
+! (c) Crown copyright Met Office. All rights reserved.
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
+! Some of the content of this file has been produced with the assistance of
+! Met Office GitHub Copilot Enterprise.
 !-----------------------------------------------------------------------------
 
-!> Test the theta_dispersion_factor_centred_kernel
-!>
+! Test the theta_dispersion_factor_centred_kernel
 module theta_dispersion_factor_centred_kernel_mod_test
 
 
@@ -56,7 +57,6 @@ contains
     ! Fields
     real(r_tran), dimension(undf_wt) :: theta
     real(r_tran), dimension(undf_wt) :: dtheta
-    real(r_def),  dimension(undf_wt) :: height_wt
     real(r_tran), dimension(undf_wt) :: dtheta_answer
 
     integer(i_def) :: j, k
@@ -71,11 +71,6 @@ contains
     ! Set up initial fields
     ! ------------------------------------------------------------------------ !
 
-    ! Uniform height
-    do k = 0, nlayers
-      height_wt(k+1) = real(k, r_def)*deltaz
-    end do
-
     ! Theta varies linearly with height
     do k = 0, nlayers
       theta(k+1) = real(k, r_tran)*dtheta_dz*deltaz + theta0
@@ -84,7 +79,6 @@ contains
     call theta_dispersion_factor_centred_code( nlayers,      &
                                                dtheta,       &
                                                theta,        &
-                                               height_wt,    &
                                                logspace,     &
                                                ndf_wt,       &
                                                undf_wt,      &
