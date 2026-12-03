@@ -4,8 +4,7 @@
 ! under which the code may be used.
 !-------------------------------------------------------------------------------
 ! Some content in this file was generated or refactored with assistance from
-! - Met Office Claude Code via AI Foundry (Opus 5); PR #692
-! - Met Office Claude Code via AI Foundry (Opus 5); PR #676
+! - Met Office Claude Code via AI Foundry (Opus 5); PR #676, #692
 !-------------------------------------------------------------------------------
 !> @brief Processes diagnostics for comorph_alg
 
@@ -97,7 +96,7 @@ module comorph_diags_mod
                       subreg_liq_rhl_flag,         &
                       subreg_mph_rhl_flag,         &
                       subreg_icr_rhl_flag,         &
-                      massflux_down_half_flag, &
+                      massflux_down_half_flag,     &
                       cloud_base_icao_height_flag, &
                       cloud_top_icao_height_flag,  &
                       lowest_cloud_base_icao_height_flag, &
@@ -183,7 +182,7 @@ contains
                                           subreg_liq_rhl,         &
                                           subreg_mph_rhl,         &
                                           subreg_icr_rhl,         &
-                                          massflux_down_half, &
+                                          massflux_down_half,     &
                                           cloud_base_icao_height, &
                                           cloud_top_icao_height,  &
                                           lowest_cloud_base_icao_height, &
@@ -266,7 +265,7 @@ contains
                                          subreg_liq_rhl,          &
                                          subreg_mph_rhl,          &
                                          subreg_icr_rhl,          &
-                                         massflux_down_half, &
+                                         massflux_down_half,      &
                                          cloud_base_icao_height,  &
                                          cloud_top_icao_height,   &
                                          lowest_cloud_base_icao_height, &
@@ -329,7 +328,7 @@ contains
 
     par_radius_down_flag = init_diag(par_radius_down, &
                                      'convection__par_radius_down')
-    if (par_radius_down_flag) call invoke( setval_c(par_radius_down,           &
+    if (par_radius_down_flag) call invoke( setval_c(par_radius_down,          &
                                                     0.0_r_def) )
 
     freq_up_flag = init_diag(freq_up, 'convection__freq_up')
@@ -516,24 +515,24 @@ contains
     turb_radius_flag = init_diag(turb_radius, 'convection__turb_radius')
     if (turb_radius_flag) call invoke( setval_c(turb_radius, 0.0_r_def) )
 
-    subreg_dry_frac_flag = init_diag(subreg_dry_frac,                          &
+    subreg_dry_frac_flag = init_diag(subreg_dry_frac,                         &
                                      'convection__subreg_dry_frac')
-    if (subreg_dry_frac_flag) call invoke( setval_c(subreg_dry_frac,           &
+    if (subreg_dry_frac_flag) call invoke( setval_c(subreg_dry_frac,          &
                                                     0.0_r_def) )
 
-    subreg_liq_frac_flag = init_diag(subreg_liq_frac,                          &
+    subreg_liq_frac_flag = init_diag(subreg_liq_frac,                         &
                                      'convection__subreg_liq_frac')
-    if (subreg_liq_frac_flag) call invoke( setval_c(subreg_liq_frac,           &
+    if (subreg_liq_frac_flag) call invoke( setval_c(subreg_liq_frac,          &
                                                     0.0_r_def) )
 
-    subreg_mph_frac_flag = init_diag(subreg_mph_frac,                          &
+    subreg_mph_frac_flag = init_diag(subreg_mph_frac,                         &
                                      'convection__subreg_mph_frac')
-    if (subreg_mph_frac_flag) call invoke( setval_c(subreg_mph_frac,           &
+    if (subreg_mph_frac_flag) call invoke( setval_c(subreg_mph_frac,          &
                                                     0.0_r_def) )
 
-    subreg_icr_frac_flag = init_diag(subreg_icr_frac,                          &
+    subreg_icr_frac_flag = init_diag(subreg_icr_frac,                         &
                                      'convection__subreg_icr_frac')
-    if (subreg_icr_frac_flag) call invoke( setval_c(subreg_icr_frac,           &
+    if (subreg_icr_frac_flag) call invoke( setval_c(subreg_icr_frac,          &
                                                     0.0_r_def) )
 
     subreg_dry_t_flag = init_diag(subreg_dry_t, 'convection__subreg_dry_t')
@@ -560,25 +559,25 @@ contains
     subreg_icr_q_flag = init_diag(subreg_icr_q, 'convection__subreg_icr_q')
     if (subreg_icr_q_flag) call invoke( setval_c(subreg_icr_q, 0.0_r_def) )
 
-    subreg_dry_rhl_flag = init_diag(subreg_dry_rhl,                            &
+    subreg_dry_rhl_flag = init_diag(subreg_dry_rhl,                           &
                                     'convection__subreg_dry_rhl')
     if (subreg_dry_rhl_flag) call invoke( setval_c(subreg_dry_rhl, 0.0_r_def) )
 
-    subreg_liq_rhl_flag = init_diag(subreg_liq_rhl,                            &
+    subreg_liq_rhl_flag = init_diag(subreg_liq_rhl,                           &
                                     'convection__subreg_liq_rhl')
     if (subreg_liq_rhl_flag) call invoke( setval_c(subreg_liq_rhl, 0.0_r_def) )
 
-    subreg_mph_rhl_flag = init_diag(subreg_mph_rhl,                            &
+    subreg_mph_rhl_flag = init_diag(subreg_mph_rhl,                           &
                                     'convection__subreg_mph_rhl')
     if (subreg_mph_rhl_flag) call invoke( setval_c(subreg_mph_rhl, 0.0_r_def) )
 
-    subreg_icr_rhl_flag = init_diag(subreg_icr_rhl,                            &
+    subreg_icr_rhl_flag = init_diag(subreg_icr_rhl,                           &
                                     'convection__subreg_icr_rhl')
     if (subreg_icr_rhl_flag) call invoke( setval_c(subreg_icr_rhl, 0.0_r_def) )
 
-    massflux_down_half_flag = init_diag(massflux_down_half,                    &
+    massflux_down_half_flag = init_diag(massflux_down_half,                   &
                                         'convection__massflux_down_half')
-    if (massflux_down_half_flag) call invoke( setval_c(massflux_down_half,     &
+    if (massflux_down_half_flag) call invoke( setval_c(massflux_down_half,    &
                                                        0.0_r_def) )
 
     if ( LPROF ) call stop_timing( id, 'diags.comorph' )
@@ -682,7 +681,7 @@ contains
                                     subreg_liq_rhl,         &
                                     subreg_mph_rhl,         &
                                     subreg_icr_rhl,         &
-                                    massflux_down_half, &
+                                    massflux_down_half,     &
                                     cloud_base_icao_height, &
                                     cloud_top_icao_height,  &
                                     lowest_cloud_base_icao_height, &
@@ -790,7 +789,7 @@ contains
                                        subreg_liq_rhl,         &
                                        subreg_mph_rhl,         &
                                        subreg_icr_rhl,         &
-                                       massflux_down_half, &
+                                       massflux_down_half,     &
                                        cloud_base_icao_height, &
                                        cloud_top_icao_height,  &
                                        lowest_cloud_base_icao_height, &
