@@ -621,16 +621,26 @@ contains
   subroutine compute_chi_transport(mesh)
 
     use shift_longitude_kernel_mod, only: shift_longitude_kernel_type
+    use coord_transform_mod,        only: xyz2llr, llr2xyz
+    use sci_chi_transform_mod,      only: get_inverse_mesh_rotation_matrix,    &
+                                          get_to_rotate
 
     implicit none
 
     type(mesh_type), pointer, intent(in) :: mesh
 
+    type(local_mesh_type),     pointer :: local_mesh
     type(field_type),          pointer :: chi(:)
     type(field_type),          pointer :: chi_transport(:)
     type(function_space_type), pointer :: chi_fs
-    real(kind=r_def)                   :: chi1_min, chi1_max, threshold
-    integer(tik)                       :: id
+    real(kind=r_def)                   :: chi1_min, chi1_max
+    real(kind=r_def)                   :: domain_extents(2, 4)
+    real(kind=r_def)                   :: xyz(3)
+    real(kind=r_def)                   :: min_native_lon, max_native_lon
+    real(kind=r_def)                   :: lat_dummy, r_dummy
+    real(kind=r_def)                   :: inverse_rot_matrix(3,3)
+    logical(kind=l_def)                :: to_rotate
+    integer(kind=tik)                  :: id
 
     if ( LPROF ) call start_timing( id, 'runtime_constants.transport' )
 
@@ -652,20 +662,43 @@ contains
       ! Determine presence of dateline by checking if the range of longitudes
       ! is close to 2*pi. This won't work for channel domains
       call get_field_minmax(chi(1), chi1_min, chi1_max)
+
       if ( chi1_max - chi1_min > 1.9_r_def*PI ) then
-        ! Adjust any longitude to east of dateline, adding 2*pi
-        ! Determine threshold based on convention (-pi, pi) or (0, 2*pi)
-        if (chi1_max > 1.5_r_def*PI) then
-          ! Convention is (0, 2*pi), east of dateline values will be ~ 0 and
-          ! adjusted to be > 2*pi. Set threshold to pi (midpoint of range)
-          threshold = PI
-        else
-          ! Convention is (-pi, pi), east of dateline values will be < -pi and
-          ! adjusted to be > pi. Set threshold to 0 (midpoint of range)
-          threshold = 0.0_r_def
+        ! Find the longitude of the western edge of the domain, in the *native*
+        ! coordinate system. This means rotating the mesh back to the coords
+        ! used to create the mesh (and not the physical coordinates that the
+        ! mesh now represents)
+        local_mesh => mesh%get_local_mesh()
+        domain_extents = local_mesh%get_global_domain_extents()
+        to_rotate = get_to_rotate()
+        inverse_rot_matrix = get_inverse_mesh_rotation_matrix()
+
+        ! First point in domain extents is south-west corner
+        call llr2xyz(domain_extents(1, 1), domain_extents(2, 1), 1.0_r_def,    &
+                     xyz(1), xyz(2), xyz(3))
+        if (to_rotate) then
+          xyz = matmul(inverse_rot_matrix, xyz)
         end if
+        call xyz2llr(xyz(1), xyz(2), xyz(3), min_native_lon, lat_dummy, r_dummy)
+
+        ! Check for channel domains
+        ! Second point in domain extents is south-east corner
+        call llr2xyz(domain_extents(1, 2), domain_extents(2, 2), 1.0_r_def,    &
+                     xyz(1), xyz(2), xyz(3))
+        if (to_rotate) then
+          xyz = matmul(inverse_rot_matrix, xyz)
+        end if
+        call xyz2llr(xyz(1), xyz(2), xyz(3), max_native_lon, lat_dummy, r_dummy)
+
+        if (max_native_lon - min_native_lon > 1.9_r_def*PI) then
+          call log_event('Native wind transport not implemented for ' //       &
+                         'LAM domains which span close to or more than ' //    &
+                         '2*pi radians', LOG_LEVEL_ERROR)
+        end if
+
+        ! Adjust any longitude less than minimum native longitude, adding 2*pi
         call invoke( shift_longitude_kernel_type(chi_transport(1), chi(1),     &
-                                                 threshold) )
+                                                 min_native_lon) )
       end if
     end if
 
