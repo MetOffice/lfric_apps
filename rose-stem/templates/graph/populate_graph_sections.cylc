@@ -273,7 +273,7 @@
         {% endif %}
         {% do graph_sections.append([
             application_run_task,
-            checksum_task~"?"]) %}
+            checksum_task]) %}
     {% endif %}
     {% if full_kgo %}
         {% set full_kgo_task = "kgo_compare_"~

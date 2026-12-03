@@ -87,19 +87,6 @@
     {% endif %}
 {% endfor %}
 
-{# If any kgo task fails, run the check_kgo_groups script #}
-{# to check appropriate groups have been run #}
-{# Note: the ? indicates an optional output #}
-{# Only do this at meto #}
-{% if SITE == "meto" and running_kgo.bool %}
-    {% do graph_sections.append([
-        "KGO_CHECKS:fail-any?",
-        "kgo_groups_checker"]) %}
-    {% if "kgo_groups_checker" not in tasks_to_run %}
-        {% do tasks_to_run.update({"kgo_groups_checker": {} }) %}
-    {% endif %}
-{% endif %}
-
 
 {# Set Housekeeping task if housekeeping is true - default value #}
 {# One housekeeping task per platform being run on #}
