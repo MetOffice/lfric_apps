@@ -766,7 +766,7 @@ subroutine casim_code( nlayers,                     &
     ! Update conv precip prognostic used for convective organisation.
     ! if using comorph, the prognostic is relaxed towards 3D total precip rate
     if ( l_conv_prog_precip .and. i_convection_vn == i_cv_comorph ) then
-      decay_amount = min( real(timestep/tau_conv_prog_precip, kind=r_def),
+      decay_amount = min( real(timestep/tau_conv_prog_precip, kind=r_def),     &
                           1.0_r_def )
       do k = 1, nlayers
         conv_prog_precip(map_wth(1)+k)                                         &
