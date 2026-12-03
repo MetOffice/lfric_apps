@@ -78,12 +78,10 @@ integer, parameter, public :: um_r = real_umphys
 
 ! define the integer precision to use for calling UM subroutines,
 ! e.g. qsat_wat
-integer            :: um_integer_example
-integer, parameter, public :: um_i = kind( um_integer_example )
+integer, parameter, public :: um_i = kind( 0 )
 
 ! define the default logical type used in the UM
-logical            :: um_logical_example
-integer, parameter, public :: um_l = kind( um_logical_example )
+integer, parameter, public :: um_l = kind( .true. )
 
 !=============================================================================
 ! MINPACK default real, integer and logical definitions

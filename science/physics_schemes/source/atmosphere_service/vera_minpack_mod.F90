@@ -324,7 +324,7 @@ type :: MinpackParameters
   real    (mr) :: epsilon_min                = epsilon_min_default
 end type MinpackParameters
 
-type(MinpackParameters), save :: minpack_parameters
+type(MinpackParameters), parameter :: minpack_parameters = MinpackParameters()
 
 ! value of zero as a real number
 real    (mr), parameter :: minpack_zero_real = 0.0_mr

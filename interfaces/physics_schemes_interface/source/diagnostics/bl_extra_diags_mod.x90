@@ -26,54 +26,7 @@ module bl_extra_diags_mod
 
   public :: output_diags_for_bl_extra
 
-  !> Whether the Vera scheme has yet been configured
-  logical( l_def ), save :: vera_configured = .false.
-
 contains
-
-  !> @brief Configure the Vera visibility scheme
-  !> @details Vera is driven entirely from the module data in vera_global_mod.
-  !> The UM sets that data from the run_vera namelist; there is no equivalent
-  !> namelist here, so the settings that differ from the vera_global_mod
-  !> defaults are applied once, from the algorithm layer, before the kernel is
-  !> ever entered. The values are those of the UM's operational configuration.
-  !> Note that Vera's runtime is proportional to n_noise and to (n_rd*n_b0)**2,
-  !> so the module defaults for n_rd and n_b0 are far too expensive to use for
-  !> a per-column diagnostic.
-  subroutine configure_vera()
-
-    use aerosol_config_mod, only: murk_visibility
-    use vera_kind_mod,      only: wp => vera_real
-    use vera_global_mod,    only: vera_aerosol, vera_flag, &
-                                  vera_noise_control, vera_phantom
-
-    implicit none
-
-    if ( vera_configured ) return
-
-    vera_flag%vera_scheme_flag = vera_flag%vera_scheme_flag_on
-
-    ! use the MURK aerosol where it is available, otherwise fall through to
-    ! the background aerosol mass mixing ratio
-    if ( murk_visibility ) then
-      vera_aerosol%aerosol_source = vera_aerosol%aerosol_source_murk
-    else
-      vera_aerosol%aerosol_source = vera_aerosol%aerosol_source_background
-    end if
-
-    ! number of synthetic noise perturbations of the meteorological inputs
-    vera_noise_control%n_noise = 5
-
-    ! size of the phantom aerosol population: n_rd particle sizes by n_b0
-    ! hygroscopicities, spanning the hygroscopicity range [b0_min, b0_max]
-    vera_phantom%n_rd   = 2
-    vera_phantom%n_b0   = 1
-    vera_phantom%b0_max = 0.2_wp
-    vera_phantom%b0_min = 0.1_wp
-
-    vera_configured = .true.
-
-  end subroutine configure_vera
 
   !> @brief Output extra BL diagnostics
   !> @param[in]     derived_fields           Collection of derived fields
@@ -249,10 +202,6 @@ contains
       'surface__visibility_with_dust')
     vis_no_precip_flag = init_diag(visibility_no_precip, &
       'surface__visibility_no_precip')
-
-    ! Vera is driven from module data, which must be set up before the kernel
-    ! is entered
-    if (any_vera_flag) call configure_vera()
 
     if ( thermal_speed_flag .or.                                               &
          wind_gust_flag .or. scale_dep_wind_gust_flag .or.                     &
