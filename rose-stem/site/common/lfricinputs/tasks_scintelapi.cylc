@@ -37,6 +37,7 @@
 
 {% endif %}
 
+{# Set default values for scintelapi tasks #}
 {% if task_dict %}
     {% if "calliper_timings" not in task_dict %}
         {% do task_dict.update({"calliper_timings": "false"}) %}
