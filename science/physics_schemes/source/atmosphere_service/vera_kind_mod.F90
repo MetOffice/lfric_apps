@@ -68,9 +68,6 @@ integer, parameter, public :: vera_i32 = selected_int_kind( 8 )
 ! [-9223372036854775808, -9223372036854775807]
 integer, parameter, public :: vera_i64 = selected_int_kind( 16 )
 
-! define a logical type
-logical (kind=4), public   :: vera_logical_flag4
-
 !=============================================================================
 ! UM real, integer and logical definitions - use the compiler defaults
 !=============================================================================

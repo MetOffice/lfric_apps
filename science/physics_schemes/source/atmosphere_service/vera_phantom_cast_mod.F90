@@ -429,7 +429,7 @@ real    (wp)             :: b0_pdf(1:n_b0)
 ! b0 = [b0_min, b0_max], rd = [rd_min, rd_max]
 ! set this to zero, i.e. no chance of a particle outside of the
 ! specified ranges
-real    (wp)             :: boundless = vera_constants%zero
+real    (wp), parameter  :: boundless = vera_constants%zero
 
 ! DrHook variables
 integer (kind=jpim), parameter :: zhook_in  = 0 ! DrHook tracing entry
@@ -542,7 +542,7 @@ real    (wp)                        :: b0_pdf_use( size( b0 ) )
 ! b0 = [b0_min, b0_max], rd = [rd_min, rd_max]
 ! set this to zero, i.e. no chance of a particle outside of the
 ! specified ranges
-real    (wp)                        :: boundless = vera_constants%zero
+real    (wp), parameter             :: boundless = vera_constants%zero
 
 ! DrHook variables
 integer (kind=jpim), parameter :: zhook_in  = 0 ! DrHook tracing entry

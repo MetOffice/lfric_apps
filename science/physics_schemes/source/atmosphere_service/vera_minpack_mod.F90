@@ -668,7 +668,7 @@ integer (mi)                 :: iter
 integer (mi)                 :: iwa(minpack_one_int)
 
 ! dummy argument used to call MinpackQrfac
-integer (mi)                 :: l_one = minpack_one_int
+integer (mi), parameter      :: l_one = minpack_one_int
 
 ! counts failed iterations
 integer (mi)                 :: ncfail

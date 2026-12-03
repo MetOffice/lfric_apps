@@ -189,7 +189,7 @@ integer (wi)              :: tam
 integer (wi)              :: iarg
 
 ! maximum allowed value of the seed to prevent numerical overflow
-integer (wi)   :: ihuge = huge(iarg)
+integer (wi), parameter :: ihuge = huge(iarg)
 integer (wi)   :: max_iarg
 
 ! first attempt seed
@@ -853,7 +853,7 @@ real    (wp) :: use_lower_bound
 integer (wi) :: n_numbers
 
 ! how many loops have been done to try and fill the randon number list?
-integer (wi) :: n_loops = zero_i
+integer (wi) :: n_loops
 
 ! how many random numbers in the trial list are in the required range?
 integer (wi) :: n_in_range
