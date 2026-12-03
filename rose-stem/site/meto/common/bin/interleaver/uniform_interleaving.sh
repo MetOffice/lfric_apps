@@ -20,15 +20,15 @@ function validate_interleaving_settings () {
         local -n EXEC_OMP_NUM_THREADS="${OMP_NUM_THREADS_VAR}"
         local -n EXEC_RANK_DEPTH="${RANK_DEPTH_VAR}"
 
-        # Check that OMP_NUM_THREADS divides RANKS_PER_NODE exactly
-        if (( (EXEC_RANKS_PER_NODE * EXEC_RANK_DEPTH) % EXEC_OMP_NUM_THREADS != 0 )); then
-            echo "LFRIC LAUNCHER ERROR: ${OMP_NUM_THREADS_VAR} must divide ${RANKS_PER_NODE_VAR} x ${EXEC_RANK_DEPTH_VAR} exactly when using \"uniform\" interleaving" >&2
-            exit 1
-        fi
-
         # Check that rank depth is not smaller than the thread count
         if (( EXEC_OMP_NUM_THREADS > EXEC_RANK_DEPTH )); then
             echo "LFRIC LAUNCHER ERROR: ${OMP_NUM_THREADS_VAR} must not exceed ${RANK_DEPTH_VAR} when using \"uniform\" interleaving" >&2
+            exit 1
+        fi
+
+        # Check that OMP_NUM_THREADS divides RANKS_PER_NODE exactly
+        if (( (EXEC_RANKS_PER_NODE * EXEC_RANK_DEPTH) % EXEC_OMP_NUM_THREADS != 0 )); then
+            echo "LFRIC LAUNCHER ERROR: ${OMP_NUM_THREADS_VAR} must divide ${RANKS_PER_NODE_VAR} x ${EXEC_RANK_DEPTH_VAR} exactly when using \"uniform\" interleaving" >&2
             exit 1
         fi
 
