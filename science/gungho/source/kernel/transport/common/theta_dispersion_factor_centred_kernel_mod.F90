@@ -64,7 +64,6 @@ contains
 subroutine theta_dispersion_factor_centred_code( nlayers,    &
                                                  dtheta,     &
                                                  theta,      &
-                                                 height_wt,  &
                                                  logspace,   &
                                                  ndf_wt,     &
                                                  undf_wt,    &

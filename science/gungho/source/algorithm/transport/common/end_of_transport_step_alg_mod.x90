@@ -592,17 +592,17 @@ contains
 
       if ( theta_dispersion_correction == theta_dispersion_correction_original ) then
         ! Original behaviour has no face area scaling, so use dA = 1
-        dA_prime => get_dA_at_w2(prime_extrusion_mesh)
+        dA_prime => get_dA_at_w2(config, prime_extrusion_mesh)
         call dA_prime_unity%initialise( dA_prime%get_function_space() )
-        dA_shifted => get_dA_at_w2(shifted_mesh)
+        dA_shifted => get_dA_at_w2(config, shifted_mesh)
         call dA_shifted_unity%initialise( dA_shifted%get_function_space() )
         call invoke( setval_c(dA_prime_unity, 1.0_r_def) )
         call invoke( setval_c(dA_shifted_unity, 1.0_r_def) )
         dA_prime => dA_prime_unity
         dA_shifted => dA_shifted_unity
       else
-        dA_prime => get_dA_at_w2(prime_extrusion_mesh)
-        dA_shifted => get_dA_at_w2(shifted_mesh)
+        dA_prime => get_dA_at_w2(config, prime_extrusion_mesh)
+        dA_shifted => get_dA_at_w2(config, shifted_mesh)
       end if
 
       call invoke( setval_c(flux_correction, 0.0_r_tran),                      &
