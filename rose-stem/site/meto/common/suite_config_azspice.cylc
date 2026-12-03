@@ -3,6 +3,8 @@
 {# The file LICENCE, distributed with this code, contains details of the terms #}
 {# under which the code may be used. #}
 {# ########################################################################### #}
+{# Some content in this file was generated or refactored with assistance from #}
+{# -  Met Office Github Copilot Enterprise (Claude Opus 5.5) #}
 {% do LOG.debug("Entered site/meto/common/suite_config_azspice.cylc") %}
 
 {% set azspice_base = 'umask 0022 ; '~
@@ -19,6 +21,11 @@
 {% set azspice_scitools = 'module load scitools/production-os48-1' %}
 
 {% set azspice_tech = 'module load lfric/vn3.3' %}
+
+    [[AZSPICE_DATA]]
+        platform = spice
+        [[[environment]]]
+            BIG_DATA_DIR = '/data/users/lfricadmin/data'
 
     [[AZSPICE_BASE]]
         platform = spice
@@ -40,7 +47,6 @@
     [[AZSPICE_RUN]]
         [[[environment]]]
             ROSE_LAUNCHER_ULIMIT_OPTS = -s unlimited
-            BIG_DATA_DIR = '/data/users/lfricadmin/data'
             TARGET_PLATFORM = 'meto-azspice'
             RUN_METHOD = mpiexec
         [[[directives]]]
@@ -71,11 +77,11 @@
         {{ generate_script("pre-script", [azspice_base, azspice_compiler_gnu]) }}
 
     [[AZSPICE_RUN_GNU]]
-        inherit=AZSPICE_BASE,AZSPICE_RUN,AZSPICE_GNU
+        inherit=AZSPICE_BASE,AZSPICE_RUN,AZSPICE_DATA,AZSPICE_GNU
         {{ generate_script("pre-script", [azspice_base, azspice_compiler_gnu, azspice_run]) }}
 
     [[AZSPICE_RUN_VERNIER-GNU]]
-        inherit=AZSPICE_BASE,AZSPICE_RUN,AZSPICE_GNU
+        inherit=AZSPICE_BASE,AZSPICE_RUN,AZSPICE_DATA,AZSPICE_GNU
         {{ generate_script("pre-script", [azspice_base, azspice_compiler_gnu, azspice_run]) }}
 
     [[AZSPICE_MESH]]
@@ -115,7 +121,7 @@
         inherit=AZSPICE_TECH
 
     [[AZSPICE_WEIGHTS]]
-        inherit = AZSPICE_BASE
+        inherit = AZSPICE_BASE,AZSPICE_DATA
         {{ generate_script("pre-script", ["module purge",
                                           azspice_scitools,
                                           "module load um_tools/2025.10.1/openmp",

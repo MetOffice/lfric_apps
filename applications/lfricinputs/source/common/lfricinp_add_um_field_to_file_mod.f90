@@ -3,6 +3,8 @@
 ! For further details please refer to the file LICENCE
 ! which you should have received as part of this distribution.
 ! *****************************COPYRIGHT*******************************
+! Some content in this file was generated or refactored with assistance from
+! - Met Office Github Copilot Enterprise (Claude Opus 5.5)
 module lfricinp_add_um_field_to_file_mod
 
 ! Intrinsic modules
@@ -167,7 +169,13 @@ lookup_real_tmp(bdx) = real_constants(rh_deltaEW)
 lookup_real_tmp(bdy) = real_constants(rh_deltaNS)
 
 
-lookup_int(lbpack) = 2 ! Currently only support 32 bit packing
+! 32 bit packing is only valid for real fields; integer and logical
+! fields must be written unpacked
+if (get_stashmaster_item(stashcode, datat) == 1) then
+  lookup_int(lbpack) = 2
+else
+  lookup_int(lbpack) = 0
+end if
 lookup_int(lbrel) = 3 ! UM version 8.1 onwards
 lookup_int(lbfc) = get_stashmaster_item(stashcode, ppfc) ! field code
 lookup_int(lbcfc) = 0  ! Always set to 0 for UM files
@@ -383,10 +391,10 @@ select case (get_stashmaster_item(stashcode, datat)) ! Which datatype?
 case(1) ! Real
   allocate(um_file%fields(i_field)%rdata(lookup_int(lbnpt), &
                                          lookup_int(lbrow)))
-case(2) ! Integer
+case(2, 3) ! Integer or logical (shumlib stores logicals as integers)
   allocate(um_file%fields(i_field)%idata(lookup_int(lbnpt), &
                                          lookup_int(lbrow)))
-case DEFAULT  ! Logical and others
+case DEFAULT
   write(log_scratch_space, '(A,I0,A)') "Datatype: ", &
        get_stashmaster_item(stashcode, datat), " not supported"
   call log_event(log_scratch_space, LOG_LEVEL_ERROR)
