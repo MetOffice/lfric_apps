@@ -165,6 +165,19 @@ def make_figures(filein, plotpath, fields, vertical_spacing, lid, n_full,
             x = np.around(cube.coord('longitude').points, decimals=5)
             y = np.around(cube.coord('latitude').points, decimals=5)
 
+            # This script is also used for limited-area domains
+            # We might need to handle domains crossing the dateline, by shifting
+            # the longitude to be continuous
+            # Detect this case by looking for gaps in the longitude values of
+            # greater than 10 degrees
+            x_unique = np.unique(x)
+            interior_gap = np.amax(np.diff(x_unique))
+            wrap_gap = x_unique[0] - x_unique[-1] + 360.0
+            crosses_dateline = (interior_gap > wrap_gap and interior_gap > 10.0)
+            # shift longitudes
+            if crosses_dateline:
+                x = np.where(x < 0.0, x + 360.0, x)
+
             xmin = np.amin(x)
             xmax = np.amax(x)
             ymin = np.amin(y)
@@ -222,12 +235,13 @@ def make_figures(filein, plotpath, fields, vertical_spacing, lid, n_full,
                     x1, x2 = np.meshgrid(xi, zi)
                     x3 = plot_data[plot_lat, :, :].T
                     plt.title([field, direction, ' lat = ',
-                               yi[plot_lat]*360./np.real(nx)])
+                               yi[plot_lat]])
                 if direction == 'yz':
                     x1, x2 = np.meshgrid(yi, zi)
                     x3 = plot_data[:, plot_long, :].T
+                    # Ensure longitude is appropriately shifted
                     plt.title([field, direction, 'long = ',
-                               xi[plot_long]*360./np.real(nx)])
+                               (xi[plot_long] + 180.) % 360. - 180.])
                 if direction == 'xy':
                     x2, x1 = np.meshgrid(yi, xi)
                     x3 = plot_data[:, :, plot_level].T

@@ -46,7 +46,8 @@ module wind_transport_alg_mod
                                             tik, LPROF
   use transport_config_mod,           only: broken_w2_projection, &
                                             native_w2_wind_transport
-  use transport_constants_mod,        only: get_element_order_h_transport, &
+  use transport_constants_mod,        only: get_chi_transport,             &
+                                            get_element_order_h_transport, &
                                             get_element_order_v_transport
   use transport_controller_mod,       only: transport_controller_type
   use transport_enumerated_types_mod, only: equation_form_advective
@@ -107,6 +108,7 @@ contains
     type(field_type)                    :: w_wt_n, w_wt_inc, w_wt_np1
     type(field_type)                    :: u_w2_inc, u_w2b_inc, rhs_u_broken
     type(field_type),           pointer :: chi(:)
+    type(field_type),           pointer :: chi_transport(:)
     type(field_type),           pointer :: panel_id
     type(field_type),           pointer :: rmultiplicity_w2
     type(operator_type),        pointer :: mm_w2
@@ -123,7 +125,8 @@ contains
     integer(tik)                        :: id, id_to, id_from
     type(field_type)                    :: ones
     type(field_type),           pointer :: da
-    type(field_type)                    :: chi1_n, chi1_d, chi2_n, chi2_d, chi1_d_w2, chi2_d_w2
+    type(field_type)                    :: chi1_n, chi1_d, chi2_n, chi2_d
+    type(field_type)                    :: chi1_d_w2, chi2_d_w2
     integer(kind=i_def), parameter      :: stencil_depth = 1_i_def
     type(field_type)                    :: u_w2_inc_with_metrics
     type(integer_field_type), pointer   :: face_selector_ew
@@ -182,17 +185,18 @@ contains
 
           face_selector_ew => get_face_selector_ew(mesh)
           face_selector_ns => get_face_selector_ns(mesh)
+          chi_transport => get_chi_transport(mesh)
 
           dA => get_da_at_w2( config, mesh )
-          call invoke(setval_c(uv_w2h_n, 0.0_r_def),                    &
-                      split_w2_to_ws_kernel_type( uv_w2h_n, w_wt_n,     &
-                                                  wind_n, chi(3), dA,   &
-                                                  face_selector_ew,     &
+          call invoke(setval_c(uv_w2h_n, 0.0_r_def),                           &
+                      split_w2_to_ws_kernel_type( uv_w2h_n, w_wt_n,            &
+                                                  wind_n, chi_transport(3),    &
+                                                  dA, face_selector_ew,        &
                                                   face_selector_ns ) )
 
-          call transport_field( uv_w2h_np1, uv_w2h_n, transport_controller,   &
+          call transport_field( uv_w2h_np1, uv_w2h_n, transport_controller,    &
                                 transport_metadata )
-          call transport_field( w_wt_np1, w_wt_n, transport_controller,     &
+          call transport_field( w_wt_np1, w_wt_n, transport_controller,        &
                                 transport_metadata )
 
           w2_fs => function_space_collection%get_fs( mesh, k_h, k_v, W2 )
@@ -216,8 +220,10 @@ contains
             call invoke( setval_c( ones, 1.0_r_def ),                      &
                          setval_c( chi1_n, 0.0_r_def ) ,                   &
                          setval_c( chi2_n, 0.0_r_def ),                    &
-                         sample_field_kernel_type( chi1_n, ones, chi(1) ), &
-                         sample_field_kernel_type( chi2_n, ones, chi(2) ) )
+                         sample_field_kernel_type( chi1_n, ones,           &
+                                                   chi_transport(1) ),     &
+                         sample_field_kernel_type( chi2_n, ones,           &
+                                                   chi_transport(2) ) )
             call transport_field( chi1_d, chi1_n, transport_controller,    &
                                   transport_metadata )
             call transport_field( chi2_d, chi2_n, transport_controller,    &
@@ -250,7 +256,8 @@ contains
                                                     face_selector_ns),          &
                        apply_wind_metrics_kernel_type(                          &
                                        u_w2_inc_with_metrics,                   &
-                                       u_w2_inc, stencil_depth, da, chi,        &
+                                       u_w2_inc, stencil_depth, da,             &
+                                       chi_transport,                           &
                                        chi1_d_w2, chi2_d_w2,                    &
                                        geometry_is_spherical,                   &
                                        topology_is_periodic ),                  &

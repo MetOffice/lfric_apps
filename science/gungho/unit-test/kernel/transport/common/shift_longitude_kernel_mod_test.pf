@@ -1,0 +1,54 @@
+!-----------------------------------------------------------------------------
+! (C) Crown copyright Met Office. All rights reserved.
+! The file LICENCE, distributed with this code, contains details of the terms
+! under which the code may be used.
+! Some of the content of this file has been produced with the assistance of
+! Met Office GitHub Copilot Enterprise.
+!-----------------------------------------------------------------------------
+!> @brief  Test the functionality of shift_longitude_kernel_mod
+
+module shift_longitude_kernel_mod_test
+
+  use constants_mod, only: r_def, PI
+  use funit
+
+  implicit none
+
+  private
+  public :: test_all
+
+contains
+
+  !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+  @Test
+  subroutine test_all( )
+
+    use shift_longitude_kernel_mod, only: shift_longitude_code
+
+    implicit none
+
+    real(kind=r_def), parameter :: tol = 1.0e-12_r_def
+    real(kind=r_def), parameter :: threshold = 0.5_r_def
+    real(kind=r_def), parameter :: chi_below = -2.7_r_def
+    real(kind=r_def), parameter :: chi_above = 1.3_r_def
+
+    real(kind=r_def) :: chi_shifted
+
+    ! Value below threshold is shifted by 2*pi
+    chi_shifted = 0.0_r_def
+    call shift_longitude_code(chi_shifted, chi_below, threshold)
+    @assertEqual(chi_below + 2.0_r_def*PI, chi_shifted, tol)
+
+    ! Value above threshold is copied unchanged
+    chi_shifted = 0.0_r_def
+    call shift_longitude_code(chi_shifted, chi_above, threshold)
+    @assertEqual(chi_above, chi_shifted, tol)
+
+    ! Value equal to threshold is not shifted
+    chi_shifted = 0.0_r_def
+    call shift_longitude_code(chi_shifted, threshold, threshold)
+    @assertEqual(threshold, chi_shifted, tol)
+
+  end subroutine test_all
+
+end module shift_longitude_kernel_mod_test
