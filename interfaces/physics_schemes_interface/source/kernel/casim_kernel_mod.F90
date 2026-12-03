@@ -282,7 +282,7 @@ subroutine casim_code( nlayers,                     &
     use aerosol_extract_convert_mod, only: aerosol_extract_convert
     use casim_ukca_tracer_mod,      only: casim_ukca_tracer_column
 
-    use planet_constants_mod,       only: p_zero, kappa, planet_radius
+    use planet_constants_mod,       only: p_zero, kappa, planet_radius, lcrcp
     use water_constants_mod,        only: tm
 
     use micro_main,                 only: shipway_microphysics
