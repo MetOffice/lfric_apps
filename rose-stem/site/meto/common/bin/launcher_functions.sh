@@ -292,7 +292,7 @@ function utils::set_xios_options () {
         return
     fi
 
-    if [ "${RUN_METHOD}" = "mpiexec" ]; then
+    if [ "${RUN_METHOD}" = "mpiexec" ] && [ "${XIOS_SERVER_MODE}" = "True" ]; then
 
         if [ "${TARGET_PLATFORM}" = "meto-ex1a" ]; then
             if [ "${XIOS_NODES}" = "0" ]; then
@@ -311,7 +311,7 @@ function utils::set_xios_options () {
             fi
 
         elif [ "${TARGET_PLATFORM}" = "meto-azspice" ]; then
-            export XIOS_LAUNCHER_OPTS= ": -n ${XIOS_SERVER_RANKS} "
+            export XIOS_LAUNCHER_OPTS=": -n ${XIOS_SERVER_RANKS} "
             return
         fi
     fi
