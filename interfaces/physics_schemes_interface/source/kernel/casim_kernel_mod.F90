@@ -5,6 +5,7 @@
 !-----------------------------------------------------------------------------
 ! Some content in this file was generated or refactored with assistance from
 ! - Met Office Claude Code via AI Foundry (Opus 5); #709
+! - Met Office Github Copilot Enterprise
 !-----------------------------------------------------------------------------
 !> @brief Interface to CASIM microphysics scheme.
 
@@ -169,6 +170,10 @@ contains
 !> @param[in,out] ls_rain_3d          Large scale rain on model layers
 !> @param[in,out] ls_snow_3d          Large scale snow on model layers
 !> @param[in,out] ls_graup_3d         Large scale graupel on model layers
+!> @param[in,out] autoconv            Rain autoconversion rate (kg kg-1 s-1)
+!> @param[in,out] accretion           Rain accretion rate (kg kg-1 s-1)
+!> @param[in,out] rim_cry             Riming rate for ice crystals (kg kg-1 s-1)
+!> @param[in,out] rim_agg             Riming rate for ice aggregates (kg kg-1 s-1)
 !> @param[in,out] theta_inc           Increment to theta
 !> @param[in,out] cloud_drop_no_conc  In-cloud drop number for radiation
 !> @param[in,out] refl_tot            Total radar reflectivity for diagnostic

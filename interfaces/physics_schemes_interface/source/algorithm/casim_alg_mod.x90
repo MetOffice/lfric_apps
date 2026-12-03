@@ -308,6 +308,7 @@ contains
         call output_diags_for_casim(ls_rain, ls_snow, ls_graup,               &
                                     lsca_2d, refl_tot, refl_1km,              &
                                     ls_rain_3d, ls_snow_3d, ls_graup_3d,      &
+                                    autoconv, accretion, rim_cry, rim_agg,    &
                                     nl_mphys, nr_mphys, ni_mphys, ns_mphys,   &
                                     ng_mphys, exner_in_wth, theta_inc,        &
                                     dmr_mphys(imr_v),  dmr_mphys(imr_cl),     &
