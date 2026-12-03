@@ -346,7 +346,7 @@ subroutine mphys_code( nlayers, seg_len,            &
 
     real(r_um), parameter :: alt_1km = 1000.0_r_um ! metres
 
-    real(r_um) :: decay_amount  ! Used for relaxing conv_prog_precip
+    real(r_def) :: decay_amount  ! Used for relaxing conv_prog_precip
 
     logical, dimension(seg_len,1) :: land_sea_mask
 
@@ -804,13 +804,15 @@ subroutine mphys_code( nlayers, seg_len,            &
   ! Update conv precip prognostic used for convective organisation.
   ! if using comorph, the prognostic is relaxed towards 3D total precip rate
   if ( l_conv_prog_precip .and. i_convection_vn == i_cv_comorph ) then
-    decay_amount = min( timestep/tau_conv_prog_precip, 1.0 )
+    decay_amount = min( real(timestep/tau_conv_prog_precip, kind=r_def),
+                        1.0_r_def )
     do k = 1, nlayers
       do i = 1, seg_len
         conv_prog_precip(map_wth(1,i)+k)                                       &
-           = (1.0-decay_amount) * conv_prog_precip(map_wth(1,1)+k)             &
-           + decay_amount       * ( ls_rain3d(i,j,k)                           &
-                                  + ls_snow3d(i,j,k) )
+           = (1.0_r_def-decay_amount) * conv_prog_precip(map_wth(1,1)+k)       &
+           + decay_amount             * real( ls_rain3d(i,j,k)                 &
+                                            + ls_snow3d(i,j,k),                &
+                                              kind=r_def )
       end do
     end do
     do i = 1, seg_len

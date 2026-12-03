@@ -427,7 +427,7 @@ subroutine casim_code( nlayers,                     &
 
     real(r_um) :: t_work ! Local working temperature
     real(r_um) :: rrain, rsnow
-    real(r_um) :: decay_amount  ! Used for relaxing conv_prog_precip
+    real(r_def) :: decay_amount  ! Used for relaxing conv_prog_precip
     ! Scavenging rates, given in units of hr/mm
     real(r_um), parameter :: krain=2.0e-5_r_um, ksnow=2.0e-5_r_um
 
@@ -766,12 +766,14 @@ subroutine casim_code( nlayers,                     &
     ! Update conv precip prognostic used for convective organisation.
     ! if using comorph, the prognostic is relaxed towards 3D total precip rate
     if ( l_conv_prog_precip .and. i_convection_vn == i_cv_comorph ) then
-      decay_amount = min( timestep/tau_conv_prog_precip, 1.0 )
+      decay_amount = min( real(timestep/tau_conv_prog_precip, kind=r_def),
+                          1.0_r_def )
       do k = 1, nlayers
         conv_prog_precip(map_wth(1)+k)                                         &
-           = (1.0-decay_amount) * conv_prog_precip(map_wth(1)+k)               &
-           + decay_amount       * ( casdiags%rainfall_3d(1,1,k)                &
-                                  + casdiags%snowfall_3d(1,1,k) )
+           = (1.0_r_def-decay_amount) * conv_prog_precip(map_wth(1)+k)         &
+           + decay_amount             * real( casdiags%rainfall_3d(1,1,k)      &
+                                            + casdiags%snowfall_3d(1,1,k),     &
+                                              kind=r_def )
       end do
       conv_prog_precip(map_wth(1)+0) = conv_prog_precip(map_wth(1)+1)
     end if
