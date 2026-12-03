@@ -20,26 +20,23 @@ class UpgradeError(Exception):
 
 """
 Copy this template and complete to add your macro
-
 class vnXX_txxx(MacroUpgrade):
     # Upgrade macro for <TICKET> by <Author>
-
     BEFORE_TAG = "vnX.X"
     AFTER_TAG = "vnX.X_txxx"
-
     def upgrade(self, config, meta_config=None):
         # Add settings
         return config, self.reports
 """
 
+
 class vn33_t881(MacroUpgrade):
-    """Upgrade macro for LFRic Apps PR#881 by Ricky Wong."""
+    """Upgrade macro for ticket TTTT by Unknown."""
 
     BEFORE_TAG = "vn3.3"
     AFTER_TAG = "vn3.3_t881"
 
     def upgrade(self, config, meta_config=None):
-
         # Commands From: rose-meta/lfric-gungho
         choice_nml = "namelist:section_choice"
         iau_nml = "namelist:iau"
@@ -47,13 +44,11 @@ class vn33_t881(MacroUpgrade):
         iau_ainc_nml = "namelist:iau_ainc_io(.*)"
         iau_bcorr_nml = "namelist:iau_bcorr_io(.*)"
         iau = self.get_setting_value(config, [choice_nml, "iau"])
-
         if iau == ".false.":
             self.ignore_setting(config, [choice_nml, "iau_sst"], state="!!")
             self.ignore_setting(config, [choice_nml, "iau_surf"], state="!!")
             self.ignore_setting(config, [iau_nml], state="!!")
             self.ignore_setting(config, [iau_ainc_nml], state="!!")
-
         self.enable_setting(config, [iau_nml, "iau_ainc_multifile"])
         self.enable_setting(config, [iau_nml, "iau_mode"])
         self.enable_setting(config, [iau_nml, "iau_outerloop"])
@@ -64,7 +59,6 @@ class vn33_t881(MacroUpgrade):
         self.enable_setting(config, [iau_nml, "iau_ainc_multifile"])
         self.enable_setting(config, [iau_nml, "iau_use_addinf"])
         self.enable_setting(config, [iau_nml, "iau_use_bcorr"])
-
         if iau == ".false.":
             self.ignore_setting(config, [choice_nml, "iau_sst"], state="!!")
             self.ignore_setting(config, [choice_nml, "iau_surf"], state="!!")
@@ -72,21 +66,22 @@ class vn33_t881(MacroUpgrade):
             self.ignore_setting(config, [iau_ainc_nml], state="!!")
             self.ignore_setting(config, [iau_bcorr_nml], state="!!")
             self.ignore_setting(config, [iau_bcorr_nml], state="!!")
-
         use_bcorr_io = self.get_setting_value(
             config, [iau_nml, "iau_use_bcorr"]
         )
         if use_bcorr_io == ".false.":
             self.ignore_setting(config, [iau_bcorr_nml], state="!!")
-            self.ignore_setting(config, [iau_nml, "iau_tendency_bcorr"], state="!!")
-
+            self.ignore_setting(
+                config, [iau_nml, "iau_tendency_bcorr"], state="!!"
+            )
         use_addinf_io = self.get_setting_value(
             config, [iau_nml, "iau_use_addinf"]
         )
         if use_addinf_io == ".false.":
             self.ignore_setting(config, [iau_addinf_nml], state="!!")
-            self.ignore_setting(config, [iau_nml, "iau_tendency_addinf"], state="!!")
-
+            self.ignore_setting(
+                config, [iau_nml, "iau_tendency_addinf"], state="!!"
+            )
         use_ainc_io = self.get_setting_value(
             config, [iau_nml, "iau_ainc_multifile"]
         )
