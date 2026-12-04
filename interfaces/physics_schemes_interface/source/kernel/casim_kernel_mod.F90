@@ -527,7 +527,7 @@ subroutine casim_code( nlayers,                     &
                             rho_casim, w_casim, tke_casim,                    &
                             dz_casim,                                         &
                             cfliq_casim, cfice_casim, cfsnow_casim,           &
-                            cfrain_casim, cfgr_casim, fsd_l, fsd_r,           &
+                            cfrain_casim, cfgr_casim,                         &
     !!                input variables above  || in/out variables below
                             dqv_casim, dqc_casim,  dqr_casim, dnc_casim,      &
                             dnr_casim, dm3r_casim, dqi_casim, dqs_casim,      &
@@ -542,7 +542,8 @@ subroutine casim_code( nlayers,                     &
                             dact_insol_liq_casim, daccum_dust_mass,           &
                             daccum_dust_number,   dact_sol_number_casim,      &
                             dact_insol_number_casim,                          &
-                            ils, ile,  jls, jle )
+                            ils, ile,  jls, jle,                              &
+                            fsd_l=fsd_l, fsd_r=fsd_r )
 
     ! Update murk for scavenging washout
     if (murk_prognostic) then
