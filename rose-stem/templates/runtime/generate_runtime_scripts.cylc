@@ -90,15 +90,6 @@
         [[[environment]]]
             ROSE_PYTHONPATH = $PYTHONPATH
 
-{% elif "kgo_groups_checker" in task %}
-
-        inherit={{resource_family|upper}}
-        script="rose task-run --app-key=check_kgo_groups"
-        {% set group_str = RUN_NAMES|join(",") %}
-        [[[environment]]]
-            SUITE_SITE = {{SITE}}
-            SUITE_GROUPS = {{group_str}}
-
 {% elif "global_variables_checker" in task %}
 
         inherit=SCRIPTS, {{resource_family|upper}}
