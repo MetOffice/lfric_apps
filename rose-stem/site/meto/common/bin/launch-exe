@@ -1,4 +1,65 @@
-#!/usr/bin/env bash
+#!/bin/bash
+# ****************************** COPYRIGHT *************************************
+# (C) Crown copyright Met Office. All rights reserved.
+# For further details please refer to the file COPYRIGHT.txt
+# which you should have received as part of this distribution.
+# ****************************** COPYRIGHT *************************************
+
+# Environment Variables used in the launcher
+# ===========================================
+# Name                              | Default Value                          | Description
+# ----------------------------------|----------------------------------------|---------------------------------
+# Required
+# ----------------------------------|----------------------------------------|------------------------------------
+# CORES_PER_NODE (int)              | N/A                                    | The total available cpus per machine.
+# EXEC_NAME (string)                | N/A                                    | The name of the executable file.
+# RUN_METHOD (string)               | N/A                                    | The method to launch the executable.
+# TARGET_PLATFORM (string)          | N/A                                    | The platform on which to run.
+
+# Optional
+# ----------------------------------|----------------------------------------|------------------------------------
+# BIN_DIR (string)                  | "."                                    | The location of the main executable (not XIOS).
+# CORES_PER_NODE_OVERRIDE (int)     | 0                                      | Limit the number of total available cpus per machine.
+# EXTRA_LAUNCHER_OPTS               | ""                                     | Commands placed directly before the exeutable. E.g. perf counters.
+# INTERLEAVE_EXECS                  | False                                  | Activates intereleaving of executables. Must set required interleaving env vars.
+# MEMORY_PROFILE (bool)             | False                                  | Turns on memory profiling functionality.
+# OMP_NUM_THREADS (int)             | 1                                      | The number of OpenMP threads to use for the main executable.
+# PAT_EXE_EXTEN (string)            | ""                                     | An optional suffix can be added to the main executable.
+# RANKS_DEPTH_PAD (int)             | 1                                      | When distributing MPI tasks over available CPUS, space by this value.
+# TOTAL_RANKS (int)                 | 1                                      | The number of MPI ranks to run with.
+# XIOS_SERVER_MODE (int)            | False                                  | Whether to use the XIOS IO server.
+# XIOS_SERVER_RANKS (int)           | 0 if XIOS_SERVER_MODE is False, else 1 | The number of MPI ranks to use for the XIOS server.
+# XIOS_NODES (int)                  | 0 if XIOS_SERVER_MODE is False, else 1 | The number of nodes to use for the XIOS server.
+# XIOS_SERVER_EXEC_PATH (string)    | xios_server.exe                        | The path to the XIOS server executable.
+
+# Optional - to be deprecated
+# ----------------------------------|----------------------------------------|------------------------------------
+# mpi_parts_xios (int)              | 0 if XIOS_SERVER_MODE is False, else 1 | Used to set XIOS_SERVER_RANKS.
+# xios_nodes (int)                  | 0 if XIOS_SERVER_MODE is False, else 1 | Used to set XIOS_NODES.
+
+
+# Interleaving Environment Variables
+# ==================================
+# Where <EXEC> is used, this means an uppercase version of each entry in EXEC_LABELS.
+# For example, if EXEC_LABELS="lfric_atm xios_server", then <EXEC> means both
+# LFRIC_ATM and XIOS_SERVER
+
+# Name                              | Default Value                          | Description
+# ----------------------------------|----------------------------------------|---------------------------------
+# Required
+# ----------------------------------|----------------------------------------|------------------------------------
+# EXEC_LABELS                       | N/A                                    | A space-separated list of executables o interleave, in MPMD order.
+# <EXEC>_OMP_NUM_THREADS            | N/A                                    | The number of OpenMP threads the executable will use.
+# <EXEC>_PATH                       | N/A                                    | The path to the executable file.
+# <EXEC>_RANK_DEPTH                 | N/A                                    | The number of CPUs to allocate to each MPI rank.
+# <EXEC>_RANKS_PER_NODE             | N/A                                    | The number of MPI ranks to give the executable.
+# <EXEC>_TOTAL_RANKS                | N/A                                    | The total number of ranks for the executable to run.
+
+# Optional
+# ----------------------------------|----------------------------------------|------------------------------------
+# <EXEC>_ARGS                       | "configuration.nml"                    | Any arguments to pass to the executable.
+# INTERLEAVING_METHOD               | "uniform"                              | The method of interleaving to use.
+
 
 set -euo pipefail
 

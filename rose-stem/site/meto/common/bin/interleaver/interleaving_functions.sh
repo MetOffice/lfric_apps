@@ -1,12 +1,17 @@
-#!/usr/bin/env bash
-# (c) Crown copyright Met Office. All rights reserved.
+#!/bin/bash
+# ****************************** COPYRIGHT *************************************
+# (C) Crown copyright Met Office. All rights reserved.
+# For further details please refer to the file COPYRIGHT.txt
+# which you should have received as part of this distribution.
+# ****************************** COPYRIGHT *************************************
 
 set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
-# Wrapper to run relevant interleaving method
+# ------------------------------------------------------------------------------
 function utils::interleave () {
+    # Wrapper to run relevant interleaving method
 
     if [ "${INTERLEAVING_METHOD}" = "uniform" ]; then
         source "${SCRIPT_DIR}/uniform_interleaving.sh"
@@ -19,9 +24,11 @@ function utils::interleave () {
 
 }
 
-# This function generates a list of node ids that each executable will be
-# placed on.
+# ------------------------------------------------------------------------------
 function gen_nodefile () {
+    # This function generates a list of node ids that each executable will be
+    # placed on.
+
     # Set up variables
     # ----------------
     local nodes
@@ -70,6 +77,7 @@ function gen_nodefile () {
 
 }
 
+# ------------------------------------------------------------------------------
 function gen_exec_command () {
     # This function requires the following variables to be set by the selected
     # interleaving method's functions:

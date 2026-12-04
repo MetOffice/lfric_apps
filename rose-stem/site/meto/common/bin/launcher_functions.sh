@@ -1,7 +1,16 @@
+#!/bin/bash
+# ****************************** COPYRIGHT *************************************
+# (C) Crown copyright Met Office. All rights reserved.
+# For further details please refer to the file COPYRIGHT.txt
+# which you should have received as part of this distribution.
+# ****************************** COPYRIGHT *************************************
 
+# ==============================================================================
 # Helper functions
-# Check if item exists in a space-separated list
+# ==============================================================================
 function exists_in_list () {
+    # Check if item exists in a space-separated list
+
     local ITEM=$1
     local LIST=$2
 
@@ -15,8 +24,10 @@ function exists_in_list () {
     exit 1
 }
 
-# Check if the variable is a positive integer
+# ------------------------------------------------------------------------------
 function check_integer () {
+    # Check if the variable is a positive integer
+
     # Function takes the variable name unexpanded (without dollar sign) for
     # better error reporting - can give the variable name with error
     local VAR_NAME="$1"
@@ -28,8 +39,12 @@ function check_integer () {
     fi
 }
 
-# Set default values for required variables
+# ==============================================================================
+# Utilities
+# ==============================================================================
 function utils::set_default_env () {
+    # Set default values for required and optional variables
+
     # Set default values for UNSET OR EMPTY env vars (overrides "")
     : "${TOTAL_RANKS:=1}"
     : "${OMP_NUM_THREADS:=1}"
@@ -38,12 +53,15 @@ function utils::set_default_env () {
     : "${XIOS_SERVER_MODE:=False}"
 
     if [ "${XIOS_SERVER_MODE}" = "True" ]; then
+        # If empty or unset, give default XIOS values
         : "${mpi_parts_xios:=1}"
         : "${xios_nodes:=1}"
     else
-        : "${mpi_parts_xios:=0}"
-        : "${xios_nodes:=0}"
+        # Always set zeroes if server mode not used
+        mpi_parts_xios=0
+        xios_nodes=0
     fi
+        # If unset or empty, fall back on defaults
         : "${XIOS_SERVER_RANKS:=${mpi_parts_xios}}"
         : "${XIOS_NODES:=${xios_nodes}}"
 
@@ -70,8 +88,9 @@ function utils::set_default_env () {
 
 }
 
-# Validate environment variables
+# ------------------------------------------------------------------------------
 function utils::validate_env () {
+    # Validate environment variables
 
     # Values must match a set of pre-determined options
     exists_in_list "${TARGET_PLATFORM}" "${VALID_PLATFORMS}"
@@ -103,17 +122,9 @@ function utils::validate_env () {
     fi
 }
 
+# ------------------------------------------------------------------------------
 function utils::validate_interleaving_vars () {
-    # Interleaving requires the following variables:
-    # EXEC_LABELS               A space-separated list of executable names in
-    #                           MPMD order. Names are case-insensitive.
-
-    # For each name listed in EXEC_LABELS, the following are required (all uppercase):
-    # <EXEC>_TOTAL_RANKS        The total number of ranks the executable will use.
-    # <EXEC>_RANKS_PER_NODE     The number of MPI ranks to give the executable.
-    # <EXEC>_RANK_DEPTH         The number of CPUs to allocate to each MPI rank.
-    # <EXEC>_OMP_NUM_THREADS    The number of OpenMP threads the executable will use.
-    # <EXEC>_PATH               The path to use for the executable.
+    # Validate environment variables for interleaving
 
     # 0. Validate that we are on a valid platform for interleaving
     # ------------------------------------------------------------
@@ -162,9 +173,10 @@ function utils::validate_interleaving_vars () {
     : "${HOSTFILE:="${INTERLEAVER_FILES}/hostfile.txt"}"
 }
 
-# This function exists to set variables that are derived from required
-# settings but are not themselves required to be set by the user.
+# ------------------------------------------------------------------------------
 function utils::set_derived_vars () {
+    # This function exists to set variables that are derived from required
+    # settings but are not themselves required to be set by the user.
 
     # Depth value - default to OMP threads unless RANKS_DEPTH_PAD is larger
     : "${DEPTH_VAL:=${OMP_NUM_THREADS}}"
@@ -181,8 +193,10 @@ function utils::set_derived_vars () {
     : "${EXEC_PATH:="${BIN_DIR}/${EXEC_NAME}${PAT_EXE_EXTEN}"}"
 }
 
-# Determine cores per-node requirements
+# ------------------------------------------------------------------------------
 function utils::get_cores_per_node () {
+    # Determine cores per-node requirements
+
     # Set MPI ranks / PEs per Node from provided value
     # ================================================
     # Output -> `MODEL_PPN` (used for ppn)
@@ -219,8 +233,10 @@ function utils::get_cores_per_node () {
 
 }
 
-# Launcher options - model
+# ------------------------------------------------------------------------------
 function utils::set_model_options () {
+    # Launcher options - model
+
     # Define the model launcher options depending on the run method
     if [ "${RUN_METHOD}" = "executable" ]; then
         export MODEL_LAUNCHER_OPTS=""
@@ -245,6 +261,7 @@ function utils::set_model_options () {
     fi
 }
 
+# ------------------------------------------------------------------------------
 function get_xios_depth () {
     # ensure ceiling rounding for division
     local XIOS_FRACTIONAL_DEPTH
@@ -283,8 +300,9 @@ function get_xios_depth () {
     fi
 }
 
-# Launcher options - XIOS
+# ------------------------------------------------------------------------------
 function utils::set_xios_options () {
+    # Launcher options - XIOS
 
     if [[ "${XIOS_SERVER_MODE}" = "False" || "${RUN_METHOD}" = "executable" ]]; then
         export XIOS_LAUNCHER_OPTS=""
@@ -317,6 +335,7 @@ function utils::set_xios_options () {
     fi
 }
 
+# ------------------------------------------------------------------------------
 function utils::build_exec_command () {
     # Combines all the component parts for model, xios, and memory profiling to
     # create a single executable command
@@ -348,6 +367,7 @@ function utils::build_exec_command () {
 
 }
 
+# ------------------------------------------------------------------------------
 function utils::run_memory_profiler () {
 
     if [[ "${MEMORY_PROFILE}" != "True" || "${TARGET_PLATFORM}" != "meto-ex1a" ]] ; then
@@ -371,3 +391,4 @@ EOF
         sed 's/^/  /'
 }
 
+# ------------------------------------------------------------------------------

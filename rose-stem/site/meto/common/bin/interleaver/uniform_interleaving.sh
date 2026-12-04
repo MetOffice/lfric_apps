@@ -1,5 +1,9 @@
-#!/usr/bin/env bash
-# (c) Crown copyright Met Office. All rights reserved.
+#!/bin/bash
+# ****************************** COPYRIGHT *************************************
+# (C) Crown copyright Met Office. All rights reserved.
+# For further details please refer to the file COPYRIGHT.txt
+# which you should have received as part of this distribution.
+# ****************************** COPYRIGHT *************************************
 
 set -euo pipefail
 
@@ -43,7 +47,7 @@ function validate_interleaving_settings () {
     fi
 }
 
-
+# ------------------------------------------------------------------------------
 function generate_interleaving_vars () {
 
     local SUM_TOTAL_RANKS=0
