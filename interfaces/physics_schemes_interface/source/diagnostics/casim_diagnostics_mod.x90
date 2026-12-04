@@ -77,6 +77,7 @@ contains
   subroutine output_diags_for_casim(ls_rain, ls_snow, ls_graup,                &
                                     lsca_2d, refl_tot, refl_1km,               &
                                     ls_rain_3d, ls_snow_3d, ls_graup_3d,       &
+                                    autoconv, accretion, rim_cry, rim_agg,     &
                                     nl_mphys, nr_mphys, ni_mphys, ns_mphys,    &
                                     ng_mphys, exner_in_wth, theta_inc,         &
                                     dmv_mphys, dmcl_mphys, dmci_mphys,         &
@@ -88,6 +89,7 @@ contains
     type ( field_type ), intent(in) :: ls_rain, ls_snow, ls_graup,             &
                                        lsca_2d, refl_tot, refl_1km,            &
                                        ls_rain_3d, ls_snow_3d, ls_graup_3d,    &
+                                       autoconv, accretion, rim_cry, rim_agg,  &
                                        nl_mphys, nr_mphys, ni_mphys, ns_mphys, &
                                        ng_mphys, exner_in_wth, theta_inc,      &
                                        dmv_mphys, dmcl_mphys, dmci_mphys,      &
@@ -117,6 +119,11 @@ contains
     call ls_rain_3d%write_field('microphysics__ls_rain_3d')
     call ls_snow_3d%write_field('microphysics__ls_snow_3d')
     if (ls_graup_3d_flag) call ls_graup_3d%write_field()
+
+    call autoconv%write_field('microphysics__autoconv')
+    call accretion%write_field('microphysics__accretion')
+    call rim_cry%write_field('microphysics__rim_cry')
+    call rim_agg%write_field('microphysics__rim_agg')
 
     !-----------------------------------------------------
     ! Output 2D radar reflectivity diagnostics
