@@ -699,12 +699,6 @@ subroutine casim_code( nlayers,                     &
     if (l_refl_tot .or. l_refl_1km) casdiags % l_radar = .true.
     if (murk_prognostic) casdiags % l_snowfall_3d = .true.
 
-    ! CoMorph prognostic entrainment needs 3D rain and ice+snow+graupel fluxes
-    if ( l_conv_prog_precip .and. i_convection_vn == i_cv_comorph ) then
-      casdiags % l_rainfall_3d = .true.
-      casdiags % l_snowfall_3d = .true.
-    end if
-
     call allocate_diagnostic_space(its, ite, jts, jte, kts, kte)
 
     ! --------------------------------------------------------------------------
