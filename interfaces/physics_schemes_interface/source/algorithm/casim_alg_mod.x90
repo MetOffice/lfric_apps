@@ -123,6 +123,8 @@ contains
 
     type( field_type ), pointer :: wvar
 
+    type( field_type ), pointer :: conv_prog_precip
+
     ! GLOMAP modal aerosol, used by the CASIM mechanistic activation
     type( field_type ), pointer :: n_ait_sol
     type( field_type ), pointer :: ait_sol_su
@@ -229,6 +231,8 @@ contains
 
     call turbulence_fields%get_field('wvar', wvar)
 
+    call convection_fields%get_field('conv_prog_precip', conv_prog_precip)
+
     height_w3  => get_height_fv(config, theta%get_mesh(), W3)
     height_wth => get_height_fv(config, theta%get_mesh(), Wtheta)
 
@@ -250,6 +254,7 @@ contains
                                      dmr_mphys(imr_ci), dmr_mphys(imr_r),      &
                                      dmr_mphys(imr_g), dmr_mphys(imr_s),       &
                                      dcfl, dcff, dbcf,                         &
+                                     conv_prog_precip,                         &
                                      ls_rain, ls_snow, ls_graup, lsca_2d,      &
                                      ls_rain_3d, ls_snow_3d, ls_graup_3d,      &
                                      theta_inc, cloud_drop_no_conc, murk,      &
