@@ -3,6 +3,9 @@
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
 !-----------------------------------------------------------------------------
+! Some content in this file was generated or refactored with assistance from
+! - Met Office Claude Code via AI Foundry (Opus 5); PR #692
+!-----------------------------------------------------------------------------
 !> @brief Interface to the Comorph Convection scheme.
 !>
 module conv_comorph_kernel_mod
@@ -33,7 +36,7 @@ module conv_comorph_kernel_mod
   !>
   type, public, extends(kernel_type) :: conv_comorph_kernel_type
     private
-    type(arg_type) :: meta_args(196) = (/                                         &
+    type(arg_type) :: meta_args(257) = (/                                         &
          arg_type(GH_SCALAR, GH_INTEGER, GH_READ),                                &! outer
          arg_type(GH_FIELD,  GH_REAL,    GH_READ,      W3),                       &! rho_in_w3
          arg_type(GH_FIELD,  GH_REAL,    GH_READ,      WTHETA),                   &! rho_in_wth
@@ -229,7 +232,68 @@ module conv_comorph_kernel_mod
          arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, WTHETA),                   &! entrain_down
          arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, WTHETA),                   &! detrain_up
          arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, WTHETA),                   &! detrain_down
-         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, W3)                        &! massflux_up_half
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, W3),                       &! massflux_up_half
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, W3),                       &! par_radius_up
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, W3),                       &! par_radius_down
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, W3),                       &! freq_up
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, W3),                       &! freq_down
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, W3),                       &! par_mean_dtv_up
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, W3),                       &! par_mean_dtv_down
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, W3),                       &! par_mean_rhl_up
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, W3),                       &! par_mean_rhl_down
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, W3),                       &! par_mean_q_up
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, W3),                       &! par_mean_q_down
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, W3),                       &! par_mean_qcl_up
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, W3),                       &! par_mean_qcl_down
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, W3),                       &! par_mean_qcf_up
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, W3),                       &! par_mean_qcf_down
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, W3),                       &! par_mean_qrain_up
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, W3),                       &! par_mean_qrain_down
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, W3),                       &! par_mean_qgraup_up
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, W3),                       &! par_mean_qgraup_down
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, W3),                       &! par_mean_qsnow_up
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, W3),                       &! par_mean_qsnow_down
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, W3),                       &! par_mean_cfl_up
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, W3),                       &! par_mean_cfl_down
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, W3),                       &! par_mean_cff_up
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, W3),                       &! par_mean_cff_down
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, W3),                       &! par_mean_cfb_up
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, W3),                       &! par_mean_cfb_down
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, W3),                       &! par_mean_u_up
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, W3),                       &! par_mean_u_down
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, W3),                       &! par_mean_v_up
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, W3),                       &! par_mean_v_down
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, W3),                       &! par_mean_w_up
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, W3),                       &! par_mean_w_down
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, W3),                       &! par_mean_t_up
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, W3),                       &! par_mean_t_down
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, W3),                       &! par_core_dtv_up
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, W3),                       &! par_core_dtv_down
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, W3),                       &! par_core_rhl_up
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, W3),                       &! par_core_rhl_down
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, W3),                       &! turb_pert_u
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, W3),                       &! turb_pert_v
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, W3),                       &! turb_pert_w
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, W3),                       &! turb_pert_t
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, W3),                       &! turb_pert_q
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, WTHETA),                   &! turb_radius
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, WTHETA),                   &! subreg_dry_frac
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, WTHETA),                   &! subreg_liq_frac
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, WTHETA),                   &! subreg_mph_frac
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, WTHETA),                   &! subreg_icr_frac
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, WTHETA),                   &! subreg_dry_t
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, WTHETA),                   &! subreg_liq_t
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, WTHETA),                   &! subreg_mph_t
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, WTHETA),                   &! subreg_icr_t
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, WTHETA),                   &! subreg_dry_q
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, WTHETA),                   &! subreg_liq_q
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, WTHETA),                   &! subreg_mph_q
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, WTHETA),                   &! subreg_icr_q
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, WTHETA),                   &! subreg_dry_rhl
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, WTHETA),                   &! subreg_liq_rhl
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, WTHETA),                   &! subreg_mph_rhl
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, WTHETA),                   &! subreg_icr_rhl
+         arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, W3)                        &! massflux_down_half
         /)
     integer :: operates_on = DOMAIN
   contains
@@ -436,6 +500,67 @@ contains
   !> @param[in,out] detrain_up           Convective upwards detrainment
   !> @param[in,out] detrain_down         Convective downwards detrainment
   !> @param[in,out] massflux_up_half     Convective upwards mass flux on half-levels (Pa/s)
+  !> @param[in,out] par_radius_up        Mean updraught parcel radius on half-levels (m)
+  !> @param[in,out] par_radius_down      Mean downdraught parcel radius on half-levels (m)
+  !> @param[in,out] freq_up              Frequency of updraught on half-levels
+  !> @param[in,out] freq_down            Frequency of downdraught on half-levels
+  !> @param[in,out] par_mean_dtv_up      Mean updraught parcel excess virtual temperature (K)
+  !> @param[in,out] par_mean_dtv_down    Mean downdraught parcel excess virtual temperature (K)
+  !> @param[in,out] par_mean_rhl_up      Mean updraught parcel relative humidity wrt liquid
+  !> @param[in,out] par_mean_rhl_down    Mean downdraught parcel relative humidity wrt liquid
+  !> @param[in,out] par_mean_q_up        Mean updraught parcel water vapour (kg/kg)
+  !> @param[in,out] par_mean_q_down      Mean downdraught parcel water vapour (kg/kg)
+  !> @param[in,out] par_mean_qcl_up      Mean updraught parcel liquid water (kg/kg)
+  !> @param[in,out] par_mean_qcl_down    Mean downdraught parcel liquid water (kg/kg)
+  !> @param[in,out] par_mean_qcf_up      Mean updraught parcel ice water (kg/kg)
+  !> @param[in,out] par_mean_qcf_down    Mean downdraught parcel ice water (kg/kg)
+  !> @param[in,out] par_mean_qrain_up    Mean updraught parcel rain (kg/kg)
+  !> @param[in,out] par_mean_qrain_down  Mean downdraught parcel rain (kg/kg)
+  !> @param[in,out] par_mean_qgraup_up   Mean updraught parcel graupel (kg/kg)
+  !> @param[in,out] par_mean_qgraup_down Mean downdraught parcel graupel (kg/kg)
+  !> @param[in,out] par_mean_qsnow_up    Mean updraught parcel snow (kg/kg)
+  !> @param[in,out] par_mean_qsnow_down  Mean downdraught parcel snow (kg/kg)
+  !> @param[in,out] par_mean_cfl_up      Mean updraught parcel liquid cloud fraction
+  !> @param[in,out] par_mean_cfl_down    Mean downdraught parcel liquid cloud fraction
+  !> @param[in,out] par_mean_cff_up      Mean updraught parcel ice cloud fraction
+  !> @param[in,out] par_mean_cff_down    Mean downdraught parcel ice cloud fraction
+  !> @param[in,out] par_mean_cfb_up      Mean updraught parcel bulk cloud fraction
+  !> @param[in,out] par_mean_cfb_down    Mean downdraught parcel bulk cloud fraction
+  !> @param[in,out] par_mean_u_up        Mean updraught parcel u wind (m/s)
+  !> @param[in,out] par_mean_u_down      Mean downdraught parcel u wind (m/s)
+  !> @param[in,out] par_mean_v_up        Mean updraught parcel v wind (m/s)
+  !> @param[in,out] par_mean_v_down      Mean downdraught parcel v wind (m/s)
+  !> @param[in,out] par_mean_w_up        Mean updraught parcel w wind (m/s)
+  !> @param[in,out] par_mean_w_down      Mean downdraught parcel w wind (m/s)
+  !> @param[in,out] par_mean_t_up        Mean updraught parcel temperature (K)
+  !> @param[in,out] par_mean_t_down      Mean downdraught parcel temperature (K)
+  !> @param[in,out] par_core_dtv_up      Updraught parcel core excess virtual temperature (K)
+  !> @param[in,out] par_core_dtv_down    Downdraught parcel core excess virtual temperature (K)
+  !> @param[in,out] par_core_rhl_up      Updraught parcel core relative humidity wrt liquid
+  !> @param[in,out] par_core_rhl_down    Downdraught parcel core relative humidity wrt liquid
+  !> @param[in,out] turb_pert_u          Turbulent u wind perturbation (m/s)
+  !> @param[in,out] turb_pert_v          Turbulent v wind perturbation (m/s)
+  !> @param[in,out] turb_pert_w          Turbulent w wind perturbation (m/s)
+  !> @param[in,out] turb_pert_t          Turbulent temperature perturbation (K)
+  !> @param[in,out] turb_pert_q          Turbulent water vapour perturbation (kg/kg)
+  !> @param[in,out] turb_radius          Turbulence-based parcel radius (m)
+  !> @param[in,out] subreg_dry_frac      Clear-sky sub-region area fraction
+  !> @param[in,out] subreg_liq_frac      Liquid-cloud sub-region area fraction
+  !> @param[in,out] subreg_mph_frac      Mixed-phase sub-region area fraction
+  !> @param[in,out] subreg_icr_frac      Ice/rain sub-region area fraction
+  !> @param[in,out] subreg_dry_t         Clear-sky sub-region temperature (K)
+  !> @param[in,out] subreg_liq_t         Liquid-cloud sub-region temperature (K)
+  !> @param[in,out] subreg_mph_t         Mixed-phase sub-region temperature (K)
+  !> @param[in,out] subreg_icr_t         Ice/rain sub-region temperature (K)
+  !> @param[in,out] subreg_dry_q         Clear-sky sub-region water vapour (kg/kg)
+  !> @param[in,out] subreg_liq_q         Liquid-cloud sub-region water vapour (kg/kg)
+  !> @param[in,out] subreg_mph_q         Mixed-phase sub-region water vapour (kg/kg)
+  !> @param[in,out] subreg_icr_q         Ice/rain sub-region water vapour (kg/kg)
+  !> @param[in,out] subreg_dry_rhl       Clear-sky sub-region relative humidity wrt liquid
+  !> @param[in,out] subreg_liq_rhl       Liquid-cloud sub-region relative humidity wrt liquid
+  !> @param[in,out] subreg_mph_rhl       Mixed-phase sub-region relative humidity wrt liquid
+  !> @param[in,out] subreg_icr_rhl       Ice/rain sub-region relative humidity wrt liquid
+  !> @param[in,out] massflux_down_half   Convective downwards mass flux on half-levels (Pa/s)
   !> @param[in]     ndf_w3               Number of DOFs per cell for density space
   !> @param[in]     undf_w3              Number of unique DOFs  for density space
   !> @param[in]     map_w3               Dofmap for the cell at the base of the column for density space
@@ -648,6 +773,67 @@ contains
                           detrain_up,                        &
                           detrain_down,                      &
                           massflux_up_half,                  &
+                          par_radius_up,                     &
+                          par_radius_down,                   &
+                          freq_up,                           &
+                          freq_down,                         &
+                          par_mean_dtv_up,                   &
+                          par_mean_dtv_down,                 &
+                          par_mean_rhl_up,                   &
+                          par_mean_rhl_down,                 &
+                          par_mean_q_up,                     &
+                          par_mean_q_down,                   &
+                          par_mean_qcl_up,                   &
+                          par_mean_qcl_down,                 &
+                          par_mean_qcf_up,                   &
+                          par_mean_qcf_down,                 &
+                          par_mean_qrain_up,                 &
+                          par_mean_qrain_down,               &
+                          par_mean_qgraup_up,                &
+                          par_mean_qgraup_down,              &
+                          par_mean_qsnow_up,                 &
+                          par_mean_qsnow_down,               &
+                          par_mean_cfl_up,                   &
+                          par_mean_cfl_down,                 &
+                          par_mean_cff_up,                   &
+                          par_mean_cff_down,                 &
+                          par_mean_cfb_up,                   &
+                          par_mean_cfb_down,                 &
+                          par_mean_u_up,                     &
+                          par_mean_u_down,                   &
+                          par_mean_v_up,                     &
+                          par_mean_v_down,                   &
+                          par_mean_w_up,                     &
+                          par_mean_w_down,                   &
+                          par_mean_t_up,                     &
+                          par_mean_t_down,                   &
+                          par_core_dtv_up,                   &
+                          par_core_dtv_down,                 &
+                          par_core_rhl_up,                   &
+                          par_core_rhl_down,                 &
+                          turb_pert_u,                       &
+                          turb_pert_v,                       &
+                          turb_pert_w,                       &
+                          turb_pert_t,                       &
+                          turb_pert_q,                       &
+                          turb_radius,                       &
+                          subreg_dry_frac,                   &
+                          subreg_liq_frac,                   &
+                          subreg_mph_frac,                   &
+                          subreg_icr_frac,                   &
+                          subreg_dry_t,                      &
+                          subreg_liq_t,                      &
+                          subreg_mph_t,                      &
+                          subreg_icr_t,                      &
+                          subreg_dry_q,                      &
+                          subreg_liq_q,                      &
+                          subreg_mph_q,                      &
+                          subreg_icr_q,                      &
+                          subreg_dry_rhl,                    &
+                          subreg_liq_rhl,                    &
+                          subreg_mph_rhl,                    &
+                          subreg_icr_rhl,                    &
+                          massflux_down_half,                &
                           ndf_w3,                            &
                           undf_w3,                           &
                           map_w3,                            &
@@ -809,9 +995,11 @@ contains
     use turb_type_mod, only: turb_type, turb_nullify
     use cloudfracs_type_mod, only: cloudfracs_type, cloudfracs_nullify
     use comorph_diags_type_mod, only: comorph_diags_type
+    use subregion_mod, only: i_dry, i_liq, i_mph, i_icr
     use set_constants_from_um_mod, only: set_constants_from_um
     use comorph_constants_mod, only: l_init_constants, l_turb_par_gen,         &
-         l_cv_rain, l_cv_cf, l_cv_snow, l_cv_graup,                            &
+         l_cv_rain, l_cv_cf, l_cv_snow, l_cv_graup, l_cv_cloudfrac,            &
+         l_par_core,                                                           &
          i_convcloud, i_convcloud_liqonly, l_spherical_coord
     use calc_conv_incs_mod, only: calc_conv_incs, i_call_save_before_conv,     &
          i_call_diff_to_get_incs
@@ -1015,7 +1203,73 @@ contains
                                                 entrain_down(:),     &
                                                 detrain_up(:),       &
                                                 detrain_down(:),     &
-                                                massflux_up_half(:)
+                                                massflux_up_half(:), &
+                                                par_radius_up(:),    &
+                                                par_radius_down(:),  &
+                                                freq_up(:),          &
+                                                freq_down(:)
+
+    real(kind=r_def), pointer, intent(inout) :: par_mean_dtv_up(:),            &
+                                                par_mean_dtv_down(:),          &
+                                                par_mean_rhl_up(:),            &
+                                                par_mean_rhl_down(:),          &
+                                                par_mean_q_up(:),              &
+                                                par_mean_q_down(:),            &
+                                                par_mean_qcl_up(:),            &
+                                                par_mean_qcl_down(:),          &
+                                                par_mean_qcf_up(:),            &
+                                                par_mean_qcf_down(:),          &
+                                                par_mean_qrain_up(:),          &
+                                                par_mean_qrain_down(:),        &
+                                                par_mean_qgraup_up(:),         &
+                                                par_mean_qgraup_down(:),       &
+                                                par_mean_qsnow_up(:),          &
+                                                par_mean_qsnow_down(:),        &
+                                                par_mean_cfl_up(:),            &
+                                                par_mean_cfl_down(:),          &
+                                                par_mean_cff_up(:),            &
+                                                par_mean_cff_down(:),          &
+                                                par_mean_cfb_up(:),            &
+                                                par_mean_cfb_down(:),          &
+                                                par_mean_u_up(:),              &
+                                                par_mean_u_down(:),            &
+                                                par_mean_v_up(:),              &
+                                                par_mean_v_down(:),            &
+                                                par_mean_w_up(:),              &
+                                                par_mean_w_down(:),            &
+                                                par_mean_t_up(:),              &
+                                                par_mean_t_down(:)
+
+    real(kind=r_def), pointer, intent(inout) :: par_core_dtv_up(:),            &
+                                                par_core_dtv_down(:),          &
+                                                par_core_rhl_up(:),            &
+                                                par_core_rhl_down(:)
+
+    real(kind=r_def), pointer, intent(inout) :: turb_pert_u(:),                &
+                                                turb_pert_v(:),                &
+                                                turb_pert_w(:),                &
+                                                turb_pert_t(:),                &
+                                                turb_pert_q(:),                &
+                                                turb_radius(:)
+
+    real(kind=r_def), pointer, intent(inout) :: subreg_dry_frac(:),            &
+                                                subreg_liq_frac(:),            &
+                                                subreg_mph_frac(:),            &
+                                                subreg_icr_frac(:),            &
+                                                subreg_dry_t(:),               &
+                                                subreg_liq_t(:),               &
+                                                subreg_mph_t(:),               &
+                                                subreg_icr_t(:),               &
+                                                subreg_dry_q(:),               &
+                                                subreg_liq_q(:),               &
+                                                subreg_mph_q(:),               &
+                                                subreg_icr_q(:),               &
+                                                subreg_dry_rhl(:),             &
+                                                subreg_liq_rhl(:),             &
+                                                subreg_mph_rhl(:),             &
+                                                subreg_icr_rhl(:)
+
+    real(kind=r_def), pointer, intent(inout) :: massflux_down_half(:)
 
     real(kind=r_def), dimension(undf_wth), intent(inout) :: dcfl_conv
     real(kind=r_def), dimension(undf_wth), intent(inout) :: dcff_conv
@@ -1231,7 +1485,24 @@ contains
     real(kind=r_um), target :: up_flux_half(row_length, rows, nlayers)
     real(kind=r_um), target :: down_flux_half(row_length, rows, nlayers)
     real(kind=r_um), target, allocatable, dimension(:,:,:) :: ent_up, ent_down,&
-         det_up, det_down, pres_inc_env
+         det_up, det_down, pres_inc_env, rad_up, rad_down
+    real(kind=r_um), target, allocatable, dimension(:,:,:) ::                  &
+         mean_dtv_up, mean_dtv_down, mean_rhl_up, mean_rhl_down, mean_q_up,    &
+         mean_q_down, mean_qcl_up, mean_qcl_down, mean_qcf_up, mean_qcf_down,  &
+         mean_qrain_up, mean_qrain_down, mean_qgraup_up, mean_qgraup_down,     &
+         mean_qsnow_up, mean_qsnow_down, mean_cfl_up, mean_cfl_down,           &
+         mean_cff_up, mean_cff_down, mean_cfb_up, mean_cfb_down, mean_u_up,    &
+         mean_u_down, mean_v_up, mean_v_down, mean_w_up, mean_w_down,          &
+         mean_t_up, mean_t_down
+    real(kind=r_um), target, allocatable, dimension(:,:,:) ::                  &
+         core_dtv_up, core_dtv_down, core_rhl_up, core_rhl_down
+    real(kind=r_um), target, allocatable, dimension(:,:,:) ::                  &
+         tpert_u, tpert_v, tpert_w, tpert_t, tpert_q, trad
+    real(kind=r_um), target, allocatable, dimension(:,:,:) ::                  &
+         sreg_dry_frac, sreg_liq_frac, sreg_mph_frac, sreg_icr_frac,           &
+         sreg_dry_t, sreg_liq_t, sreg_mph_t, sreg_icr_t,                       &
+         sreg_dry_q, sreg_liq_q, sreg_mph_q, sreg_icr_q,                       &
+         sreg_dry_rhl, sreg_liq_rhl, sreg_mph_rhl, sreg_icr_rhl
 
     !-----------------------------------------------------------------------
     ! Mapping of LFRic fields into CoMorph 3D arrays
@@ -2334,6 +2605,448 @@ contains
         comorph_diags % dndraft % plume_model % det_mass_d                     &
                                 % field_3d => det_down
       end if
+      ! Set requests and assign pointers for the mean parcel radius
+      ! diagnostics.  CoMorph calculates these on rho-levels.
+      if (.not. associated(par_radius_up, empty_real_data) ) then
+        allocate(rad_up(row_length,rows,nlayers))
+        comorph_diags % updraft % par % radius                                 &
+                                % request % x_y_z = .true.
+        comorph_diags % updraft % par % radius                                 &
+                                % field_3d => rad_up
+      end if
+      if (.not. associated(par_radius_down, empty_real_data) ) then
+        allocate(rad_down(row_length,rows,nlayers))
+        comorph_diags % dndraft % par % radius                                 &
+                                % request % x_y_z = .true.
+        comorph_diags % dndraft % par % radius                                 &
+                                % field_3d => rad_down
+      end if
+
+      ! Set requests and assign pointers for the mean parcel property
+      ! diagnostics.  CoMorph calculates these on rho-levels.  Those for
+      ! the optional hydrometeors and the cloud fractions can only be
+      ! requested when convection is acting on them.
+      if (.not. associated(par_mean_dtv_up, empty_real_data) ) then
+        allocate(mean_dtv_up(row_length,rows,nlayers))
+        comorph_diags % updraft % par % mean % virt_temp_excess                &
+                                % request % x_y_z = .true.
+        comorph_diags % updraft % par % mean % virt_temp_excess                &
+                                % field_3d => mean_dtv_up
+      end if
+      if (.not. associated(par_mean_dtv_down, empty_real_data) ) then
+        allocate(mean_dtv_down(row_length,rows,nlayers))
+        comorph_diags % dndraft % par % mean % virt_temp_excess                &
+                                % request % x_y_z = .true.
+        comorph_diags % dndraft % par % mean % virt_temp_excess                &
+                                % field_3d => mean_dtv_down
+      end if
+      if (.not. associated(par_mean_rhl_up, empty_real_data) ) then
+        allocate(mean_rhl_up(row_length,rows,nlayers))
+        comorph_diags % updraft % par % mean % rel_hum_liq                     &
+                                % request % x_y_z = .true.
+        comorph_diags % updraft % par % mean % rel_hum_liq                     &
+                                % field_3d => mean_rhl_up
+      end if
+      if (.not. associated(par_mean_rhl_down, empty_real_data) ) then
+        allocate(mean_rhl_down(row_length,rows,nlayers))
+        comorph_diags % dndraft % par % mean % rel_hum_liq                     &
+                                % request % x_y_z = .true.
+        comorph_diags % dndraft % par % mean % rel_hum_liq                     &
+                                % field_3d => mean_rhl_down
+      end if
+      if (.not. associated(par_mean_q_up, empty_real_data) ) then
+        allocate(mean_q_up(row_length,rows,nlayers))
+        comorph_diags % updraft % par % mean % q_vap                           &
+                                % request % x_y_z = .true.
+        comorph_diags % updraft % par % mean % q_vap                           &
+                                % field_3d => mean_q_up
+      end if
+      if (.not. associated(par_mean_q_down, empty_real_data) ) then
+        allocate(mean_q_down(row_length,rows,nlayers))
+        comorph_diags % dndraft % par % mean % q_vap                           &
+                                % request % x_y_z = .true.
+        comorph_diags % dndraft % par % mean % q_vap                           &
+                                % field_3d => mean_q_down
+      end if
+      if (.not. associated(par_mean_qcl_up, empty_real_data) ) then
+        allocate(mean_qcl_up(row_length,rows,nlayers))
+        comorph_diags % updraft % par % mean % q_cl                            &
+                                % request % x_y_z = .true.
+        comorph_diags % updraft % par % mean % q_cl                            &
+                                % field_3d => mean_qcl_up
+      end if
+      if (.not. associated(par_mean_qcl_down, empty_real_data) ) then
+        allocate(mean_qcl_down(row_length,rows,nlayers))
+        comorph_diags % dndraft % par % mean % q_cl                            &
+                                % request % x_y_z = .true.
+        comorph_diags % dndraft % par % mean % q_cl                            &
+                                % field_3d => mean_qcl_down
+      end if
+      if (.not. associated(par_mean_qcf_up, empty_real_data) ) then
+        allocate(mean_qcf_up(row_length,rows,nlayers))
+        comorph_diags % updraft % par % mean % q_cf                            &
+                                % request % x_y_z = .true.
+        comorph_diags % updraft % par % mean % q_cf                            &
+                                % field_3d => mean_qcf_up
+      end if
+      if (.not. associated(par_mean_qcf_down, empty_real_data) ) then
+        allocate(mean_qcf_down(row_length,rows,nlayers))
+        comorph_diags % dndraft % par % mean % q_cf                            &
+                                % request % x_y_z = .true.
+        comorph_diags % dndraft % par % mean % q_cf                            &
+                                % field_3d => mean_qcf_down
+      end if
+      if (l_cv_rain .and.                                                      &
+          .not. associated(par_mean_qrain_up, empty_real_data) ) then
+        allocate(mean_qrain_up(row_length,rows,nlayers))
+        comorph_diags % updraft % par % mean % q_rain                          &
+                                % request % x_y_z = .true.
+        comorph_diags % updraft % par % mean % q_rain                          &
+                                % field_3d => mean_qrain_up
+      end if
+      if (l_cv_rain .and.                                                      &
+          .not. associated(par_mean_qrain_down, empty_real_data) ) then
+        allocate(mean_qrain_down(row_length,rows,nlayers))
+        comorph_diags % dndraft % par % mean % q_rain                          &
+                                % request % x_y_z = .true.
+        comorph_diags % dndraft % par % mean % q_rain                          &
+                                % field_3d => mean_qrain_down
+      end if
+      if (l_cv_graup .and.                                                     &
+          .not. associated(par_mean_qgraup_up, empty_real_data) ) then
+        allocate(mean_qgraup_up(row_length,rows,nlayers))
+        comorph_diags % updraft % par % mean % q_graup                         &
+                                % request % x_y_z = .true.
+        comorph_diags % updraft % par % mean % q_graup                         &
+                                % field_3d => mean_qgraup_up
+      end if
+      if (l_cv_graup .and.                                                     &
+          .not. associated(par_mean_qgraup_down, empty_real_data) ) then
+        allocate(mean_qgraup_down(row_length,rows,nlayers))
+        comorph_diags % dndraft % par % mean % q_graup                         &
+                                % request % x_y_z = .true.
+        comorph_diags % dndraft % par % mean % q_graup                         &
+                                % field_3d => mean_qgraup_down
+      end if
+      if (l_cv_snow .and.                                                      &
+          .not. associated(par_mean_qsnow_up, empty_real_data) ) then
+        allocate(mean_qsnow_up(row_length,rows,nlayers))
+        comorph_diags % updraft % par % mean % q_snow                          &
+                                % request % x_y_z = .true.
+        comorph_diags % updraft % par % mean % q_snow                          &
+                                % field_3d => mean_qsnow_up
+      end if
+      if (l_cv_snow .and.                                                      &
+          .not. associated(par_mean_qsnow_down, empty_real_data) ) then
+        allocate(mean_qsnow_down(row_length,rows,nlayers))
+        comorph_diags % dndraft % par % mean % q_snow                          &
+                                % request % x_y_z = .true.
+        comorph_diags % dndraft % par % mean % q_snow                          &
+                                % field_3d => mean_qsnow_down
+      end if
+      if (l_cv_cloudfrac .and.                                                 &
+          .not. associated(par_mean_cfl_up, empty_real_data) ) then
+        allocate(mean_cfl_up(row_length,rows,nlayers))
+        comorph_diags % updraft % par % mean % cf_liq                          &
+                                % request % x_y_z = .true.
+        comorph_diags % updraft % par % mean % cf_liq                          &
+                                % field_3d => mean_cfl_up
+      end if
+      if (l_cv_cloudfrac .and.                                                 &
+          .not. associated(par_mean_cfl_down, empty_real_data) ) then
+        allocate(mean_cfl_down(row_length,rows,nlayers))
+        comorph_diags % dndraft % par % mean % cf_liq                          &
+                                % request % x_y_z = .true.
+        comorph_diags % dndraft % par % mean % cf_liq                          &
+                                % field_3d => mean_cfl_down
+      end if
+      if (l_cv_cloudfrac .and.                                                 &
+          .not. associated(par_mean_cff_up, empty_real_data) ) then
+        allocate(mean_cff_up(row_length,rows,nlayers))
+        comorph_diags % updraft % par % mean % cf_ice                          &
+                                % request % x_y_z = .true.
+        comorph_diags % updraft % par % mean % cf_ice                          &
+                                % field_3d => mean_cff_up
+      end if
+      if (l_cv_cloudfrac .and.                                                 &
+          .not. associated(par_mean_cff_down, empty_real_data) ) then
+        allocate(mean_cff_down(row_length,rows,nlayers))
+        comorph_diags % dndraft % par % mean % cf_ice                          &
+                                % request % x_y_z = .true.
+        comorph_diags % dndraft % par % mean % cf_ice                          &
+                                % field_3d => mean_cff_down
+      end if
+      if (l_cv_cloudfrac .and.                                                 &
+          .not. associated(par_mean_cfb_up, empty_real_data) ) then
+        allocate(mean_cfb_up(row_length,rows,nlayers))
+        comorph_diags % updraft % par % mean % cf_bulk                         &
+                                % request % x_y_z = .true.
+        comorph_diags % updraft % par % mean % cf_bulk                         &
+                                % field_3d => mean_cfb_up
+      end if
+      if (l_cv_cloudfrac .and.                                                 &
+          .not. associated(par_mean_cfb_down, empty_real_data) ) then
+        allocate(mean_cfb_down(row_length,rows,nlayers))
+        comorph_diags % dndraft % par % mean % cf_bulk                         &
+                                % request % x_y_z = .true.
+        comorph_diags % dndraft % par % mean % cf_bulk                         &
+                                % field_3d => mean_cfb_down
+      end if
+      if (.not. associated(par_mean_u_up, empty_real_data) ) then
+        allocate(mean_u_up(row_length,rows,nlayers))
+        comorph_diags % updraft % par % mean % wind_u                          &
+                                % request % x_y_z = .true.
+        comorph_diags % updraft % par % mean % wind_u                          &
+                                % field_3d => mean_u_up
+      end if
+      if (.not. associated(par_mean_u_down, empty_real_data) ) then
+        allocate(mean_u_down(row_length,rows,nlayers))
+        comorph_diags % dndraft % par % mean % wind_u                          &
+                                % request % x_y_z = .true.
+        comorph_diags % dndraft % par % mean % wind_u                          &
+                                % field_3d => mean_u_down
+      end if
+      if (.not. associated(par_mean_v_up, empty_real_data) ) then
+        allocate(mean_v_up(row_length,rows,nlayers))
+        comorph_diags % updraft % par % mean % wind_v                          &
+                                % request % x_y_z = .true.
+        comorph_diags % updraft % par % mean % wind_v                          &
+                                % field_3d => mean_v_up
+      end if
+      if (.not. associated(par_mean_v_down, empty_real_data) ) then
+        allocate(mean_v_down(row_length,rows,nlayers))
+        comorph_diags % dndraft % par % mean % wind_v                          &
+                                % request % x_y_z = .true.
+        comorph_diags % dndraft % par % mean % wind_v                          &
+                                % field_3d => mean_v_down
+      end if
+      if (.not. associated(par_mean_w_up, empty_real_data) ) then
+        allocate(mean_w_up(row_length,rows,nlayers))
+        comorph_diags % updraft % par % mean % wind_w                          &
+                                % request % x_y_z = .true.
+        comorph_diags % updraft % par % mean % wind_w                          &
+                                % field_3d => mean_w_up
+      end if
+      if (.not. associated(par_mean_w_down, empty_real_data) ) then
+        allocate(mean_w_down(row_length,rows,nlayers))
+        comorph_diags % dndraft % par % mean % wind_w                          &
+                                % request % x_y_z = .true.
+        comorph_diags % dndraft % par % mean % wind_w                          &
+                                % field_3d => mean_w_down
+      end if
+      if (.not. associated(par_mean_t_up, empty_real_data) ) then
+        allocate(mean_t_up(row_length,rows,nlayers))
+        comorph_diags % updraft % par % mean % temperature                     &
+                                % request % x_y_z = .true.
+        comorph_diags % updraft % par % mean % temperature                     &
+                                % field_3d => mean_t_up
+      end if
+      if (.not. associated(par_mean_t_down, empty_real_data) ) then
+        allocate(mean_t_down(row_length,rows,nlayers))
+        comorph_diags % dndraft % par % mean % temperature                     &
+                                % request % x_y_z = .true.
+        comorph_diags % dndraft % par % mean % temperature                     &
+                                % field_3d => mean_t_down
+      end if
+
+      ! Set requests and assign pointers for the parcel core property
+      ! diagnostics.  These only exist when the parcel core properties
+      ! are in use.
+      if (l_par_core .and.                                                     &
+          .not. associated(par_core_dtv_up, empty_real_data) ) then
+        allocate(core_dtv_up(row_length,rows,nlayers))
+        comorph_diags % updraft % par % core % virt_temp_excess                &
+                                % request % x_y_z = .true.
+        comorph_diags % updraft % par % core % virt_temp_excess                &
+                                % field_3d => core_dtv_up
+      end if
+      if (l_par_core .and.                                                     &
+          .not. associated(par_core_dtv_down, empty_real_data) ) then
+        allocate(core_dtv_down(row_length,rows,nlayers))
+        comorph_diags % dndraft % par % core % virt_temp_excess                &
+                                % request % x_y_z = .true.
+        comorph_diags % dndraft % par % core % virt_temp_excess                &
+                                % field_3d => core_dtv_down
+      end if
+      if (l_par_core .and.                                                     &
+          .not. associated(par_core_rhl_up, empty_real_data) ) then
+        allocate(core_rhl_up(row_length,rows,nlayers))
+        comorph_diags % updraft % par % core % rel_hum_liq                     &
+                                % request % x_y_z = .true.
+        comorph_diags % updraft % par % core % rel_hum_liq                     &
+                                % field_3d => core_rhl_up
+      end if
+      if (l_par_core .and.                                                     &
+          .not. associated(par_core_rhl_down, empty_real_data) ) then
+        allocate(core_rhl_down(row_length,rows,nlayers))
+        comorph_diags % dndraft % par % core % rel_hum_liq                     &
+                                % request % x_y_z = .true.
+        comorph_diags % dndraft % par % core % rel_hum_liq                     &
+                                % field_3d => core_rhl_down
+      end if
+
+      ! Set requests and assign pointers for the turbulence diagnostics.
+      ! These are only calculated when turbulence-based parcel generation
+      ! is in use.  The perturbations are on rho-levels, whereas the
+      ! turbulence-based parcel radius is on theta-levels.
+      if (l_turb_par_gen .and.                                                 &
+          .not. associated(turb_pert_u, empty_real_data) ) then
+        allocate(tpert_u(row_length,rows,nlayers))
+        comorph_diags % turb_fields_pert % wind_u                              &
+                                % request % x_y_z = .true.
+        comorph_diags % turb_fields_pert % wind_u                              &
+                                % field_3d => tpert_u
+      end if
+      if (l_turb_par_gen .and.                                                 &
+          .not. associated(turb_pert_v, empty_real_data) ) then
+        allocate(tpert_v(row_length,rows,nlayers))
+        comorph_diags % turb_fields_pert % wind_v                              &
+                                % request % x_y_z = .true.
+        comorph_diags % turb_fields_pert % wind_v                              &
+                                % field_3d => tpert_v
+      end if
+      if (l_turb_par_gen .and.                                                 &
+          .not. associated(turb_pert_w, empty_real_data) ) then
+        allocate(tpert_w(row_length,rows,nlayers))
+        comorph_diags % turb_fields_pert % wind_w                              &
+                                % request % x_y_z = .true.
+        comorph_diags % turb_fields_pert % wind_w                              &
+                                % field_3d => tpert_w
+      end if
+      if (l_turb_par_gen .and.                                                 &
+          .not. associated(turb_pert_t, empty_real_data) ) then
+        allocate(tpert_t(row_length,rows,nlayers))
+        comorph_diags % turb_fields_pert % temperature                         &
+                                % request % x_y_z = .true.
+        comorph_diags % turb_fields_pert % temperature                         &
+                                % field_3d => tpert_t
+      end if
+      if (l_turb_par_gen .and.                                                 &
+          .not. associated(turb_pert_q, empty_real_data) ) then
+        allocate(tpert_q(row_length,rows,nlayers))
+        comorph_diags % turb_fields_pert % q_vap                               &
+                                % request % x_y_z = .true.
+        comorph_diags % turb_fields_pert % q_vap                               &
+                                % field_3d => tpert_q
+      end if
+      if (l_turb_par_gen .and.                                                 &
+          .not. associated(turb_radius, empty_real_data) ) then
+        allocate(trad(row_length,rows,nlayers))
+        comorph_diags % turb_radius % request % x_y_z = .true.
+        comorph_diags % turb_radius % field_3d => trad
+      end if
+      if (.not. associated(subreg_dry_frac, empty_real_data) ) then
+        allocate(sreg_dry_frac(row_length,rows,nlayers))
+        comorph_diags % genesis_diags % subregion_diags(i_dry) % frac          &
+                                % request % x_y_z = .true.
+        comorph_diags % genesis_diags % subregion_diags(i_dry) % frac          &
+                                % field_3d => sreg_dry_frac
+      end if
+      if (.not. associated(subreg_liq_frac, empty_real_data) ) then
+        allocate(sreg_liq_frac(row_length,rows,nlayers))
+        comorph_diags % genesis_diags % subregion_diags(i_liq) % frac          &
+                                % request % x_y_z = .true.
+        comorph_diags % genesis_diags % subregion_diags(i_liq) % frac          &
+                                % field_3d => sreg_liq_frac
+      end if
+      if (.not. associated(subreg_mph_frac, empty_real_data) ) then
+        allocate(sreg_mph_frac(row_length,rows,nlayers))
+        comorph_diags % genesis_diags % subregion_diags(i_mph) % frac          &
+                                % request % x_y_z = .true.
+        comorph_diags % genesis_diags % subregion_diags(i_mph) % frac          &
+                                % field_3d => sreg_mph_frac
+      end if
+      if (.not. associated(subreg_icr_frac, empty_real_data) ) then
+        allocate(sreg_icr_frac(row_length,rows,nlayers))
+        comorph_diags % genesis_diags % subregion_diags(i_icr) % frac          &
+                                % request % x_y_z = .true.
+        comorph_diags % genesis_diags % subregion_diags(i_icr) % frac          &
+                                % field_3d => sreg_icr_frac
+      end if
+      if (.not. associated(subreg_dry_t, empty_real_data) ) then
+        allocate(sreg_dry_t(row_length,rows,nlayers))
+        comorph_diags % genesis_diags % subregion_diags(i_dry) % fields        &
+                                % temperature % request % x_y_z = .true.
+        comorph_diags % genesis_diags % subregion_diags(i_dry) % fields        &
+                                % temperature % field_3d => sreg_dry_t
+      end if
+      if (.not. associated(subreg_liq_t, empty_real_data) ) then
+        allocate(sreg_liq_t(row_length,rows,nlayers))
+        comorph_diags % genesis_diags % subregion_diags(i_liq) % fields        &
+                                % temperature % request % x_y_z = .true.
+        comorph_diags % genesis_diags % subregion_diags(i_liq) % fields        &
+                                % temperature % field_3d => sreg_liq_t
+      end if
+      if (.not. associated(subreg_mph_t, empty_real_data) ) then
+        allocate(sreg_mph_t(row_length,rows,nlayers))
+        comorph_diags % genesis_diags % subregion_diags(i_mph) % fields        &
+                                % temperature % request % x_y_z = .true.
+        comorph_diags % genesis_diags % subregion_diags(i_mph) % fields        &
+                                % temperature % field_3d => sreg_mph_t
+      end if
+      if (.not. associated(subreg_icr_t, empty_real_data) ) then
+        allocate(sreg_icr_t(row_length,rows,nlayers))
+        comorph_diags % genesis_diags % subregion_diags(i_icr) % fields        &
+                                % temperature % request % x_y_z = .true.
+        comorph_diags % genesis_diags % subregion_diags(i_icr) % fields        &
+                                % temperature % field_3d => sreg_icr_t
+      end if
+      if (.not. associated(subreg_dry_q, empty_real_data) ) then
+        allocate(sreg_dry_q(row_length,rows,nlayers))
+        comorph_diags % genesis_diags % subregion_diags(i_dry) % fields        &
+                                % q_vap % request % x_y_z = .true.
+        comorph_diags % genesis_diags % subregion_diags(i_dry) % fields        &
+                                % q_vap % field_3d => sreg_dry_q
+      end if
+      if (.not. associated(subreg_liq_q, empty_real_data) ) then
+        allocate(sreg_liq_q(row_length,rows,nlayers))
+        comorph_diags % genesis_diags % subregion_diags(i_liq) % fields        &
+                                % q_vap % request % x_y_z = .true.
+        comorph_diags % genesis_diags % subregion_diags(i_liq) % fields        &
+                                % q_vap % field_3d => sreg_liq_q
+      end if
+      if (.not. associated(subreg_mph_q, empty_real_data) ) then
+        allocate(sreg_mph_q(row_length,rows,nlayers))
+        comorph_diags % genesis_diags % subregion_diags(i_mph) % fields        &
+                                % q_vap % request % x_y_z = .true.
+        comorph_diags % genesis_diags % subregion_diags(i_mph) % fields        &
+                                % q_vap % field_3d => sreg_mph_q
+      end if
+      if (.not. associated(subreg_icr_q, empty_real_data) ) then
+        allocate(sreg_icr_q(row_length,rows,nlayers))
+        comorph_diags % genesis_diags % subregion_diags(i_icr) % fields        &
+                                % q_vap % request % x_y_z = .true.
+        comorph_diags % genesis_diags % subregion_diags(i_icr) % fields        &
+                                % q_vap % field_3d => sreg_icr_q
+      end if
+      if (.not. associated(subreg_dry_rhl, empty_real_data) ) then
+        allocate(sreg_dry_rhl(row_length,rows,nlayers))
+        comorph_diags % genesis_diags % subregion_diags(i_dry) % fields        &
+                                % rel_hum_liq % request % x_y_z = .true.
+        comorph_diags % genesis_diags % subregion_diags(i_dry) % fields        &
+                                % rel_hum_liq % field_3d => sreg_dry_rhl
+      end if
+      if (.not. associated(subreg_liq_rhl, empty_real_data) ) then
+        allocate(sreg_liq_rhl(row_length,rows,nlayers))
+        comorph_diags % genesis_diags % subregion_diags(i_liq) % fields        &
+                                % rel_hum_liq % request % x_y_z = .true.
+        comorph_diags % genesis_diags % subregion_diags(i_liq) % fields        &
+                                % rel_hum_liq % field_3d => sreg_liq_rhl
+      end if
+      if (.not. associated(subreg_mph_rhl, empty_real_data) ) then
+        allocate(sreg_mph_rhl(row_length,rows,nlayers))
+        comorph_diags % genesis_diags % subregion_diags(i_mph) % fields        &
+                                % rel_hum_liq % request % x_y_z = .true.
+        comorph_diags % genesis_diags % subregion_diags(i_mph) % fields        &
+                                % rel_hum_liq % field_3d => sreg_mph_rhl
+      end if
+      if (.not. associated(subreg_icr_rhl, empty_real_data) ) then
+        allocate(sreg_icr_rhl(row_length,rows,nlayers))
+        comorph_diags % genesis_diags % subregion_diags(i_icr) % fields        &
+                                % rel_hum_liq % request % x_y_z = .true.
+        comorph_diags % genesis_diags % subregion_diags(i_icr) % fields        &
+                                % rel_hum_liq % field_3d => sreg_icr_rhl
+      end if
     end if
     if (l_pc2_homog_conv_pressure) then
       allocate(pres_inc_env(row_length,rows,nlayers))
@@ -2664,6 +3377,517 @@ contains
           end do
         end do
         deallocate(det_down)
+      end if
+      if (.not. associated(par_radius_up, empty_real_data) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            ! map_w3(1) points to level 1.  The radius is already in m,
+            ! so no conversion is needed.
+            par_radius_up(map_w3(1,i) + k-1) = rad_up(i,1,k)
+          end do
+        end do
+        deallocate(rad_up)
+      end if
+      if (.not. associated(par_radius_down, empty_real_data) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            ! map_w3(1) points to level 1.  The radius is already in m,
+            ! so no conversion is needed.
+            par_radius_down(map_w3(1,i) + k-1) = rad_down(i,1,k)
+          end do
+        end do
+        deallocate(rad_down)
+      end if
+
+      ! Copy the mean parcel properties onto rho-levels.  No unit
+      ! conversion is needed for any of these.
+      if (allocated(mean_dtv_up) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            par_mean_dtv_up(map_w3(1,i) + k-1) = mean_dtv_up(i,1,k)
+          end do
+        end do
+        deallocate(mean_dtv_up)
+      end if
+      if (allocated(mean_dtv_down) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            par_mean_dtv_down(map_w3(1,i) + k-1) = mean_dtv_down(i,1,k)
+          end do
+        end do
+        deallocate(mean_dtv_down)
+      end if
+      if (allocated(mean_rhl_up) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            par_mean_rhl_up(map_w3(1,i) + k-1) = mean_rhl_up(i,1,k)
+          end do
+        end do
+        deallocate(mean_rhl_up)
+      end if
+      if (allocated(mean_rhl_down) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            par_mean_rhl_down(map_w3(1,i) + k-1) = mean_rhl_down(i,1,k)
+          end do
+        end do
+        deallocate(mean_rhl_down)
+      end if
+      if (allocated(mean_q_up) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            par_mean_q_up(map_w3(1,i) + k-1) = mean_q_up(i,1,k)
+          end do
+        end do
+        deallocate(mean_q_up)
+      end if
+      if (allocated(mean_q_down) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            par_mean_q_down(map_w3(1,i) + k-1) = mean_q_down(i,1,k)
+          end do
+        end do
+        deallocate(mean_q_down)
+      end if
+      if (allocated(mean_qcl_up) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            par_mean_qcl_up(map_w3(1,i) + k-1) = mean_qcl_up(i,1,k)
+          end do
+        end do
+        deallocate(mean_qcl_up)
+      end if
+      if (allocated(mean_qcl_down) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            par_mean_qcl_down(map_w3(1,i) + k-1) = mean_qcl_down(i,1,k)
+          end do
+        end do
+        deallocate(mean_qcl_down)
+      end if
+      if (allocated(mean_qcf_up) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            par_mean_qcf_up(map_w3(1,i) + k-1) = mean_qcf_up(i,1,k)
+          end do
+        end do
+        deallocate(mean_qcf_up)
+      end if
+      if (allocated(mean_qcf_down) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            par_mean_qcf_down(map_w3(1,i) + k-1) = mean_qcf_down(i,1,k)
+          end do
+        end do
+        deallocate(mean_qcf_down)
+      end if
+      if (allocated(mean_qrain_up) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            par_mean_qrain_up(map_w3(1,i) + k-1) = mean_qrain_up(i,1,k)
+          end do
+        end do
+        deallocate(mean_qrain_up)
+      end if
+      if (allocated(mean_qrain_down) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            par_mean_qrain_down(map_w3(1,i) + k-1) = mean_qrain_down(i,1,k)
+          end do
+        end do
+        deallocate(mean_qrain_down)
+      end if
+      if (allocated(mean_qgraup_up) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            par_mean_qgraup_up(map_w3(1,i) + k-1) = mean_qgraup_up(i,1,k)
+          end do
+        end do
+        deallocate(mean_qgraup_up)
+      end if
+      if (allocated(mean_qgraup_down) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            par_mean_qgraup_down(map_w3(1,i) + k-1) = mean_qgraup_down(i,1,k)
+          end do
+        end do
+        deallocate(mean_qgraup_down)
+      end if
+      if (allocated(mean_qsnow_up) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            par_mean_qsnow_up(map_w3(1,i) + k-1) = mean_qsnow_up(i,1,k)
+          end do
+        end do
+        deallocate(mean_qsnow_up)
+      end if
+      if (allocated(mean_qsnow_down) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            par_mean_qsnow_down(map_w3(1,i) + k-1) = mean_qsnow_down(i,1,k)
+          end do
+        end do
+        deallocate(mean_qsnow_down)
+      end if
+      if (allocated(mean_cfl_up) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            par_mean_cfl_up(map_w3(1,i) + k-1) = mean_cfl_up(i,1,k)
+          end do
+        end do
+        deallocate(mean_cfl_up)
+      end if
+      if (allocated(mean_cfl_down) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            par_mean_cfl_down(map_w3(1,i) + k-1) = mean_cfl_down(i,1,k)
+          end do
+        end do
+        deallocate(mean_cfl_down)
+      end if
+      if (allocated(mean_cff_up) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            par_mean_cff_up(map_w3(1,i) + k-1) = mean_cff_up(i,1,k)
+          end do
+        end do
+        deallocate(mean_cff_up)
+      end if
+      if (allocated(mean_cff_down) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            par_mean_cff_down(map_w3(1,i) + k-1) = mean_cff_down(i,1,k)
+          end do
+        end do
+        deallocate(mean_cff_down)
+      end if
+      if (allocated(mean_cfb_up) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            par_mean_cfb_up(map_w3(1,i) + k-1) = mean_cfb_up(i,1,k)
+          end do
+        end do
+        deallocate(mean_cfb_up)
+      end if
+      if (allocated(mean_cfb_down) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            par_mean_cfb_down(map_w3(1,i) + k-1) = mean_cfb_down(i,1,k)
+          end do
+        end do
+        deallocate(mean_cfb_down)
+      end if
+      if (allocated(mean_u_up) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            par_mean_u_up(map_w3(1,i) + k-1) = mean_u_up(i,1,k)
+          end do
+        end do
+        deallocate(mean_u_up)
+      end if
+      if (allocated(mean_u_down) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            par_mean_u_down(map_w3(1,i) + k-1) = mean_u_down(i,1,k)
+          end do
+        end do
+        deallocate(mean_u_down)
+      end if
+      if (allocated(mean_v_up) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            par_mean_v_up(map_w3(1,i) + k-1) = mean_v_up(i,1,k)
+          end do
+        end do
+        deallocate(mean_v_up)
+      end if
+      if (allocated(mean_v_down) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            par_mean_v_down(map_w3(1,i) + k-1) = mean_v_down(i,1,k)
+          end do
+        end do
+        deallocate(mean_v_down)
+      end if
+      if (allocated(mean_w_up) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            par_mean_w_up(map_w3(1,i) + k-1) = mean_w_up(i,1,k)
+          end do
+        end do
+        deallocate(mean_w_up)
+      end if
+      if (allocated(mean_w_down) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            par_mean_w_down(map_w3(1,i) + k-1) = mean_w_down(i,1,k)
+          end do
+        end do
+        deallocate(mean_w_down)
+      end if
+      if (allocated(mean_t_up) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            par_mean_t_up(map_w3(1,i) + k-1) = mean_t_up(i,1,k)
+          end do
+        end do
+        deallocate(mean_t_up)
+      end if
+      if (allocated(mean_t_down) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            par_mean_t_down(map_w3(1,i) + k-1) = mean_t_down(i,1,k)
+          end do
+        end do
+        deallocate(mean_t_down)
+      end if
+
+      ! Copy the parcel core properties onto rho-levels.  No unit
+      ! conversion is needed for either of these.
+      if (allocated(core_dtv_up) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            par_core_dtv_up(map_w3(1,i) + k-1) = core_dtv_up(i,1,k)
+          end do
+        end do
+        deallocate(core_dtv_up)
+      end if
+      if (allocated(core_dtv_down) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            par_core_dtv_down(map_w3(1,i) + k-1) = core_dtv_down(i,1,k)
+          end do
+        end do
+        deallocate(core_dtv_down)
+      end if
+      if (allocated(core_rhl_up) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            par_core_rhl_up(map_w3(1,i) + k-1) = core_rhl_up(i,1,k)
+          end do
+        end do
+        deallocate(core_rhl_up)
+      end if
+      if (allocated(core_rhl_down) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            par_core_rhl_down(map_w3(1,i) + k-1) = core_rhl_down(i,1,k)
+          end do
+        end do
+        deallocate(core_rhl_down)
+      end if
+
+      ! Copy the turbulence diagnostics onto their respective levels.
+      ! No unit conversion is needed for any of these.
+      if (allocated(tpert_u) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            turb_pert_u(map_w3(1,i) + k-1) = tpert_u(i,1,k)
+          end do
+        end do
+        deallocate(tpert_u)
+      end if
+      if (allocated(tpert_v) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            turb_pert_v(map_w3(1,i) + k-1) = tpert_v(i,1,k)
+          end do
+        end do
+        deallocate(tpert_v)
+      end if
+      if (allocated(tpert_w) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            turb_pert_w(map_w3(1,i) + k-1) = tpert_w(i,1,k)
+          end do
+        end do
+        deallocate(tpert_w)
+      end if
+      if (allocated(tpert_t) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            turb_pert_t(map_w3(1,i) + k-1) = tpert_t(i,1,k)
+          end do
+        end do
+        deallocate(tpert_t)
+      end if
+      if (allocated(tpert_q) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            turb_pert_q(map_w3(1,i) + k-1) = tpert_q(i,1,k)
+          end do
+        end do
+        deallocate(tpert_q)
+      end if
+      if (allocated(trad) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            turb_radius(map_wth(1,i) + k) = trad(i,1,k)
+          end do
+        end do
+        deallocate(trad)
+      end if
+      if (allocated(sreg_dry_frac) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            subreg_dry_frac(map_wth(1,i) + k) = sreg_dry_frac(i,1,k)
+          end do
+        end do
+        deallocate(sreg_dry_frac)
+      end if
+      if (allocated(sreg_liq_frac) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            subreg_liq_frac(map_wth(1,i) + k) = sreg_liq_frac(i,1,k)
+          end do
+        end do
+        deallocate(sreg_liq_frac)
+      end if
+      if (allocated(sreg_mph_frac) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            subreg_mph_frac(map_wth(1,i) + k) = sreg_mph_frac(i,1,k)
+          end do
+        end do
+        deallocate(sreg_mph_frac)
+      end if
+      if (allocated(sreg_icr_frac) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            subreg_icr_frac(map_wth(1,i) + k) = sreg_icr_frac(i,1,k)
+          end do
+        end do
+        deallocate(sreg_icr_frac)
+      end if
+      if (allocated(sreg_dry_t) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            subreg_dry_t(map_wth(1,i) + k) = sreg_dry_t(i,1,k)
+          end do
+        end do
+        deallocate(sreg_dry_t)
+      end if
+      if (allocated(sreg_liq_t) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            subreg_liq_t(map_wth(1,i) + k) = sreg_liq_t(i,1,k)
+          end do
+        end do
+        deallocate(sreg_liq_t)
+      end if
+      if (allocated(sreg_mph_t) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            subreg_mph_t(map_wth(1,i) + k) = sreg_mph_t(i,1,k)
+          end do
+        end do
+        deallocate(sreg_mph_t)
+      end if
+      if (allocated(sreg_icr_t) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            subreg_icr_t(map_wth(1,i) + k) = sreg_icr_t(i,1,k)
+          end do
+        end do
+        deallocate(sreg_icr_t)
+      end if
+      if (allocated(sreg_dry_q) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            subreg_dry_q(map_wth(1,i) + k) = sreg_dry_q(i,1,k)
+          end do
+        end do
+        deallocate(sreg_dry_q)
+      end if
+      if (allocated(sreg_liq_q) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            subreg_liq_q(map_wth(1,i) + k) = sreg_liq_q(i,1,k)
+          end do
+        end do
+        deallocate(sreg_liq_q)
+      end if
+      if (allocated(sreg_mph_q) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            subreg_mph_q(map_wth(1,i) + k) = sreg_mph_q(i,1,k)
+          end do
+        end do
+        deallocate(sreg_mph_q)
+      end if
+      if (allocated(sreg_icr_q) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            subreg_icr_q(map_wth(1,i) + k) = sreg_icr_q(i,1,k)
+          end do
+        end do
+        deallocate(sreg_icr_q)
+      end if
+      if (allocated(sreg_dry_rhl) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            subreg_dry_rhl(map_wth(1,i) + k) = sreg_dry_rhl(i,1,k)
+          end do
+        end do
+        deallocate(sreg_dry_rhl)
+      end if
+      if (allocated(sreg_liq_rhl) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            subreg_liq_rhl(map_wth(1,i) + k) = sreg_liq_rhl(i,1,k)
+          end do
+        end do
+        deallocate(sreg_liq_rhl)
+      end if
+      if (allocated(sreg_mph_rhl) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            subreg_mph_rhl(map_wth(1,i) + k) = sreg_mph_rhl(i,1,k)
+          end do
+        end do
+        deallocate(sreg_mph_rhl)
+      end if
+      if (allocated(sreg_icr_rhl) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            subreg_icr_rhl(map_wth(1,i) + k) = sreg_icr_rhl(i,1,k)
+          end do
+        end do
+        deallocate(sreg_icr_rhl)
+      end if
+      ! Downdraught mass flux on rho levels.  Scale by g to convert
+      ! to Pa s-1.
+      if (.not. associated(massflux_down_half, empty_real_data) ) then
+        do k = 1, nlayers
+          do i = 1, row_length
+            massflux_down_half(map_w3(1,i) + k-1) = down_flux_half(i,1,k) * g
+          end do
+        end do
+      end if
+      ! Frequency of updraught / downdraught on each level.  These use
+      ! the CoMorph mass flux before it is modified, so we know the
+      ! complete set of levels with non-zero values.
+      if (.not. associated(freq_up, empty_real_data) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            if (up_flux_half(i,1,k) > 0.0_r_um) then
+              freq_up(map_w3(1,i) + k-1) = 1.0_r_def
+            else
+              freq_up(map_w3(1,i) + k-1) = 0.0_r_def
+            end if
+          end do
+        end do
+      end if
+      if (.not. associated(freq_down, empty_real_data) ) then
+        do k = 1, n_conv_levels
+          do i = 1, row_length
+            if (down_flux_half(i,1,k) > 0.0_r_um) then
+              freq_down(map_w3(1,i) + k-1) = 1.0_r_def
+            else
+              freq_down(map_w3(1,i) + k-1) = 0.0_r_def
+            end if
+          end do
+        end do
       end if
     end if ! outer_iterations
 
