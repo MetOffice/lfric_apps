@@ -98,10 +98,10 @@ subroutine theta_dispersion_factor_centred_code( nlayers,    &
 
     if (.not. logspace .or. MIN(theta_kp1, theta_k, theta_km1) < EPS_R_TRAN) then
       ! Centred difference
-      theta_factor = 0.25_r_tran * (theta_kp1 - theta_km1)
+      theta_factor = 0.125_r_tran * (theta_kp1 - theta_km1)
     else
       ! Centred difference in log space
-      theta_factor = 0.25_r_tran * theta_k * (log(theta_kp1) - log(theta_km1))
+      theta_factor = 0.125_r_tran * theta_k * (log(theta_kp1) - log(theta_km1))
     end if
 
     dtheta(map_wt(1)+k) = theta_factor
