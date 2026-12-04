@@ -15,7 +15,6 @@ module check_configuration_mod
                                   operators,                                   &
                                   operators_fv,                                &
                                   operators_fem,                               &
-                                  consistent_metric,                           &
                                   fv_horizontal_order,                         &
                                   fv_vertical_order,                           &
                                   cheap_update,                                &
@@ -52,7 +51,8 @@ module check_configuration_mod
                                   substep_transport_off,                       &
                                   adjust_vhv_wind,                             &
                                   ffsl_unity_3d,                               &
-                                  wind_mono_top
+                                  wind_mono_top,                               &
+                                  native_w2_wind_transport
   use transport_enumerated_types_mod,                                          &
                             only: scheme_mol_3d,                               &
                                   scheme_ffsl_3d,                              &
@@ -143,16 +143,19 @@ contains
                                            scaling_factor
     use timestepping_config_mod,     only: method,                             &
                                            method_semi_implicit,               &
+                                           method_tr_bdf2,                     &
                                            dt,                                 &
                                            alpha,                              &
                                            outer_iterations,                   &
-                                           inner_iterations
-    use base_mesh_config_mod,        only: geometry,                           &
-                                           geometry_spherical,                 &
+                                           inner_iterations_si,                &
+                                           inner_iterations_tr,                &
+                                           inner_iterations_bdf2
+    use mesh_mod,                    only: geometry_spherical,                 &
                                            geometry_planar,                    &
-                                           topology,                           &
-                                           topology_fully_periodic,            &
-                                           topology_non_periodic,              &
+                                           topology_periodic,                  &
+                                           topology_non_periodic
+
+    use base_mesh_config_mod,        only: geometry, topology,                 &
                                            prime_mesh_name
     use departure_points_config_mod, only: horizontal_limit,                   &
                                            horizontal_limit_none,              &
@@ -269,277 +272,319 @@ contains
           outer_iterations
           call log_event( log_scratch_space, LOG_LEVEL_ERROR )
         end if
-        if ( inner_iterations < 1 ) then
-          write( log_scratch_space, '(A,I4)' ) 'Invalid Choice: inner_iterations must be at least 1:', &
-          inner_iterations
+        if ( SIZE(inner_iterations_si) /= outer_iterations ) then
+          write( log_scratch_space, '(A,I4,A,I4)' ) 'Invalid Options: ' //     &
+            'inner_iterations_si has size ', SIZE(inner_iterations_si),        &
+            ', but must have the same size as outer_iterations:',              &
+            outer_iterations
+          call log_event( log_scratch_space, LOG_LEVEL_ERROR )
+        end if
+        if ( minval(inner_iterations_si) < 1 ) then
+          write( log_scratch_space, '(A,I4)' )                                 &
+            'Invalid Choice: inner_iterations_si must be at least 1:',         &
+            minval(inner_iterations_si)
+          call log_event( log_scratch_space, LOG_LEVEL_ERROR )
+        end if
+
+      else if ( method == method_tr_bdf2 ) then
+        if ( outer_iterations < 1 ) then
+          write( log_scratch_space, '(A,I4)' )                                 &
+              'Invalid Choice: outer_iterations must be at least 1:',          &
+              outer_iterations
+          call log_event( log_scratch_space, LOG_LEVEL_ERROR )
+        end if
+        if ( SIZE(inner_iterations_tr) /= outer_iterations ) then
+          write( log_scratch_space, '(A,I4,A,I4)' ) 'Invalid Options: ' //     &
+            'inner_iterations_tr has size ', SIZE(inner_iterations_tr),        &
+            ', but must have the same size as outer_iterations:',              &
+            outer_iterations
+          call log_event( log_scratch_space, LOG_LEVEL_ERROR )
+        end if
+        if ( SIZE(inner_iterations_bdf2) /= outer_iterations ) then
+          write( log_scratch_space, '(A,I4,A,I4)' ) 'Invalid Options: ' //     &
+            'inner_iterations_bdf2 has size ', SIZE(inner_iterations_bdf2),    &
+            ', but must have the same size as outer_iterations:',              &
+            outer_iterations
+          call log_event( log_scratch_space, LOG_LEVEL_ERROR )
+        end if
+        if ( minval(inner_iterations_tr) < 1 ) then
+          write( log_scratch_space, '(A,I4)' )                                 &
+              'Invalid Choice: inner_iterations_tr must be at least 1:',       &
+              minval(inner_iterations_tr)
+          call log_event( log_scratch_space, LOG_LEVEL_ERROR )
+        end if
+        if ( minval(inner_iterations_bdf2) < 1 ) then
+          write( log_scratch_space, '(A,I4)' )                                 &
+              'Invalid Choice: inner_iterations_bdf2 must be at least 1:',     &
+              minval(inner_iterations_bdf2)
           call log_event( log_scratch_space, LOG_LEVEL_ERROR )
         end if
       end if
 
       ! Check the transport namelist, if transport is used
       if ( transport_is_loaded() ) then
-        if ( geometry == geometry_spherical .and.  consistent_metric) then
-          write( log_scratch_space, '(A)' ) 'Consistent metric option only valid for planar geometries'
+      ! Check the transport namelist
+      any_scheme_mol = check_any_scheme_mol()
+      if (any_scheme_mol) then
+        ! Check that flux orders are even
+        if ( mod(fv_horizontal_order,2_i_def) /= 0_i_def ) then
+          write( log_scratch_space, '(A)' ) 'fv_horizontal_order must be even'
           call log_event( log_scratch_space, LOG_LEVEL_ERROR )
         end if
-        any_scheme_mol = check_any_scheme_mol()
-        if (any_scheme_mol) then
-          ! Check that flux orders are even
-          if ( mod(fv_horizontal_order,2_i_def) /= 0_i_def ) then
-            write( log_scratch_space, '(A)' ) 'fv_horizontal_order must be even'
-            call log_event( log_scratch_space, LOG_LEVEL_ERROR )
-          end if
-          if ( mod(fv_vertical_order,2_i_def) /= 0_i_def ) then
-            write( log_scratch_space, '(A)' ) 'fv_vertical_order must be even'
-            call log_event( log_scratch_space, LOG_LEVEL_ERROR )
-          end if
-        end if
-        ! Check FFSL orders are in allowed range
-        if (ffsl_inner_order < 0 .or. ffsl_inner_order > 2) then
-          write( log_scratch_space, '(A)' ) 'ffsl_inner_order must be between 0 and 2'
+        if ( mod(fv_vertical_order,2_i_def) /= 0_i_def ) then
+          write( log_scratch_space, '(A)' ) 'fv_vertical_order must be even'
           call log_event( log_scratch_space, LOG_LEVEL_ERROR )
         end if
-        if (ffsl_outer_order < 0 .or. ffsl_outer_order > 2) then
-          write( log_scratch_space, '(A)' ) 'ffsl_outer_order must be between 0 and 2'
+      end if
+      ! Check FFSL orders are in allowed range
+      if (ffsl_inner_order < 0 .or. ffsl_inner_order > 2) then
+        write( log_scratch_space, '(A)' ) 'ffsl_inner_order must be between 0 and 2'
+        call log_event( log_scratch_space, LOG_LEVEL_ERROR )
+      end if
+      if (ffsl_outer_order < 0 .or. ffsl_outer_order > 2) then
+        write( log_scratch_space, '(A)' ) 'ffsl_outer_order must be between 0 and 2'
+        call log_event( log_scratch_space, LOG_LEVEL_ERROR )
+      end if
+      if ( panel_edge_treatment == panel_edge_treatment_extended_mesh ) then
+        if ( coord_system /=  coord_system_native ) then
+          write( log_scratch_space, '(A)' )                                    &
+              'extended_mesh panel_edge_treatment only valid for native coordinates'
           call log_event( log_scratch_space, LOG_LEVEL_ERROR )
         end if
-        if ( panel_edge_treatment == panel_edge_treatment_extended_mesh ) then
+        if ( coord_order /= 1 ) then
+          write( log_scratch_space, '(A)' )                                    &
+              'extended_mesh panel_edge_treatment only valid for linear coord_order'
+          call log_event( log_scratch_space, LOG_LEVEL_ERROR )
+        end if
+      end if
+      if ( panel_edge_treatment /= panel_edge_treatment_none ) then
+        if ( geometry /= geometry_spherical ) then
+          write( log_scratch_space, '(A)' ) 'panel_edge_treatment only valid for spherical geometry'
+          call log_event( log_scratch_space, LOG_LEVEL_ERROR )
+        end if
+        if ( topology /=  topology_periodic) then
+          write( log_scratch_space, '(A)' ) 'panel_edge_treatment only valid for fully periodic topology'
+          call log_event( log_scratch_space, LOG_LEVEL_ERROR )
+        end if
+        if ( any_scheme_mol ) then
           if ( coord_system /=  coord_system_native ) then
             write( log_scratch_space, '(A)' )                                    &
-                'extended_mesh panel_edge_treatment only valid for native coordinates'
+                'MoL panel_edge_treatment only valid for native coordinates'
             call log_event( log_scratch_space, LOG_LEVEL_ERROR )
           end if
           if ( coord_order /= 1 ) then
             write( log_scratch_space, '(A)' )                                    &
-                'extended_mesh panel_edge_treatment only valid for linear coord_order'
+                'MoL panel_edge_treatment only valid for linear coord_order'
             call log_event( log_scratch_space, LOG_LEVEL_ERROR )
           end if
         end if
-        if ( panel_edge_treatment /= panel_edge_treatment_none ) then
-          if ( geometry /= geometry_spherical ) then
-            write( log_scratch_space, '(A)' ) 'panel_edge_treatment only valid for spherical geometry'
-            call log_event( log_scratch_space, LOG_LEVEL_ERROR )
+      end if
+      if ( si_outer_transport /= si_outer_transport_none .AND. cheap_update) then
+        write( log_scratch_space, '(A)' ) 'Cheap update cannot be used with si_outer_transport options'
+        call log_event( log_scratch_space, LOG_LEVEL_ERROR )
+      end if
+      if ( substep_transport /= substep_transport_off .AND. cheap_update) then
+        write( log_scratch_space, '(A)' ) 'Cheap update cannot be used with substep_transport'
+        call log_event( log_scratch_space, LOG_LEVEL_ERROR )
+      end if
+
+      ! Find splitting used by dry field
+      dry_field_splitting = -1
+      do i = 1, profile_size
+        if ( trim(field_names(i)) == trim(dry_field_name) ) then
+          dry_field_splitting = splitting(i)
+          if ( equation_form(i) /= equation_form_conservative ) then
+            write( log_scratch_space, '(A)') trim(field_names(i)) // ' variable ' // &
+              'is the specified dry field, but is not using the conservative ' // &
+              'form of the transport equation'
+            call log_event(log_scratch_space, LOG_LEVEL_ERROR)
           end if
-          if ( topology /=  topology_fully_periodic) then
-            write( log_scratch_space, '(A)' ) 'panel_edge_treatment only valid for fully periodic topology'
-            call log_event( log_scratch_space, LOG_LEVEL_ERROR )
-          end if
-          if ( any_scheme_mol ) then
-            if ( coord_system /=  coord_system_native ) then
-              write( log_scratch_space, '(A)' )                                    &
-                  'MoL panel_edge_treatment only valid for native coordinates'
-              call log_event( log_scratch_space, LOG_LEVEL_ERROR )
-            end if
-            if ( coord_order /= 1 ) then
-              write( log_scratch_space, '(A)' )                                    &
-                  'MoL panel_edge_treatment only valid for linear coord_order'
-              call log_event( log_scratch_space, LOG_LEVEL_ERROR )
-            end if
+          exit
+        end if
+      end do
+
+      ! Check some combinations of options, variable-by-variable
+      do i = 1, profile_size
+        if ( splitting(i) /= splitting_none .AND. scheme(i) /= scheme_split ) then
+          write( log_scratch_space, '(A)') trim(field_names(i)) // ' variable ' // &
+            'is not being transported with a split transport scheme, so it ' //    &
+            'must have its splitting option set to none'
+          call log_event(log_scratch_space, LOG_LEVEL_ERROR)
+        end if
+
+        if ( substep_transport /= substep_transport_off .and. &
+             (scheme(i) == scheme_mol_3d .or.                 &
+              vertical_method(i) == split_method_mol .or.     &
+              horizontal_method(i) == split_method_mol) ) then
+          call log_event('Substepping the whole transport is only valid with FFSL ' // &
+                         'for all variables. Set substep_transport=off to ' //         &
+                         'run with MoL', LOG_LEVEL_ERROR)
+        end if
+
+        if ( scheme(i) == scheme_mol_3d .and. vertical_method(i) /= split_method_mol ) then
+          write( log_scratch_space, '(A)') trim(field_names(i)) // ' variable ' // &
+            'is set to be transported with 3D MoL, so its vertical method must also be MoL'
+          call log_event(log_scratch_space, LOG_LEVEL_ERROR)
+        end if
+
+        if ( scheme(i) == scheme_mol_3d .and. horizontal_method(i) /= split_method_mol ) then
+          write( log_scratch_space, '(A)') trim(field_names(i)) // ' variable ' // &
+            'is set to be transported with 3D MoL, so its horizontal method must also be MoL'
+          call log_event(log_scratch_space, LOG_LEVEL_ERROR)
+        end if
+
+        if ( scheme(i) == scheme_ffsl_3d .and. vertical_method(i) /= split_method_ffsl ) then
+          write( log_scratch_space, '(A)') trim(field_names(i)) // ' variable ' // &
+            'is set to be transported with 3D FFSL, so its vertical method must also be FFSL'
+          call log_event(log_scratch_space, LOG_LEVEL_ERROR)
+        end if
+
+        if ( scheme(i) == scheme_ffsl_3d .and. horizontal_method(i) /= split_method_ffsl ) then
+          write( log_scratch_space, '(A)') trim(field_names(i)) // ' variable ' // &
+            'is set to be transported with 3D FFSL, so its horizontal method must also be FFSL'
+          call log_event(log_scratch_space, LOG_LEVEL_ERROR)
+        end if
+
+        if ( vertical_method(i) == split_method_ffsl .AND. ffsl_vertical_order(i) == 2    &
+            .AND. .NOT. reversible(i) ) then
+          write( log_scratch_space, '(A)') trim(field_names(i)) // ' variable ' // &
+            'is being transported with a reversible form of the FFSL scheme, ' // &
+            'so it must also have the "reversible" option set to .true.'
+          call log_event(log_scratch_space, LOG_LEVEL_ERROR)
+        end if
+
+        if ( horizontal_method(i) == split_method_ffsl                         &
+             .AND. ffsl_splitting(i) == ffsl_splitting_cosmic                  &
+             .AND. panel_edge_treatment == panel_edge_treatment_remapping ) then
+          write( log_scratch_space, '(A)') 'Remapping treatment of panel ' //  &
+            'edges is not implemented for the COSMIC FFSL splitting'
+          call log_event(log_scratch_space, LOG_LEVEL_ERROR)
+        end if
+
+        if ( operators == operators_fem .and. enforce_min_value(i) ) then
+          write( log_scratch_space, '(A)') trim(field_names(i)) // ' variable ' // &
+            'is set to use the enforce_min_value option, but this cannot ' // &
+            'be used with the FEM operators'
+          call log_event(log_scratch_space, LOG_LEVEL_ERROR)
+        end if
+
+        if ( (vertical_monotone(i) == monotone_strict .or.    &
+              vertical_monotone(i) == monotone_relaxed) .and. &
+              .not. (vertical_method(i) == split_method_ffsl .or.      &
+                     vertical_method(i) == split_method_sl) ) then
+          write( log_scratch_space, '(A)') trim(field_names(i)) // ' variable ' // &
+            'is set to use strict/relaxed vertical monotonicity, but this is ' // &
+            'incompatible with the choice of vertical method'
+          call log_event(log_scratch_space, LOG_LEVEL_ERROR)
+        end if
+
+        if ( (horizontal_monotone(i) == monotone_strict .or.    &
+              horizontal_monotone(i) == monotone_relaxed) .and. &
+              .not. (horizontal_method(i) == split_method_ffsl .or.        &
+                     horizontal_method(i) == split_method_sl) ) then
+          write( log_scratch_space, '(A)') trim(field_names(i)) // ' variable ' // &
+            'is set to use strict/relaxed horizontal monotonicity, but this is ' // &
+            'incompatible with the choice of horizontal method'
+          call log_event(log_scratch_space, LOG_LEVEL_ERROR)
+        end if
+
+        if ( (vertical_monotone(i) == monotone_qm_pos) .and. &
+              .not. (vertical_method(i) == split_method_ffsl)   .and. &
+              .not. (ffsl_vertical_order(i) == 2) ) then
+          write( log_scratch_space, '(A)') trim(field_names(i)) // ' variable ' // &
+            'is set to use quasi-monotone positive vertical monotonicity, but this is ' // &
+            'incompatible with the choice of vertical method'
+          call log_event(log_scratch_space, LOG_LEVEL_ERROR)
+        end if
+
+        if ( (horizontal_monotone(i) == monotone_qm_pos) .and. &
+              .not. (horizontal_method(i) == split_method_ffsl) ) then
+          write( log_scratch_space, '(A)') trim(field_names(i)) // ' variable ' // &
+            'is set to use quasi-monotone positive horizontal monotonicity, but this is ' // &
+            'incompatible with the choice of horizontal method'
+          call log_event(log_scratch_space, LOG_LEVEL_ERROR)
+        end if
+
+        if ( (vertical_monotone(i) == monotone_koren .or.      &
+              vertical_monotone(i) == monotone_clipping) .and. &
+              .not. (vertical_method(i) == split_method_mol) ) then
+          write( log_scratch_space, '(A)') trim(field_names(i)) // ' variable ' // &
+            'is set to use Koren/clipping vertical monotonicity, but this is ' // &
+            'incompatible with the choice of vertical method'
+          call log_event(log_scratch_space, LOG_LEVEL_ERROR)
+        end if
+
+        if ( (horizontal_monotone(i) == monotone_koren .or.      &
+              horizontal_monotone(i) == monotone_clipping) .and. &
+              .not. (horizontal_method(i) == split_method_mol) ) then
+          write( log_scratch_space, '(A)') trim(field_names(i)) // ' variable ' // &
+            'is set to use Koren/clipping horizontal monotonicity, but this is ' // &
+            'incompatible with the choice of horizontal method'
+          call log_event(log_scratch_space, LOG_LEVEL_ERROR)
+        end if
+
+        if ( equation_form(i) == equation_form_consistent .and. &
+             splitting(i) /= dry_field_splitting ) then
+          write( log_scratch_space, '(A)') trim(field_names(i)) // ' variable ' // &
+            'is set to use consistent transport, but it is using a different ' // &
+            'transport splitting to the specified dry field.'
+          call log_event(log_scratch_space, LOG_LEVEL_ERROR)
+        end if
+
+        if ( equation_form(i) == equation_form_consistent .and. &
+             scheme(i) == scheme_ffsl_3d ) then
+          write( log_scratch_space, '(A)') trim(field_names(i)) //  &
+            'variable is set to use consistent transport, but this is ' // &
+            'not yet implemented with 3D FFSL.'
+          call log_event(log_scratch_space, LOG_LEVEL_ERROR)
+        end if
+
+        ! For 3D unity transport, require all transported fields to use the
+        ! same FFSL-FFSL splitting
+        if ( ffsl_unity_3d ) then
+          if ( splitting(i) /= dry_field_splitting ) then
+            call log_event(                                                    &
+              '3D unity transport can only be used when all variables '        &
+              // 'are transported with the same splitting', LOG_LEVEL_ERROR)
+          else if ( (vertical_method(i) == split_method_ffsl                   &
+                    .and. horizontal_method(i) /= split_method_ffsl) .or.      &
+                    (vertical_method(i) /= split_method_ffsl                   &
+                    .and. horizontal_method(i) == split_method_ffsl) ) then
+            call log_event(                                                    &
+              '3D unity transport can only be used when variables using FFSL'  &
+              // 'are using FFSL for both vertical and horizontal transport',  &
+              LOG_LEVEL_ERROR)
           end if
         end if
-        if ( si_outer_transport /= si_outer_transport_none .AND. cheap_update) then
-          write( log_scratch_space, '(A)' ) 'Cheap update cannot be used with si_outer_transport options'
-          call log_event( log_scratch_space, LOG_LEVEL_ERROR )
+
+        ! For applying monotonicity to wind at the model top, require vertical
+        ! wind transport to use FFSL
+        if ( wind_mono_top ) then
+          if ( trim(field_names(i)) == 'wind' .and. .not.                      &
+              ( vertical_method(i) == split_method_ffsl .and.                  &
+                .not. reversible(i) .and. ffsl_vertical_order(i) == 1 ) ) then
+            call log_event(                                                    &
+                  'The wind_mono_top option only be used when the wind ' //    &
+                  'components are transported vertically with FFSL',           &
+                  LOG_LEVEL_ERROR                                              &
+            )
+          end if
         end if
-        if ( substep_transport /= substep_transport_off .AND. cheap_update) then
-          write( log_scratch_space, '(A)' ) 'Cheap update cannot be used with substep_transport'
-          call log_event( log_scratch_space, LOG_LEVEL_ERROR )
+
+        ! Can only adjust the V-H-V wind when using FFSL with 3D unity transport
+        ! and Strang V-H-V splitting
+        if ( adjust_vhv_wind ) then
+          if ( .not. ffsl_unity_3d ) then
+            call log_event(                                                    &
+              'adjust_vhv_wind only implemented with ffsl_unity_3d set to true', LOG_LEVEL_ERROR)
+          end if
+          if ( splitting(i) /= splitting_strang_vhv ) then
+            call log_event(                                                    &
+              'adjust_vhv_wind only implemented for Strang VHV splitting', LOG_LEVEL_ERROR)
+          end if
         end if
 
-        ! Find splitting used by dry field
-        dry_field_splitting = -1
-        do i = 1, profile_size
-          if ( trim(field_names(i)) == trim(dry_field_name) ) then
-            dry_field_splitting = splitting(i)
-            if ( equation_form(i) /= equation_form_conservative ) then
-              write( log_scratch_space, '(A)') trim(field_names(i)) // ' variable ' // &
-                'is the specified dry field, but is not using the conservative ' // &
-                'form of the transport equation'
-              call log_event(log_scratch_space, LOG_LEVEL_ERROR)
-            end if
-            exit
-          end if
-        end do
-
-        ! Check some combinations of options, variable-by-variable
-        do i = 1, profile_size
-          if ( splitting(i) /= splitting_none .AND. scheme(i) /= scheme_split ) then
-            write( log_scratch_space, '(A)') trim(field_names(i)) // ' variable ' // &
-              'is not being transported with a split transport scheme, so it ' //    &
-              'must have its splitting option set to none'
-            call log_event(log_scratch_space, LOG_LEVEL_ERROR)
-          end if
-
-          if ( substep_transport /= substep_transport_off .and. &
-               (scheme(i) == scheme_mol_3d .or.                 &
-                vertical_method(i) == split_method_mol .or.     &
-                horizontal_method(i) == split_method_mol) ) then
-            call log_event('Substepping the whole transport is only valid with FFSL ' // &
-                           'for all variables. Set substep_transport=off to ' //         &
-                           'run with MoL', LOG_LEVEL_ERROR)
-          end if
-
-          if ( scheme(i) == scheme_mol_3d .and. vertical_method(i) /= split_method_mol ) then
-            write( log_scratch_space, '(A)') trim(field_names(i)) // ' variable ' // &
-              'is set to be transported with 3D MoL, so its vertical method must also be MoL'
-            call log_event(log_scratch_space, LOG_LEVEL_ERROR)
-          end if
-
-          if ( scheme(i) == scheme_mol_3d .and. horizontal_method(i) /= split_method_mol ) then
-            write( log_scratch_space, '(A)') trim(field_names(i)) // ' variable ' // &
-              'is set to be transported with 3D MoL, so its horizontal method must also be MoL'
-            call log_event(log_scratch_space, LOG_LEVEL_ERROR)
-          end if
-
-          if ( scheme(i) == scheme_ffsl_3d .and. vertical_method(i) /= split_method_ffsl ) then
-            write( log_scratch_space, '(A)') trim(field_names(i)) // ' variable ' // &
-              'is set to be transported with 3D FFSL, so its vertical method must also be FFSL'
-            call log_event(log_scratch_space, LOG_LEVEL_ERROR)
-          end if
-
-          if ( scheme(i) == scheme_ffsl_3d .and. horizontal_method(i) /= split_method_ffsl ) then
-            write( log_scratch_space, '(A)') trim(field_names(i)) // ' variable ' // &
-              'is set to be transported with 3D FFSL, so its horizontal method must also be FFSL'
-            call log_event(log_scratch_space, LOG_LEVEL_ERROR)
-          end if
-
-          if ( vertical_method(i) == split_method_ffsl .AND. ffsl_vertical_order(i) == 2    &
-              .AND. .NOT. reversible(i) ) then
-            write( log_scratch_space, '(A)') trim(field_names(i)) // ' variable ' // &
-              'is being transported with a reversible form of the FFSL scheme, ' // &
-              'so it must also have the "reversible" option set to .true.'
-            call log_event(log_scratch_space, LOG_LEVEL_ERROR)
-          end if
-
-          if ( horizontal_method(i) == split_method_ffsl                         &
-               .AND. ffsl_splitting(i) == ffsl_splitting_cosmic                  &
-               .AND. panel_edge_treatment == panel_edge_treatment_remapping ) then
-            write( log_scratch_space, '(A)') 'Remapping treatment of panel ' //  &
-              'edges is not implemented for the COSMIC FFSL splitting'
-            call log_event(log_scratch_space, LOG_LEVEL_ERROR)
-          end if
-
-          if ( operators == operators_fem .and. enforce_min_value(i) ) then
-            write( log_scratch_space, '(A)') trim(field_names(i)) // ' variable ' // &
-              'is set to use the enforce_min_value option, but this cannot ' // &
-              'be used with the FEM operators'
-            call log_event(log_scratch_space, LOG_LEVEL_ERROR)
-          end if
-
-          if ( (vertical_monotone(i) == monotone_strict .or.    &
-                vertical_monotone(i) == monotone_relaxed) .and. &
-                .not. (vertical_method(i) == split_method_ffsl .or.      &
-                       vertical_method(i) == split_method_sl) ) then
-            write( log_scratch_space, '(A)') trim(field_names(i)) // ' variable ' // &
-              'is set to use strict/relaxed vertical monotonicity, but this is ' // &
-              'incompatible with the choice of vertical method'
-            call log_event(log_scratch_space, LOG_LEVEL_ERROR)
-          end if
-
-          if ( (horizontal_monotone(i) == monotone_strict .or.    &
-                horizontal_monotone(i) == monotone_relaxed) .and. &
-                .not. (horizontal_method(i) == split_method_ffsl .or.        &
-                       horizontal_method(i) == split_method_sl) ) then
-            write( log_scratch_space, '(A)') trim(field_names(i)) // ' variable ' // &
-              'is set to use strict/relaxed horizontal monotonicity, but this is ' // &
-              'incompatible with the choice of horizontal method'
-            call log_event(log_scratch_space, LOG_LEVEL_ERROR)
-          end if
-
-          if ( (vertical_monotone(i) == monotone_qm_pos) .and. &
-                .not. (vertical_method(i) == split_method_ffsl)   .and. &
-                .not. (ffsl_vertical_order(i) == 2) ) then
-            write( log_scratch_space, '(A)') trim(field_names(i)) // ' variable ' // &
-              'is set to use quasi-monotone positive vertical monotonicity, but this is ' // &
-              'incompatible with the choice of vertical method'
-            call log_event(log_scratch_space, LOG_LEVEL_ERROR)
-          end if
-
-          if ( (horizontal_monotone(i) == monotone_qm_pos) .and. &
-                .not. (horizontal_method(i) == split_method_ffsl) ) then
-            write( log_scratch_space, '(A)') trim(field_names(i)) // ' variable ' // &
-              'is set to use quasi-monotone positive horizontal monotonicity, but this is ' // &
-              'incompatible with the choice of horizontal method'
-            call log_event(log_scratch_space, LOG_LEVEL_ERROR)
-          end if
-
-          if ( (vertical_monotone(i) == monotone_koren .or.      &
-                vertical_monotone(i) == monotone_clipping) .and. &
-                .not. (vertical_method(i) == split_method_mol) ) then
-            write( log_scratch_space, '(A)') trim(field_names(i)) // ' variable ' // &
-              'is set to use Koren/clipping vertical monotonicity, but this is ' // &
-              'incompatible with the choice of vertical method'
-            call log_event(log_scratch_space, LOG_LEVEL_ERROR)
-          end if
-
-          if ( (horizontal_monotone(i) == monotone_koren .or.      &
-                horizontal_monotone(i) == monotone_clipping) .and. &
-                .not. (horizontal_method(i) == split_method_mol) ) then
-            write( log_scratch_space, '(A)') trim(field_names(i)) // ' variable ' // &
-              'is set to use Koren/clipping horizontal monotonicity, but this is ' // &
-              'incompatible with the choice of horizontal method'
-            call log_event(log_scratch_space, LOG_LEVEL_ERROR)
-          end if
-
-          if ( equation_form(i) == equation_form_consistent .and. &
-               splitting(i) /= dry_field_splitting ) then
-            write( log_scratch_space, '(A)') trim(field_names(i)) // ' variable ' // &
-              'is set to use consistent transport, but it is using a different ' // &
-              'transport splitting to the specified dry field.'
-            call log_event(log_scratch_space, LOG_LEVEL_ERROR)
-          end if
-
-          if ( equation_form(i) == equation_form_consistent .and. &
-               scheme(i) == scheme_ffsl_3d ) then
-            write( log_scratch_space, '(A)') trim(field_names(i)) //  &
-              'variable is set to use consistent transport, but this is ' // &
-              'not yet implemented with 3D FFSL.'
-            call log_event(log_scratch_space, LOG_LEVEL_ERROR)
-          end if
-
-          ! For 3D unity transport, require all transported fields to use the
-          ! same FFSL-FFSL splitting
-          if ( ffsl_unity_3d ) then
-            if ( splitting(i) /= dry_field_splitting ) then
-              call log_event(                                                    &
-                '3D unity transport can only be used when all variables '        &
-                // 'are transported with the same splitting', LOG_LEVEL_ERROR)
-            else if ( vertical_method(i) /= split_method_ffsl                    &
-                      .or. horizontal_method(i) /= split_method_ffsl ) then
-              call log_event(                                                    &
-                '3D unity transport can only be used when all variables '        &
-                // 'are using FFSL for vertical and horizontal transport', LOG_LEVEL_ERROR)
-            end if
-          end if
-
-          ! For applying monotonicity to wind at the model top, require vertical
-          ! wind transport to use FFSL
-          if ( wind_mono_top ) then
-            if ( trim(field_names(i)) == 'wind' .and. .not.                      &
-                ( vertical_method(i) == split_method_ffsl .and.                  &
-                  .not. reversible(i) .and. ffsl_vertical_order(i) == 1 ) ) then
-              call log_event(                                                    &
-                    'The wind_mono_top option only be used when the wind ' //    &
-                    'components are transported vertically with FFSL',           &
-                    LOG_LEVEL_ERROR                                              &
-              )
-            end if
-          end if
-
-          ! Can only adjust the V-H-V wind when using FFSL with 3D unity transport
-          ! and Strang V-H-V splitting
-          if ( adjust_vhv_wind ) then
-            if ( .not. ffsl_unity_3d ) then
-              call log_event(                                                    &
-                'adjust_vhv_wind only implemented with ffsl_unity_3d set to true', LOG_LEVEL_ERROR)
-            end if
-            if ( splitting(i) /= splitting_strang_vhv ) then
-              call log_event(                                                    &
-                'adjust_vhv_wind only implemented for Strang VHV splitting', LOG_LEVEL_ERROR)
-            end if
-          end if
-
-        end do
+      end do
       end if
 
       ! Check the departure points namelist
@@ -612,6 +657,23 @@ contains
         end if
       end if
 
+      if ( native_w2_wind_transport ) then
+        if ( geometry == geometry_spherical .and. topology == topology_periodic ) then
+          write( log_scratch_space, '(A)' ) 'Native wind transport on global spherical domains is not supported'
+          call log_event( log_scratch_space, LOG_LEVEL_ERROR )
+        end if
+        do i = 1, profile_size
+          if ( field_names(i) == "wind" ) then
+            if ( ( horizontal_method(i) /= split_method_sl  .or. &
+                   vertical_method(i) /= split_method_sl ) ) then
+              write( log_scratch_space, '(A)' ) 'Native wind transport requires SL scheme for the winds'
+              call log_event( log_scratch_space, LOG_LEVEL_ERROR )
+            end if
+            exit
+          end if
+        end do
+      end if
+
       call log_event( '...Check gungho config done', LOG_LEVEL_INFO )
 
   end subroutine check_configuration
@@ -628,6 +690,11 @@ contains
   !===========================================================================
   subroutine get_required_stencil_depth(stencil_depths, base_mesh_names, config)
 
+    use external_forcing_config_mod, only: theta_forcing_nudging,              &
+                                           wind_forcing_nudging,               &
+                                           external_forcing_is_loaded
+    use nudging_config_mod,          only: nudging_method_convolution
+
     implicit none
 
     integer(kind=i_def),    intent(inout) :: stencil_depths(:)
@@ -642,8 +709,11 @@ contains
     ! Configuration variables
     character(len=str_def) :: prime_mesh_name
     character(len=str_def) :: aerosol_mesh_name
+    character(len=str_def) :: nudging_mesh_name
     logical(kind=l_def)    :: use_multires_coupling
     logical(kind=l_def)    :: coarse_aerosol_transport
+    logical(kind=l_def)    :: coarse_nudging
+    logical(kind=l_def)    :: use_spectral_nudging
     integer(kind=i_def)    :: operators
     integer(kind=i_def)    :: fv_horizontal_order
     integer(kind=i_def)    :: panel_edge_treatment
@@ -651,6 +721,10 @@ contains
     integer(kind=i_def)    :: dep_pt_stencil_extent
     integer(kind=i_def)    :: ffsl_inner_order
     integer(kind=i_def)    :: ffsl_outer_order
+    integer(kind=i_def)    :: theta_forcing
+    integer(kind=i_def)    :: wind_forcing
+    integer(kind=i_def)    :: nudging_method
+    integer(kind=i_def)    :: spectral_stencil_extent
 
     ! ------------------------------------------------------------------------ !
     ! Get configuration variables
@@ -675,6 +749,27 @@ contains
     if (use_multires_coupling) then
       aerosol_mesh_name        = config%multires_coupling%aerosol_mesh_name()
       coarse_aerosol_transport = config%multires_coupling%coarse_aerosol_transport()
+      nudging_mesh_name        = config%multires_coupling%nudging_mesh_name()
+      coarse_nudging           = config%multires_coupling%coarse_nudging()
+    else
+      coarse_nudging = .false.
+    end if
+
+    use_spectral_nudging = .false.
+    if (external_forcing_is_loaded()) then
+      theta_forcing = config%external_forcing%theta_forcing()
+      wind_forcing = config%external_forcing%wind_forcing()
+      if (theta_forcing == theta_forcing_nudging                               &
+          .or. wind_forcing == wind_forcing_nudging) then
+        nudging_method = config%nudging%nudging_method()
+        if (nudging_method == nudging_method_convolution) then
+          spectral_stencil_extent = config%nudging%spectral_stencil_extent()
+          use_spectral_nudging = .true.
+          if (.not. coarse_nudging) then
+            nudging_mesh_name = prime_mesh_name
+          end if
+        end if
+      end if
     end if
 
     ! ------------------------------------------------------------------------ !
@@ -746,6 +841,11 @@ contains
       else
         ! No transport on this mesh, so set stencil depth to 2
         stencil_depths(i) = 2
+      end if
+
+      if ( use_spectral_nudging                                                &
+           .and. trim(base_mesh_names(i)) == trim(nudging_mesh_name) ) then
+        stencil_depths(i) = MAX(stencil_depths(i), spectral_stencil_extent)
       end if
     end do
 
@@ -1216,7 +1316,8 @@ contains
             .and. field_names(i) /= dry_field_name ) then
         wind_shifted = .true.
         return
-      else if ( equation_form(i) == equation_form_advective           &
+      end if
+      if ( equation_form(i) == equation_form_advective           &
                 .and. (vertical_method(i) == split_method_ffsl .or.   &
                        horizontal_method(i) == split_method_ffsl .or. &
                        scheme(i) == scheme_ffsl_3d) ) then
