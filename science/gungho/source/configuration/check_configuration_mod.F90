@@ -321,7 +321,6 @@ contains
         end if
       end if
 
-      ! Check the transport namelist, if transport is used
       if ( transport_is_loaded() ) then
       ! Check the transport namelist
       any_scheme_mol = check_any_scheme_mol()
