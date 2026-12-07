@@ -62,6 +62,7 @@ contains
   !!          used in the density predictor, can be capped to lie between
   !!          two given values.
   !!
+  !> @param[in]     config         Application configuration object
   !> @param[in,out] advected_state The state variables that will be transported
   !> @param[in]     wind           The wind at time n
   !> @param[in]     rhs_n          The RHS terms for u at time n
@@ -75,6 +76,8 @@ contains
                              model_clock )
 
     implicit none
+
+    type(config_type), intent(in) :: config
 
     ! Arguments
     type( config_type ),       intent(in)    :: config
@@ -110,11 +113,11 @@ contains
       wind_transport_predictor = config%formulation%wind_transport_predictor()
       select case (wind_transport_predictor)
       case (wind_transport_predictor_3d)
-        call mass_matrix_solver_alg(advected_state(igh_u), rhs_n)
+        call mass_matrix_solver_alg(config, advected_state(igh_u), rhs_n)
 
       case (wind_transport_predictor_no_etadot)
-        call hori_mass_matrix_solver_alg(advected_state(igh_u), rhs_n,         &
-                                         advected_state(igh_u) )
+        call hori_mass_matrix_solver_alg(config, advected_state(igh_u), rhs_n, &
+                                         rhs_n, advected_state(igh_u) )
 
       case (wind_transport_predictor_3d_clipped)
         call mass_matrix_solver_alg(advected_state(igh_u), rhs_n)
@@ -146,9 +149,9 @@ contains
       ! Get div operator and beta*dt
       if (advected_state(igh_d)%get_element_order_h() > 0 .or. &
           advected_state(igh_d)%get_element_order_v() > 0) then
-        im3_div  => get_im3_div_fe(advected_state(igh_d)%get_mesh_id())
+        im3_div  => get_im3_div_fe(config, advected_state(igh_d)%get_mesh())
       else
-        im3_div  => get_im3_div_fe(advected_state(igh_d)%get_mesh_id())
+        im3_div  => get_im3_div_fe(config, advected_state(igh_d)%get_mesh())
       end if
       beta_dt = beta*cast_dt
 
