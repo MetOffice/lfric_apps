@@ -17,7 +17,7 @@ module vertical_lipschitz_clipping_kernel_mod
 
   use argument_mod,          only : arg_type,                                  &
                                     GH_FIELD, GH_SCALAR,                       &
-                                    GH_REAL, GH_WRITE,                         &
+                                    GH_REAL, GH_READ, GH_WRITE,                &
                                     CELL_COLUMN
   use constants_mod,         only : r_def, i_def
   use fs_continuity_mod,     only : W2, W3

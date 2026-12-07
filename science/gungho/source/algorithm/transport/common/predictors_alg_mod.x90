@@ -77,8 +77,6 @@ contains
 
     implicit none
 
-    type(config_type), intent(in) :: config
-
     ! Arguments
     type( config_type ),       intent(in)    :: config
     type( field_type ),        intent(inout) :: advected_state(bundle_size)
@@ -114,12 +112,12 @@ contains
         call mass_matrix_solver_alg(config, advected_state(igh_u), rhs_n)
 
       case (wind_transport_predictor_no_etadot)
-        call hori_mass_matrix_solver_alg(config, advected_state(igh_u), rhs_n, &
+        call hori_mass_matrix_solver_alg(config, advected_state(igh_u),        &
                                          rhs_n, advected_state(igh_u) )
 
       case (wind_transport_predictor_3d_clipped)
         ! Normal 3D mass matrix solve
-        call mass_matrix_solver_alg(advected_state(igh_u), rhs_n)
+        call mass_matrix_solver_alg(config, advected_state(igh_u), rhs_n)
 
         ! Now clip W2V values based on vertical Lipschitz number
         cast_dt = real(model_clock%get_seconds_per_step(), r_def)
