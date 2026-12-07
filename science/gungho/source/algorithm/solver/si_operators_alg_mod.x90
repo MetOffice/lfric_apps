@@ -16,7 +16,7 @@
 module si_operators_alg_mod
 
   use config_mod,                only: config_type
-  use constants_mod,             only: i_def, r_def, r_solver
+  use constants_mod,             only: i_def, l_def, r_def, r_solver
   use inventory_by_integer_mod,  only: inventory_by_integer_type
   use model_clock_mod,           only: model_clock_type
   use operator_mod,              only: operator_type, r_solver_operator_type
@@ -599,7 +599,7 @@ contains
     type(mesh_type),               pointer :: mesh => null()
     type(r_solver_field_type),     pointer :: u_normalisation => null()
     integer(kind=i_def)                    :: level
-    logical                                :: cp_in_solver
+    logical(kind=l_def)                    :: cp_in_solver
     type(field_type), pointer              :: height_w3 => null()
     type(field_type), pointer              :: height_wt => null()
     type(r_solver_field_type)              :: multiplicity
@@ -624,11 +624,12 @@ contains
     if ( LPROF ) call start_timing( id, 'dynamics.compute_si_operators_common' )
     call log_event( "Gungho: computing si_operators_common", LOG_LEVEL_DEBUG )
 
-    ! The linearised variable heat capacity term is only formulated for the
-    ! full projection operator with discrete elimination. The preconditioner's
-    ! vertical operator ptheta2v omits it: the term can make a column unstable
-    ! under the true heat capacity, which the dtheta/dz clamp does not guard
-    ! against, and the preconditioner then stalls the mixed solver
+    ! The inclusion of the variable cp term in the theta equation in the solver
+    ! is only valid if p2theta_vert=.false., since it requires coupling between
+    ! theta and the horizontal wind. It is also only implemented for the
+    ! discrete elimination. The preconditioner's vertical operator ptheta2v
+    ! does not include the term: in columns that are statically unstable under
+    ! the variable cp, including it stops the mixed solver from converging.
     cp_in_solver = variable_cp .and. .not. p2theta_vert .and. &
                    eliminate_variables /= eliminate_variables_analytic
 
