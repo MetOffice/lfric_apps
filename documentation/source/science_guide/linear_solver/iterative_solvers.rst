@@ -59,8 +59,6 @@ The system is scaled before it is solved:
   :math:`\mathbb{W}_\theta` mass matrix is applied inverted (see
   :ref:`science_guide_linear_solver_solver_formulation`).
 
-The solver can be built in a lower precision than the rest of the model.
-
 Preconditioner
 --------------
 
