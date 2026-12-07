@@ -165,8 +165,6 @@ Each step of the method requires one application of the preconditioner
 and one application of the operator. The initial guess requires one more of
 each. A solve with :math:`s` steps therefore requires :math:`s+1`
 applications of each, and the cost is dominated by the preconditioner.
-The costs of these applications are listed in
-:ref:`science_guide_linear_solver_solve_summary`.
 
 The orthogonalisation of step :math:`i` of a cycle requires :math:`i-1`
 inner products and :math:`2(i-1)` vector updates, so the cost of

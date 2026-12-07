@@ -17,5 +17,3 @@ the model.
     :glob:
 
     */index
-
-    linear_solver/index

@@ -118,4 +118,4 @@ In the standard configuration (see
 * four smoothing iterations on the coarsest level;
 * the coarse-grid operators and tridiagonal preconditioners are built from
   the Helmholtz operator on each level, which is stored as a stencil of
-  coefficients (see :ref:`science_guide_linear_solver_data_structures`).
+  coefficients.

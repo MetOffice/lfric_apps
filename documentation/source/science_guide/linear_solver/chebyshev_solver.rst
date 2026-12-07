@@ -129,8 +129,7 @@ Compared to block GCR:
 
 * there are no inner products, and so no global reductions, in the iteration,
   apart from the optional convergence test. Block GCR needs 30 inner products
-  and between 16 and 24 norms per cycle of 4 steps
-  (:ref:`science_guide_linear_solver_solve_summary`).
+  and between 16 and 24 norms per cycle of 4 steps.
 * each iteration applies the operator and the preconditioner once, as for a
   step of block GCR, but there is no orthogonalisation, and only
   three vectors are stored besides the right-hand side.
