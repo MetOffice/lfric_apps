@@ -717,25 +717,32 @@ contains
 
       ! Initialisation of RADAER fields
       ! For SolInsol, only have 5 modes
+      ! mode_setup is only available (triggered) for glomap_mode 'ukca'
       if ( l_radaer ) then
 
-        select case (mode_setup)
+        if ( glomap_mode == glomap_mode_ukca ) then
 
-        case (mode_setup_SolInsol)
+          select case (mode_setup)
 
-          n_radaer_mode = 5_i_def
+          case (mode_setup_SolInsol)
 
-        case ( mode_setup_SUBCOCSSDU_7mode,                                    &
-               mode_setup_DUonly_2mode)
+            n_radaer_mode = 5_i_def
 
+          case ( mode_setup_SUBCOCSSDU_7mode,                                  &
+                 mode_setup_DUonly_2mode)
+
+            n_radaer_mode = 6_i_def
+
+          case default
+            write( log_scratch_space, '(A,I0)' )                               &
+               'Invalid mode setup, stopping', mode_setup
+            call log_event( log_scratch_space, LOG_LEVEL_ERROR )
+
+          end select
+
+        else
           n_radaer_mode = 6_i_def
-
-        case default
-          write( log_scratch_space, '(A,I0)' )                                 &
-             'Invalid mode setup, stopping', mode_setup
-          call log_event( log_scratch_space, LOG_LEVEL_ERROR )
-
-        end select
+        end if
 
       else
         n_radaer_mode = 0_i_def
