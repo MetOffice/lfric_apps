@@ -4,7 +4,7 @@
 ! should have received as part of this distribution.
 !-----------------------------------------------------------------------------
 ! Some of the content of this file has been produced with the assistance of
-! Anthropic Claude Opus 5.5 (Claude Code).
+! OU Atmospheric Research and Space Exploration Claude Team for Scientists (Opus 5.5).
 !-----------------------------------------------------------------------------
 module generate_global_gw_fields_mod_test
 

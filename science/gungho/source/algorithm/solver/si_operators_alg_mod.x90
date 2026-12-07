@@ -6,7 +6,7 @@
 ! Met Office GitHub Copilot Enterprise.
 !-----------------------------------------------------------------------------
 ! Some of the content of this file has been produced with the assistance of
-! Anthropic Claude Opus 5.5 (Claude Code).
+! OU Atmospheric Research and Space Exploration Claude Team for Scientists (Opus 5.5).
 !-----------------------------------------------------------------------------
 !> @brief Compute the locally assembled SI operators.
 !> @details Compute all operators, fields and other objects needed for the

@@ -4,7 +4,7 @@
 ! under which the code may be used.
 !-----------------------------------------------------------------------------
 ! Some of the content of this file has been produced with the assistance of
-! Anthropic Claude Opus 5.5 (Claude Code).
+! OU Atmospheric Research and Space Exploration Claude Team for Scientists (Opus 5.5).
 !-----------------------------------------------------------------------------
 !> @brief Computes the source term for the potential temperature that arises
 !!        from a temperature-dependent heat capacity

@@ -5,7 +5,7 @@
 !-----------------------------------------------------------------------------
 !
 ! Some of the content of this file has been produced with the assistance of
-! Anthropic Claude Opus 5.5 (Claude Code).
+! OU Atmospheric Research and Space Exploration Claude Team for Scientists (Opus 5.5).
 !-------------------------------------------------------------------------------
 !> @brief Compute the projection operator from the velocity space to the
 !!        potential temperature space, including the linearised variable heat
