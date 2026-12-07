@@ -17,8 +17,7 @@ module vertical_lipschitz_clipping_kernel_mod
 
   use argument_mod,          only : arg_type,                                  &
                                     GH_FIELD, GH_SCALAR,                       &
-                                    GH_REAL,                                   &
-                                    GH_READWRITE,                              &
+                                    GH_REAL, GH_WRITE,                         &
                                     CELL_COLUMN
   use constants_mod,         only : r_def, i_def
   use fs_continuity_mod,     only : W2, W3
@@ -36,8 +35,8 @@ module vertical_lipschitz_clipping_kernel_mod
   type, public, extends(kernel_type) :: vertical_lipschitz_clipping_kernel_type
     private
     type(arg_type) :: meta_args(3) = (/                                        &
-        arg_type(GH_FIELD,  GH_REAL, GH_READWRITE, W2),                        &
-        arg_type(GH_FIELD,  GH_REAL, GH_READ,      W3),                        &
+        arg_type(GH_FIELD,  GH_REAL, GH_WRITE, W2),                            &
+        arg_type(GH_FIELD,  GH_REAL, GH_READ,  W3),                            &
         arg_type(GH_SCALAR, GH_REAL, GH_READ)                                  &
     /)
     integer :: operates_on = CELL_COLUMN
