@@ -513,6 +513,9 @@ subroutine pc2_initiation_code( nlayers, seg_len,                  &
           sskew_bm(map_wth(1,i)+k)     = sskew_out(i,1,k)
         end do
       end do
+      do i = 1, seg_len
+        sskew_bm(map_wth(1,i)+0) = sskew_bm(map_wth(1,i)+1)
+      end do
     end if
     if (.not. associated(svar_bm, empty_real_data)) then
       do k = 1, nlayers
@@ -520,12 +523,18 @@ subroutine pc2_initiation_code( nlayers, seg_len,                  &
           svar_bm(map_wth(1,i)+k)      = svar_bm_out(i,1,k)
         end do
       end do
+      do i = 1, seg_len
+        svar_bm(map_wth(1,i)+0) = svar_bm(map_wth(1,i)+1)
+      end do
     end if
     if (.not. associated(svar_tb, empty_real_data)) then
       do k = 1, nlayers
         do i = 1, seg_len
           svar_tb(map_wth(1,i)+k)      = svar_turb_out(i,1,k)
         end do
+      end do
+      do i = 1, seg_len
+        svar_tb(map_wth(1,i)+0) = svar_tb(map_wth(1,i)+1)
       end do
     end if
     do i = 1, seg_len
