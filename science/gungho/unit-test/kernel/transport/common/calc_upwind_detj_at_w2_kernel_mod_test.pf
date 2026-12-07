@@ -75,6 +75,7 @@ contains
                                    use_wavedynamics=.false.,               &
                                    use_multires_coupling=.false.,          &
                                    si_momentum_equation=.true.,            &
+                                   solver_moisture_conservation=.true.,    &
                                    horizontal_physics_predictor=.false.,   &
                                    wind_transport_predictor =              &
                                      wind_transport_predictor_3d,          &

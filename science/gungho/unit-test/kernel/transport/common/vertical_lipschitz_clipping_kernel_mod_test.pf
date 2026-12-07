@@ -16,7 +16,7 @@ module vertical_lipschitz_clipping_kernel_mod_test
   implicit none
 
   private
-  public :: test_all
+  public :: vertical_lipschitz_clipping_test_type, test_all
 
   @TestCase
   type, extends(TestCase) :: vertical_lipschitz_clipping_test_type

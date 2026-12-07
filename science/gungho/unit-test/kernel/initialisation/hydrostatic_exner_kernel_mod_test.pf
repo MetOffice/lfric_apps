@@ -290,6 +290,7 @@ contains
                                   eos_method=eos_method_sampled,            &
                                   init_exner_bt        = .true.,            &
                                   si_momentum_equation=.true.,              &
+                                  solver_moisture_conservation=.true.,      &
                                   horizontal_physics_predictor=.false.,     &
                                   wind_transport_predictor =                &
                                     wind_transport_predictor_3d,            &
@@ -368,6 +369,7 @@ contains
                                   eos_method=eos_method_sampled,             &
                                   init_exner_bt        = .false.,            &
                                   si_momentum_equation=.true.,               &
+                                  solver_moisture_conservation=.true.,       &
                                   horizontal_physics_predictor=.false.,      &
                                   wind_transport_predictor =                 &
                                     wind_transport_predictor_3d,             &
