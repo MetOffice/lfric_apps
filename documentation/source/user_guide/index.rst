@@ -14,3 +14,5 @@ User Guide
     applications/index
     checkpointing/index
     mixing/index
+    timestepping/index
+    nudging/index
