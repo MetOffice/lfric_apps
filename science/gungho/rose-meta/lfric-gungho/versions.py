@@ -31,11 +31,11 @@ class vnXX_txxx(MacroUpgrade):
         return config, self.reports
 """
 
-class vn32_t911(MacroUpgrade):
+class vn33_t911(MacroUpgrade):
     """Upgrade macro for ticket #911 by Thomas Bendall."""
 
-    BEFORE_TAG = "vn3.2"
-    AFTER_TAG = "vn3.2_t911"
+    BEFORE_TAG = "vn3.3"
+    AFTER_TAG = "vn3.3_t911"
 
     def upgrade(self, config, meta_config=None):
         # Commands From: rose-meta/lfric-gungho

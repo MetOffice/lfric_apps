@@ -87,8 +87,6 @@ contains
     real( kind=r_def ),        intent(in)    :: beta
     class( model_clock_type ), intent(in)    :: model_clock
 
-    ! Fields needed for the 3d_clipped wind predictor
-    type(field_type)          :: u_clip_inc
     type(field_type), pointer :: detj_at_w3
     type(mesh_type),  pointer :: mesh
     integer(kind=i_def)       :: wind_transport_predictor
@@ -120,16 +118,15 @@ contains
                                          rhs_n, advected_state(igh_u) )
 
       case (wind_transport_predictor_3d_clipped)
+        ! Normal 3D mass matrix solve
         call mass_matrix_solver_alg(advected_state(igh_u), rhs_n)
+
+        ! Now clip W2V values based on vertical Lipschitz number
         cast_dt = real(model_clock%get_seconds_per_step(), r_def)
         mesh => advected_state(igh_u)%get_mesh()
         detj_at_w3 => get_detj_at_w3_fe(config, mesh)
-        call u_clip_inc%initialise( advected_state(igh_u)%get_function_space() )
-        call invoke(                                                           &
-            setval_c(u_clip_inc, 0.0_r_def),                                   &
-            vertical_lipschitz_clipping_kernel_type(                           &
-                u_clip_inc, advected_state(igh_u), detj_at_w3, cast_dt),       &
-            inc_X_plus_Y(advected_state(igh_u), u_clip_inc)                    &
+        call invoke( vertical_lipschitz_clipping_kernel_type(                  &
+                          advected_state(igh_u), detj_at_w3, cast_dt)          &
         )
       case default
         call log_event("predictors_alg: unrecognised value for" //             &
