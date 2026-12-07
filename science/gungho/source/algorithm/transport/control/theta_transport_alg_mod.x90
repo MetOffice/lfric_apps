@@ -321,6 +321,13 @@ contains
                          .and. .not. theta_variable == theta_variable_moist
 
     if ( apply_moist_source .or. variable_cp ) then
+      ! The variable heat capacity source term assumes dry theta
+      if (apply_moist_source .and. variable_cp) then
+        call log_event(                                                        &
+                'Variable heat capacity source term for theta cannot be ' //   &
+                'combined with theta_moist_source', LOG_LEVEL_ERROR            &
+        )
+      end if
       if (variable_cp .and. .not. use_shifted_mesh()) then
         call log_event(                                                        &
                 'Variable heat capacity source term for theta requires ' //    &
@@ -365,12 +372,12 @@ contains
                                                     mr_out(imr_s),             &
                                                     mr_out(imr_g),             &
                                                     dt, cp, Rd) )
-      else
+      else if ( variable_cp ) then
         ! Obtain the dry density at the end of transport, in Wtheta
         wt_fs => theta_out_rdef%get_function_space()
         flux_precomputations => transport_controller%get_flux_precomputations()
         num_dry_steps = (                                                      &
-            get_num_split_steps(splitting(get_dry_config()))                   &
+            get_num_split_steps(transport_controller%get_reference_splitting())&
             * counter%get_num_substeps()                                       &
         )
         rho_out_rtran => flux_precomputations%get_ref_field(                   &
