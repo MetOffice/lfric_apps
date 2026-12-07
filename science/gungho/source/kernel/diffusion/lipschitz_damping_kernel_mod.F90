@@ -147,10 +147,9 @@ subroutine lipschitz_damping_code(nlayers,                                     &
   Lz(:) = (ut(:) - ub(:))*dt/vol(:)
 
   ! Wherever a 1D Lipschitz number exceeds threshold_1d, scale back the
-  ! outflowing component(s) responsible so that it falls back to
-  ! threshold_1d, leaving any inflowing component untouched. Where both
-  ! components are outflowing, the correction is split between them in
-  ! proportion to their outflow magnitude.
+  ! outflowing values for that component so that it falls back to
+  ! threshold_1d. Where both components are outflowing, the correction is split
+  ! between them in proportion to their outflow magnitude.
   excess(:) = max(Lx(:) - threshold_1d, 0.0_r_def)*vol(:)/dt
   contrib_e(:) = max(ue(:), 0.0_r_def)
   contrib_w(:) = max(-uw(:), 0.0_r_def)
@@ -178,7 +177,8 @@ subroutine lipschitz_damping_code(nlayers,                                     &
     ub(:) = ub(:) + (contrib_b(:)/total(:))*excess(:)
   end where
 
-  ! 3D Lipschitz number, recomputed from the (possibly 1D-clamped) winds,
+  ! 3D Lipschitz number
+  ! This is recomputed, after any 1D clipping has already been applied
   ! and clamped in the same way as the 1D numbers above
   L3D(:) = (ue(:) - uw(:) + us(:) - un(:) + ut(:) - ub(:))*dt/vol(:)
 

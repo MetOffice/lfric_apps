@@ -2,6 +2,8 @@
      (c) Crown copyright Met Office. All rights reserved.
      The file LICENCE, distributed with this code, contains details of the terms
      under which the code may be used.
+     Some of the content of this file has been produced with the assistance of
+     Met Office Github Copilot Enterprise
    ------------------------------------------------------------------------------
 
 .. _lipschitz_damping_user_guide:
@@ -9,7 +11,7 @@
 Lipschitz Damping
 =================
 
-Lipschitz damping targets wind values that are locally unstable, as measured
+Lipschitz damping targets wind values that are locally oscillatory, as measured
 by their Lipschitz number (see the :ref:`science guide <lipschitz_damping_doc>`
 for details of the scheme). It is controlled by two independent namelist
 options, both called ``lipschitz_damping``:

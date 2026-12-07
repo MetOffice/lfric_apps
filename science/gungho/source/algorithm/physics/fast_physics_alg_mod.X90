@@ -2,8 +2,6 @@
 ! (c) Crown copyright 2017 Met Office. All rights reserved.
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
-! Some of the content of this file has been produced with the assistance of
-! Met Office Github Copilot Enterprise
 !-----------------------------------------------------------------------------
 !>@brief Calls to the fast physics schemes
 module fast_physics_alg_mod

@@ -21,9 +21,6 @@ module lipschitz_damping_alg_mod
 contains
 
   !> @brief Damps a wind field wherever its Lipschitz numbers exceed threshold.
-  !> @details Zeroes a local increment field, applies the Lipschitz damping
-  !>          kernel, and accumulates the result back into the prognostic wind
-  !>          field.
   !> @param[in]     config  Application namelist configuration object
   !> @param[in,out] u       Wind field to damp
   !> @param[in]     dt      The model timestep length
@@ -73,7 +70,7 @@ contains
 
     if ( log_at_level(LOG_LEVEL_DEBUG) ) then
       call invoke( sum_X(breach_count, breached) )
-      write(log_scratch_space, '(A,I0)')                                       &
+      write(log_scratch_space, '(A,I8)')                                       &
           'Lipschitz damping: number of cells with a breached threshold = ',   &
           nint(breach_count)
       call log_event(log_scratch_space, LOG_LEVEL_DEBUG)

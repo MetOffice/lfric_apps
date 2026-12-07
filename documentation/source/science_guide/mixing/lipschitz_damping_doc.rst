@@ -2,6 +2,8 @@
     (c) Crown copyright Met Office. All rights reserved.
     The file LICENCE, distributed with this code, contains details of the terms
     under which the code may be used.
+    Some of the content of this file has been produced with the assistance of
+    Met Office Github Copilot Enterprise
    -----------------------------------------------------------------------------
 .. _lipschitz_damping_doc:
 
@@ -13,7 +15,7 @@ Introduction
 ============
 
 Lipschitz damping is a targeted scheme for damping a wind field wherever it is
-locally unstable, as measured by its Lipschitz number. It is applied to the
+locally oscilliatory, as measured by its Lipschitz number. It is applied to the
 wind increment from fast physics, before this increment is added to the
 dynamics wind field, and may optionally also be applied to the initial wind
 field.
@@ -75,3 +77,10 @@ For each cell, the following steps are applied:
 Because only the outflowing side of a face is ever adjusted, neighbouring
 cells cannot both attempt to modify the same shared wind component, so the
 scheme can be applied independently, cell by cell.
+
+Since the outflowing component of a face is inflowing to the neighbouring cell,
+damping a value on one side will also change the Lipschitz number in the
+neighbouring cell, and may in fact increase it. This algorithm is therefore not
+guaranteed to reduce all Lipschitz numbers below the thresholds, but by always
+lowering winds is expected to generally reduce the occurrence of locally high
+Lipschitz numbers and improve the overall numerical stability.
