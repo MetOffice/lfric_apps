@@ -114,6 +114,7 @@ contains
                               leonard_kl    = 4.0_r_def,         &
                               leonard_inc_ice = .false.,         &
                               leonard_inc_with_bl = .false.,     &
+                              lipschitz_damping = .false.,       &
                               conservative_diffusion = .true.,   &
                               density_weighted = .true.,         &
                               max_diff_factor  = 1.0_r_def )
