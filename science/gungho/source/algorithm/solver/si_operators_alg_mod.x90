@@ -43,10 +43,7 @@ module si_operators_alg_mod
                                        eos_method_projected, &
                                        p2theta_vert,         &
                                        moisture_in_solver,   &
-                                       variable_cp,          &
-                                       cp_law_ref,           &
-                                       cp_law_t0,            &
-                                       cp_law_exponent
+                                       variable_cp
   use multigrid_mod,             only: multigrid_function_space_chain, &
                                        w2_multigrid_function_space_chain, &
                                        wtheta_multigrid_function_space_chain
@@ -552,7 +549,9 @@ contains
                                                     get_im3_div_r_solver,      &
                                                     get_normalisation_r_solver, &
                                                     get_inverse_mass_matrix_r_solver
-    use planet_config_mod,                    only: kappa, rd, p_zero, cp
+    use planet_config_mod,                    only: kappa, rd, p_zero, cp, &
+                                                    cp_law_ref, cp_law_t0, &
+                                                    cp_law_exponent
     use reference_element_mod,                only: reference_element_type
     use mesh_mod,                             only: mesh_type
     use matrix_vector_kernel_mod,             only: matrix_vector_kernel_type

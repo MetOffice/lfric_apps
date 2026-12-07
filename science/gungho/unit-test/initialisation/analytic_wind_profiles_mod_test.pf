@@ -49,6 +49,9 @@ contains
                                  eta_values=(/0.5_r_def/) )
 
     call feign_planet_config( gravity=10.0_r_def, omega=8.0E-5_r_def, &
+                              cp_law_ref=1000.0_r_def,                &
+                              cp_law_t0=460.0_r_def,                  &
+                              cp_law_exponent=0.35_r_def,             &
                               rd=300.0_r_def, cp=1000.0_r_def,        &
                               p_zero=100000.0_r_def,                  &
                               scaling_factor=1.0_r_def )
@@ -62,9 +65,6 @@ contains
                                    p2theta_vert          = .true.,               &
                                    theta_moist_source    = .false.,              &
                                    variable_cp           = .false.,              &
-                                   cp_law_ref            = 1000.0_r_def,         &
-                                   cp_law_t0             = 460.0_r_def,          &
-                                   cp_law_exponent       = 0.35_r_def,           &
                                    use_physics           = .false.,              &
                                    shallow               = .false.,              &
                                    use_wavedynamics      = .true.,               &

@@ -91,16 +91,31 @@ class vn33_t881(MacroUpgrade):
         return config, self.reports
 
 
-class vn32_t891(MacroUpgrade):
+class vn33_t891(MacroUpgrade):
     """Upgrade macro for ticket #891 by Maureen Cohen."""
 
-    BEFORE_TAG = "vn3.2_t46"
-    AFTER_TAG = "vn3.2_t891"
+    BEFORE_TAG = "vn3.3_t881"
+    AFTER_TAG = "vn3.3_t891"
 
     def upgrade(self, config, meta_config=None):
         # Commands From: rose-meta/lfric-gungho
-        """Add variable_cp to namelist formulation"""
+        """Add variable_cp to namelist formulation and the c_p(T) law
+        constants to namelist planet"""
         self.add_setting(
             config, ["namelist:formulation", "variable_cp"], ".false."
+        )
+        # The law constants are only read when variable_cp is true
+        variable_cp = self.get_setting_value(
+            config, ["namelist:formulation", "variable_cp"]
+        )
+        state = None if variable_cp == ".true." else "!!"
+        self.add_setting(
+            config, ["namelist:planet", "cp_law_ref"], "1000.0", state=state
+        )
+        self.add_setting(
+            config, ["namelist:planet", "cp_law_t0"], "460.0", state=state
+        )
+        self.add_setting(
+            config, ["namelist:planet", "cp_law_exponent"], "0.35", state=state
         )
         return config, self.reports

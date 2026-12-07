@@ -4,6 +4,8 @@
 ! should have received as part of this distribution.
 !-----------------------------------------------------------------------------
 !
+! Some of the content of this file has been produced with the assistance of
+! OU Atmospheric Research and Space Exploration Claude Team for Scientists (Opus 5.5).
 !-------------------------------------------------------------------------------
 module rotation_vector_mod_test
 
@@ -38,6 +40,9 @@ contains
                                  stretching_height=1.0_r_def,                &
                                  eta_values=(/0.5_r_def/) )
     call feign_planet_config( gravity=10.0_r_def, omega=omega, &
+                              cp_law_ref=1000.0_r_def,         &
+                              cp_law_t0=460.0_r_def,           &
+                              cp_law_exponent=0.35_r_def,      &
                               rd=300.0_r_def, cp=1000.0_r_def, &
                               p_zero=100000.0_r_def,           &
                               scaling_factor=1.0_r_def )

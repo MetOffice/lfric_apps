@@ -3,6 +3,9 @@
 ! For further details please refer to the file LICENCE.original which you
 ! should have received as part of this distribution.
 !-----------------------------------------------------------------------------
+! Some of the content of this file has been produced with the assistance of
+! OU Atmospheric Research and Space Exploration Claude Team for Scientists (Opus 5.5).
+!-----------------------------------------------------------------------------
 
 !> Test the computation of pressure from the equation of state by galerkin projection
 !>
@@ -97,6 +100,9 @@ contains
                                            theta_pert_start=5000.0_r_def )
 
     call feign_planet_config( gravity=10.0_r_def, omega=8.0E-5_r_def, &
+                              cp_law_ref=1000.0_r_def,                &
+                              cp_law_t0=460.0_r_def,                  &
+                              cp_law_exponent=0.35_r_def,             &
                               rd=300.0_r_def, cp=1000.0_r_def,        &
                               p_zero=100000.0_r_def,                  &
                               scaling_factor=1.0_r_def )

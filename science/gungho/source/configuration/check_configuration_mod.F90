@@ -139,9 +139,6 @@ contains
                                            dlayer_on,                          &
                                            theta_moist_source,                 &
                                            variable_cp,                        &
-                                           cp_law_ref,                         &
-                                           cp_law_t0,                          &
-                                           cp_law_exponent,                    &
                                            p2theta_vert
     use io_config_mod,               only: write_diag,                         &
                                            use_xios_io
@@ -150,7 +147,10 @@ contains
                                            rd,                                 &
                                            cp,                                 &
                                            p_zero,                             &
-                                           scaling_factor
+                                           scaling_factor,                     &
+                                           cp_law_ref,                         &
+                                           cp_law_t0,                          &
+                                           cp_law_exponent
     use timestepping_config_mod,     only: method,                             &
                                            method_semi_implicit,               &
                                            method_tr_bdf2,                     &
