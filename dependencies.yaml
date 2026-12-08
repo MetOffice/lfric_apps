@@ -30,8 +30,10 @@ lfric_apps:
     ref:
 
 lfric_core:
-    source: git@github.com:MetOffice/lfric_core.git
-    ref: 2026.11.1
+    #source: git@github.com:MetOffice/lfric_core.git
+    #ref: 2026.11.1
+    source: /data/users/thomas.melvin/lfric/lfric_core_clone
+    ref:
 
 moci:
     source: git@github.com:MetOffice/moci.git

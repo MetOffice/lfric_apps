@@ -387,8 +387,8 @@ contains
       allocate( mixed_solver_out,                                &
                 source = bicgstab_type( mixed_operator_out,      &
                                         mixed_preconditioner_in, &
-                                        si_tolerance,            &
-                                        mixed_solver_a_tol,      &
+                                        si_tolerance(1),         &
+                                        mixed_solver_a_tol(1),   &
                                         si_maximum_iterations,   &
                                         si_monitor_convergence,  &
                                         si_fail_on_non_converged ) )
@@ -396,8 +396,8 @@ contains
       allocate( mixed_solver_out,                                          &
                 source = conjugate_gradient_type( mixed_operator_out,      &
                                                   mixed_preconditioner_in, &
-                                                  si_tolerance,            &
-                                                  mixed_solver_a_tol,      &
+                                                  si_tolerance(1),         &
+                                                  mixed_solver_a_tol(1),   &
                                                   si_maximum_iterations,   &
                                                   si_monitor_convergence,  &
                                                   si_fail_on_non_converged ) )
@@ -406,8 +406,8 @@ contains
                 source = gmres_type( mixed_operator_out,      &
                                      mixed_preconditioner_in, &
                                      mixed_gcrk,              &
-                                     si_tolerance,            &
-                                     mixed_solver_a_tol,      &
+                                     si_tolerance(1),         &
+                                     mixed_solver_a_tol(1),   &
                                      si_maximum_iterations,   &
                                      si_monitor_convergence,  &
                                      si_fail_on_non_converged ) )
@@ -416,8 +416,8 @@ contains
                 source = fgmres_type( mixed_operator_out,      &
                                       mixed_preconditioner_in, &
                                       mixed_gcrk,              &
-                                      si_tolerance,            &
-                                      mixed_solver_a_tol,      &
+                                      si_tolerance(1),         &
+                                      mixed_solver_a_tol(1),   &
                                       si_maximum_iterations,   &
                                       si_monitor_convergence,  &
                                       si_fail_on_non_converged ) )
@@ -436,8 +436,8 @@ contains
                 source = gcr_type( mixed_operator_out,      &
                                    mixed_preconditioner_in, &
                                    mixed_gcrk,              &
-                                   si_tolerance,            &
-                                   mixed_solver_a_tol,      &
+                                   si_tolerance(1),         &
+                                   mixed_solver_a_tol(1),   &
                                    si_maximum_iterations,   &
                                    si_monitor_convergence,  &
                                    si_fail_on_non_converged ) )
@@ -450,8 +450,8 @@ contains
       allocate( mixed_solver_out,                               &
                 source = jacobi_type( mixed_operator_out,       &
                                       mixed_preconditioner_in,  &
-                                      si_tolerance,             &
-                                      mixed_solver_a_tol,       &
+                                      si_tolerance(1),          &
+                                      mixed_solver_a_tol(1),    &
                                       si_maximum_iterations,    &
                                       si_monitor_convergence,   &
                                       si_fail_on_non_converged, &
