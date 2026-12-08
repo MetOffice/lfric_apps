@@ -20,7 +20,7 @@ class UpgradeError(Exception):
 
 class vn32_t698(MacroUpgrade):
     """
-    Upgrade macro for ticket #856 by Alan J Hewitt.
+    Upgrade macro for ticket #991 by Alan J Hewitt.
 
     Scaffolding for simpler but faster RADAER.
 
@@ -28,7 +28,7 @@ class vn32_t698(MacroUpgrade):
     """
 
     BEFORE_TAG = "vn3.3"
-    AFTER_TAG = "vn3.3_t856"
+    AFTER_TAG = "vn3.3_t991"
 
     def upgrade(self, config, meta_config=None):
         # Commands From: rose-meta/um-aerosol
