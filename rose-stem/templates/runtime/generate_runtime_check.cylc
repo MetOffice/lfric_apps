@@ -39,9 +39,6 @@
                               task_values["task_family"] %}
         {% set new_kgo = current_kgo~"-crun"~crun_num~"/checksum.txt" %}
         {% set current_kgo = current_kgo~"/checksum.txt" %}
-    {% else %}
-        {# Inherit KGO_CHECKS family for triggering the check_groups_coverage task #}
-        {% set inherit.str = inherit.str~"KGO_CHECKS" %}
     {% endif %}
 
     {# Generate a resource family for the task #}
