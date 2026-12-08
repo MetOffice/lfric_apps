@@ -620,7 +620,7 @@ contains
   !> @param[in] mesh  Mesh object to compute the coordinates for
   subroutine compute_chi_transport(mesh)
 
-    use shift_longitude_kernel_mod, only: shift_longitude_kernel_type
+    use psykal_lite_transport_mod,  only: invoke_shift_longitude_kernel_type
     use coord_transform_mod,        only: xyz2llr, llr2xyz
     use sci_chi_transform_mod,      only: get_inverse_mesh_rotation_matrix,    &
                                           get_to_rotate
@@ -640,6 +640,7 @@ contains
     real(kind=r_def)                   :: lat_dummy, r_dummy
     real(kind=r_def)                   :: inverse_rot_matrix(3,3)
     logical(kind=l_def)                :: to_rotate
+    integer(kind=i_def)                :: i
     integer(kind=tik)                  :: id
 
     if ( LPROF ) call start_timing( id, 'runtime_constants.transport' )
@@ -653,9 +654,9 @@ contains
 
     call chi_transport_inventory%add_field_array(chi_transport, chi_fs, 3, mesh)
 
-    call invoke( setval_X(chi_transport(1), chi(1)),                           &
-                 setval_X(chi_transport(2), chi(2)),                           &
-                 setval_X(chi_transport(3), chi(3)) )
+    do i = 1, 3
+      call chi(i)%copy_field_serial(chi_transport(i))
+    end do
 
     if ( mesh%geometry() == geometry_spherical .and.                           &
          mesh%topology() /= topology_periodic ) then
@@ -697,8 +698,8 @@ contains
         end if
 
         ! Adjust any longitude less than minimum native longitude, adding 2*pi
-        call invoke( shift_longitude_kernel_type(chi_transport(1), chi(1),     &
-                                                 min_native_lon) )
+        call invoke_shift_longitude_kernel_type(chi_transport(1), chi(1),      &
+                                                min_native_lon)
       end if
     end if
 

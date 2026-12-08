@@ -812,4 +812,46 @@ END SUBROUTINE invoke_panel_edge_remap_kernel_type
     !
   END SUBROUTINE invoke_halo_mask_xy_kernel_type
 
+  ! Needs psykal lite code because it acts upon a Wchi field, and needs to write
+  ! all DoF values, not just owned values
+  subroutine invoke_shift_longitude_kernel_type(chi_transport, chi, min_native_lon)
+    use shift_longitude_kernel_mod, only: shift_longitude_code
+    use mesh_mod, only : mesh_type
+    type(field_type), intent(in) :: chi_transport
+    type(field_type), intent(in) :: chi
+    real(kind=r_def), intent(in) :: min_native_lon
+    integer(kind=i_def) :: df
+    type(mesh_type), pointer :: mesh => null()
+    integer(kind=i_def) :: max_halo_depth_mesh
+    real(kind=r_def), pointer, dimension(:) :: chi_transport_data => null()
+    real(kind=r_def), pointer, dimension(:) :: chi_data => null()
+    type(field_proxy_type) :: chi_transport_proxy
+    type(field_proxy_type) :: chi_proxy
+    integer(kind=i_def) :: loop0_start
+    integer(kind=i_def) :: loop0_stop
+
+    ! Initialise field and/or operator proxies
+    chi_transport_proxy = chi_transport%get_proxy()
+    chi_transport_data => chi_transport_proxy%data
+    chi_proxy = chi%get_proxy()
+    chi_data => chi_proxy%data
+
+    ! Create a mesh object
+    mesh => chi_transport_proxy%vspace%get_mesh()
+    max_halo_depth_mesh = mesh%get_halo_depth()
+
+    ! Set-up all of the loop bounds
+    loop0_start = 1
+    loop0_stop = chi_transport_proxy%vspace%get_undf()
+
+    ! Call kernels and communication routines
+    do df = loop0_start, loop0_stop, 1
+      call shift_longitude_code(chi_transport_data(df), chi_data(df), min_native_lon)
+    enddo
+
+    ! Set halos as clean to full depth
+    CALL chi_transport_proxy%set_clean(max_halo_depth_mesh)
+
+  end subroutine invoke_shift_longitude_kernel_type
+
 end module psykal_lite_transport_mod
