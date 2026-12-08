@@ -451,6 +451,7 @@ end function has_xios_io
     else if (field_preexists) then
       tmp_ptr => field_ptr
     else
+      call depository%add_field(new_field)
       call depository%get_field(name, field_ptr)
       tmp_ptr => field_ptr
     end if
