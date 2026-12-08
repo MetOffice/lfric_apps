@@ -21,7 +21,7 @@ Attached I/O
 In ``Attached I/O`` mode, then the simulation or application ranks act as their own
 I/O resource, using XIOS functionality to interact with the storage system.
 
-This configuration works well for smaller work loads with a limited number of ranks,
+This configuration works well for smaller workloads with a limited number of ranks,
 perhaps running as a ``shared queue`` job.
 
 In ``Attached I/O`` mode, then I/O operations are blocking, application code is limited
@@ -101,8 +101,8 @@ Interleaved Server I/O
 ranks across nodes, with individual nodes hosting a mixture of application and
 I/O processes.
 
-Interleaving is a more complicated job layout on the high performance computer,
-it commonly requires targeted configuration using the job scheduler for the
+Interleaving is a more complicated job layout on the high performance computer
+because it commonly requires a specific configuration using the job scheduler for the
 target HPC.
 
 Interleaving can provide a further I/O performance benefit.  This is due to two
@@ -116,7 +116,7 @@ different performance limitations:
       receive all of the data offloads).
 
 * Storage Throughput Parallelisation
-    * Commonly individual HPC nodes will have limits on how much each node may parallelise
+    * Individual HPC nodes will have limits on how much each node may parallelise
       I/O.  Where more nodes are able to interact with the storage system directly, then
       more I/O throughput can be achieved.
 
@@ -132,8 +132,8 @@ Suites and tests may use this launch script and provide environment variables
 to configure the ``mpiexec`` command.
 
 It is recommended to dedicate an entire NUMA region to I/O server executables
-(though not every CPU must be a server) to preserve memory locality on the
-model-side.
+(though not every CPU must be a server) to preserve memory locality in the
+model.
 
 Suites
 ------

@@ -78,7 +78,7 @@ The standard launch method takes the following environment variables:
    * - PAT_EXE_EXTEN
      - String
      - ""
-     - An optional extension tacked on to the end of the EXEC_NAME variable's value. For example, "+pat" when using an executable instrumented with ``pat_build``.
+     - An optional extension appended to the EXEC_NAME variable's value. For example, "+pat" when using an executable instrumented with ``pat_build``.
    * - TOTAL_RANKS
      - Int
      - 1

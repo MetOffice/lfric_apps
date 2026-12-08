@@ -248,7 +248,7 @@ For tasks launched via the rose-stem test suite:
    * - xios_threads
      - Int
      - 1 if interleaved is True.
-     - The number of OpenMP threads with which to run the XIOS server. This cannot exceed task_ranks_depth_pad. USed to set XIOS_SERVER_OMP_NUM_THREADS.
+     - The number of OpenMP threads with which to run the XIOS server. This cannot exceed task_ranks_depth_pad. Used to set XIOS_SERVER_OMP_NUM_THREADS.
 
 
 2. The test must be launched for one of the following supported :ref:`sites <new_site>`:

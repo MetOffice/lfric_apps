@@ -204,7 +204,7 @@ function utils::get_cores_per_node () {
     # Maximum number of MPI ranks that can fit on one node
     local MAX_PPN=$(( CORES_PER_NODE / DEPTH_VAL ))
 
-    # Keep PPN even, rounding down to avoid exceeding the node
+    # Keep PPN even, rounding down to avoid exceeding the node limit
     if (( MAX_PPN % 2 != 0 )); then
         (( MAX_PPN-- ))
     fi
