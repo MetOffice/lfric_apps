@@ -87,8 +87,7 @@ contains
                                              xios_date_get_day_of_year
     use timing_mod,                    only: start_timing, stop_timing, &
                                              tik, LPROF
-    use log_mod,                       only: log_event, LOG_LEVEL_DEBUG,       &
-                                             LOG_LEVEL_INFO
+    use log_mod,                       only: log_event, LOG_LEVEL_DEBUG
 
     use chemistry_config_mod,          only: chem_scheme,                      &
                                              chem_scheme_strattrop,            &
@@ -806,8 +805,8 @@ contains
     call surface_fields%get_field('emiss_isoprene_jls',emiss_isoprene_jls)
     call surface_fields%get_field('emiss_terpene_jls',emiss_terpene_jls)
 
-    call log_field_minmax( LOG_LEVEL_INFO, ' BVOC_isop Bef Chem ', emiss_isoprene_jls )
-    call log_field_minmax( LOG_LEVEL_INFO, ' BVOC_terp Bef Chem ', emiss_terpene_jls )
+    call log_field_minmax( LOG_LEVEL_DEBUG, ' BVOC_isop Bef Chem ', emiss_isoprene_jls )
+    call log_field_minmax( LOG_LEVEL_DEBUG, ' BVOC_terp Bef Chem ', emiss_terpene_jls )
     call soil_fields%get_field('soil_moisture', soil_moisture)
     call soil_fields%get_field('soil_roughness', soil_roughness)
     call surface_fields%get_field('urbztm', urbztm)
@@ -1080,13 +1079,6 @@ contains
         call invoke( setval_c(photol_rate_jno2, 0.0_r_def) )
       end if
 
-      ! Sample Rates to output; wtheta grid
-      call ls_rain_3d%copy_field_properties(photol_rate_jo1d)
-      call ls_rain_3d%copy_field_properties(photol_rate_jno2)
-
-      call invoke( setval_c(photol_rate_jo1d,  0.0_r_def),                     &
-                   setval_c(photol_rate_jno2,  0.0_r_def) )
-      
       ! Only call photolysis if this is a chemistry timestep as photol rates
       ! are only used by chemistry
       if ( l_chem_timestep ) then

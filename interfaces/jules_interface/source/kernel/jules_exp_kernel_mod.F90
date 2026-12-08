@@ -283,8 +283,8 @@ contains
   !> @param[in,out] gross_prim_prod        Diagnostic: Gross Primary Productivity
   !> @param[in,out] z0h_eff                Diagnostic: Gridbox mean effective roughness length for scalars
   !> @param[in,out] chr10m                 Diagnostic: 10m transfer coefficient
-  !> @param[in,out] emiss_isoprene_jls     Isoprene emissions from JULES (kg m-2 s-1)
-  !> @param[in,out] emiss_terpene_jls      Terpene emissions from JULES (kg m-2 s-1)
+  !> @param[in,out] emiss_isoprene_jls     Isoprene emissions from vegetation (kgC m-2 s-1)
+  !> @param[in,out] emiss_terpene_jls      Terpene emissions from vegetation (kgC m-2 s-1)
   !> @param[in,out] ocn_cpl_point          Coupling point mask
   !> @param[in]     ndf_wth                Number of DOFs per cell for potential temperature space
   !> @param[in]     undf_wth               Number of unique DOFs for potential temperature space
