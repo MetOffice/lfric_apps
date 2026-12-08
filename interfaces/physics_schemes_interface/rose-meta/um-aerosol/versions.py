@@ -31,15 +31,3 @@ class vnXX_txxx(MacroUpgrade):
         # Add settings
         return config, self.reports
 """
-
-
-class vn33_t901(MacroUpgrade):
-    """Upgrade macro for ticket #901 by Anthony Jones."""
-
-    BEFORE_TAG = "vn3.3"
-    AFTER_TAG = "vn3.3_t901"
-
-    def upgrade(self, config, meta_config=None):
-        # Metadata-only change: adds the SolInsol option to
-        # namelist:aerosol=mode_setup. No configuration changes are needed.
-        return config, self.reports
