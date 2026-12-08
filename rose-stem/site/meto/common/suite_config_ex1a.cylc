@@ -8,20 +8,20 @@
 {% if site_vars.ex_trustzone == "collab" %}
 {% set ex1a_base = 'module use /projects/metoff/spackadmin.mon/releases/2026.7.1/ngms' %}
 {% else %}
-{% set ex1a_base = 'module use /common/internal/spack/releases/2026.7.1/ngms' %}
+{% set ex1a_base = 'module use /common/internal/spack/releases/2026.11.1/ngms' %}
 {% endif %}
 
 {% set ex1a_compiler_gnu =  'module switch cpe/22.11 cpe/23.05 ; ' ~
                             'module load PrgEnv-gnu ; '~
                             'module load gcc/12.2.0 ; '~
                             'module load cray-mpich/8.1.27 ; '~
-                            'module load lfric-gnu/12.2.0/3.2 || true' %}
+                            'module load lfric-gnu/12.2.0/3.3 || true' %}
 
 {% set ex1a_compiler_cce =  'module switch PrgEnv-cray PrgEnv-cray/8.4.0 ; ' ~
                             'module load cpe/23.05 ; '~
                             'module switch cce cce/15.0.0 ; '~
                             'module load cray-mpich/8.1.27 ; '~
-                            'module load lfric-cray/15.0.0/3.2 || true' %}
+                            'module load lfric-cray/15.0.0/3.3 || true' %}
 
 {% set ex1a_oasis = 'module load xios/2.2701-oasis oasis || true ; ' ~
                     'module load oasis || true' %}
@@ -58,8 +58,6 @@
         [[[environment]]]
             TRANSMUTE_INCLUDE_METHOD = specify_include
             PSYCLONE_MODE=server
-        [[[environment]]]
-            USE_TIMING_WRAPPER=true
         [[[directives]]]
             -l tmpsize=12GB
 
@@ -108,14 +106,6 @@
         inherit=EX1A_BASE,EX1A_BUILD,EX1A_GNU
         {{ generate_script("pre-script", [ex1a_base, ex1a_compiler_gnu, ex1a_perftools]) }}
 
-    [[EX1A_BUILD_VERNIER-GNU]]
-        inherit=EX1A_BASE,EX1A_BUILD,EX1A_GNU
-        {{ generate_script("pre-script", [ex1a_base, ex1a_compiler_gnu]) }}
-
-    [[EX1A_BUILD_VERNIER-CCE]]
-        inherit=EX1A_BASE,EX1A_BUILD,EX1A_CCE
-        {{ generate_script("pre-script", [ex1a_base, ex1a_compiler_cce]) }}
-
     [[EX1A_RUN_GNU]]
         inherit=EX1A_BASE,EX1A_RUN,EX1A_GNU
         {{ generate_script("pre-script", [ex1a_base, ex1a_compiler_gnu, set_ulimit]) }}
@@ -124,20 +114,12 @@
         inherit=EX1A_BASE,EX1A_RUN,EX1A_CCE
         {{ generate_script("pre-script", [ex1a_base, ex1a_compiler_cce, set_ulimit]) }}
 
-    [[EX1A_RUN_VERNIER-GNU]]
-        inherit=EX1A_BASE,EX1A_RUN,EX1A_GNU
-        {{ generate_script("pre-script", [ex1a_base, ex1a_compiler_gnu, set_ulimit]) }}
-
     [[EX1A_RUN_OASIS_GNU]]
         inherit=EX1A_BASE,EX1A_RUN,EX1A_GNU
         {{ generate_script("pre-script", [ex1a_base,
                                           ex1a_compiler_gnu,
                                           ex1a_oasis,
                                           set_ulimit]) }}
-
-    [[EX1A_RUN_VERNIER-CCE]]
-        inherit=EX1A_BASE,EX1A_RUN,EX1A_CCE
-        {{ generate_script("pre-script", [ex1a_base, ex1a_compiler_cce, set_ulimit]) }}
 
     [[EX1A_RUN_OASIS_CCE]]
         inherit=EX1A_BASE,EX1A_RUN,EX1A_CCE

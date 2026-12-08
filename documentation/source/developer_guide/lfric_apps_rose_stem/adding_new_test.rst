@@ -236,6 +236,19 @@ The table below shows a list of possible entries for ``task_dict`` in the task d
      - Boolean
      - False
      - When set to True, initialises :ref:`executable interleaving <executable_interleaving_user_index>` provided the other :ref:`required interleaving settings <exec_interleaving_rose-stem>` are initialised as well.
+   * - memory_plot_ex
+     - Boolean
+     - false
+     - Add tracers to an EX run, to report on maximum memory use per node (reported by PBS) and per rank (reported by `/usr/bin/time`).  A post run task is created to process and summarise the outputs into a graphic.
+   * - mpi_io_stats
+     - Boolean
+     - false
+     - Add MPI environment information and MPI-IO tracers into the MPI job, reporting in the `job.err` via `stdout`.
+   * - calliper_timings
+     - Str
+     - vernier
+     - Defines how callipers are timed within the run. `vernier` is the default, this will place the full vernier output in the run log directory, and create a post run task that will summarise the vernier output for quick viewing. If `timer` is set, then the timer implementation will gather calliper information, which is summarised in the run task directory.  If `false` or any other string, then no calliper timings will be collected.
+
 
    * - **Auto-Populated**
      -
