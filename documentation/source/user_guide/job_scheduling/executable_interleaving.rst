@@ -194,7 +194,7 @@ Rose-stem
 For tasks launched via the rose-stem test suite:
 
 1. The following task-specific settings must be defined. See
-   :ref:`above <interleaving_requirements_env_vars>` for detialed descriptions
+   :ref:`above <interleaving_requirements_env_vars>` for detailed descriptions
    of the environment variables set by these options.
 
 .. list-table::
