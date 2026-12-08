@@ -44,7 +44,9 @@ module space_from_metadata_mod
 
   ! grid names
   character(str_def), parameter :: full_level_face_grid                        &
-    = 'full_level_face_grid'
+       = 'full_level_face_grid'
+  character(str_def), parameter :: full_level_face_grid_cf                     &
+    = 'full_level_face_grid_cf'
   character(str_def), parameter :: var_full_face_grid                          &
     = 'var_full_face_grid'
   character(str_def), parameter :: var_face                                    &
@@ -53,6 +55,10 @@ module space_from_metadata_mod
     = 'half_level_face_grid'
   character(str_def), parameter :: half_level_edge_grid                        &
     = 'half_level_edge_grid'
+  character(str_def), parameter :: half_level_face_grid_cf                     &
+    = 'half_level_face_grid_cf'
+  character(str_def), parameter :: half_level_edge_grid_cf                     &
+    = 'half_level_edge_grid_cf'
   character(str_def), parameter :: node_grid                                   &
     = 'node_grid'
 
@@ -90,7 +96,14 @@ contains
       m = len_trim(prefix)
       suffix = string(m+2:) ! start one after the underscore
       string = prefix
-      ok = .true.
+      ! Searching for full_level_face_grid also matches with
+      ! full_level_face_grid_cf (and then this gives suffix = cf - which
+      ! is wrong). So directly check whether the suffix is cf.
+      if (suffix == 'cf') then
+        ok = .false.
+      else
+        ok = .true.
+      end if
     else
       ok = .false.
     end if
@@ -104,10 +117,16 @@ contains
     implicit none
     character(*), intent(inout) :: grid_ref
     character(*), intent(out) :: axis_ref
-    if (try_split(grid_ref, axis_ref, full_level_face_grid)) then
+    if (try_split(grid_ref, axis_ref, full_level_face_grid_cf)) then
+       ! noop
+    else if (try_split(grid_ref, axis_ref, full_level_face_grid)) then
       ! noop
     else if (try_split(grid_ref, axis_ref, var_full_face_grid)) then
       ! noop
+    else if (try_split(grid_ref, axis_ref, half_level_face_grid_cf)) then
+      ! noop
+    else if (try_split(grid_ref, axis_ref, half_level_edge_grid_cf)) then
+       ! noop
     else if (try_split(grid_ref, axis_ref, half_level_face_grid)) then
       ! noop
     else if (try_split(grid_ref, axis_ref, half_level_edge_grid)) then
@@ -133,13 +152,17 @@ contains
 
     ! from RB's python metadata generator
     if (grid_ref == full_level_face_grid .or. &
+        grid_ref == full_level_face_grid_cf .or. &
         grid_ref == var_full_face_grid) then
       fsenum = Wtheta
-    else if (grid_ref == half_level_face_grid                                 &
-      .or. grid_ref == var_face                                               &
-      .or. domain_ref == 'face') then
+   else if (grid_ref == half_level_face_grid                                 &
+      .or. grid_ref == half_level_face_grid_cf                               &
+      .or. grid_ref == var_face                                              &
+      .or. domain_ref == 'face' &
+      .or. domain_ref == 'face_cf' ) then
       fsenum = W3
-    else if (grid_ref == half_level_edge_grid) then
+   else if (grid_ref == half_level_edge_grid                                 &
+        .or. grid_ref == half_level_edge_grid_cf ) then
       fsenum = W2H
     else if (grid_ref == node_grid) then
       fsenum = W0
@@ -193,7 +216,7 @@ contains
           end if
         else
           ! only domain - must not happen except for face domain
-          if (domain_ref == 'face') then
+          if (domain_ref == 'face' .or. domain_ref =='face_cf') then
             flavour = planar
           else if (domain_ref == "legacy_Wtheta" .or. &
                    domain_ref == "legacy_W3" .or.     &
