@@ -215,6 +215,8 @@
 
     [[EX1A_CHECK]]
         inherit=EX1A_TECH
+        # For small checksum tasks run on the background platform
+        platform = {{site_vars.host_ex}}-bg
 
     [[EX1A_FULL_KGO]]
         inherit = EX1A_BASE
