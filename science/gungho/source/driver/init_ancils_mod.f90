@@ -16,11 +16,13 @@ module init_ancils_mod
   use field_mod,                      only : field_type
   use field_parent_mod,               only : read_interface, &
                                              write_interface
+  use driver_modeldb_mod,             only : modeldb_type
   use io_config_mod,                  only : use_xios_io, checkpoint_read
   use linked_list_mod,                only : linked_list_type
   use lfric_xios_read_mod,            only : read_field_generic
   use lfric_xios_write_mod,           only : write_field_generic
   use field_collection_mod,           only : field_collection_type
+  use formulation_config_mod,         only : use_multires_coupling
   use function_space_mod,             only : function_space_type
   use function_space_collection_mod,  only : function_space_collection
   use fs_continuity_mod,              only : W3, WTheta
@@ -42,7 +44,8 @@ module init_ancils_mod
                                              snow_source_surf,          &
                                              sea_ice_source,            &
                                              sea_ice_source_start_dump, &
-                                             sea_ice_source_surf
+                                             sea_ice_source_surf,       &
+                                             coarse_aerosol_ancil
   use aerosol_config_mod,             only : glomap_mode,               &
                                              glomap_mode_climatology,   &
                                              glomap_mode_dust_and_clim, &
@@ -93,7 +96,20 @@ module init_ancils_mod
 
   public   :: create_fd_ancils,           &
               create_fd_ancils_idealised, &
-              setup_ancil_field
+              setup_ancil_field,          &
+              create_file_owned_ancils,   &
+              aerosol_file_owned
+
+
+  ! Names of the climatology aerosol model fields read by the aerosol
+  ! file object.
+  character(len=str_def), parameter :: aerosol_ancil_names(17) = &
+    [ character(len=str_def) ::                                  &
+      "acc_sol_bc", "acc_sol_om", "acc_sol_su", "acc_sol_ss",    &
+      "n_acc_sol",  "ait_sol_bc", "ait_sol_om", "ait_sol_su",    &
+      "n_ait_sol",  "ait_ins_bc", "ait_ins_om", "n_ait_ins",     &
+      "cor_sol_bc", "cor_sol_om", "cor_sol_su", "cor_sol_ss",    &
+      "n_cor_sol" ]
 
 contains
 
@@ -171,6 +187,9 @@ contains
     type(time_axis_type), save :: easy_absorption_lw_time_axis
     type(time_axis_type), save :: easy_extinction_sw_time_axis
     type(time_axis_type), save :: easy_extinction_lw_time_axis
+
+    ! Index for aerosol fields
+    integer(i_def) :: i_aer
 
     ! Time axis options
     logical(l_def),   parameter :: interp_flag=.true.
@@ -404,67 +423,36 @@ contains
 
     if ( ( glomap_mode == glomap_mode_climatology ) .or. &
          ( glomap_mode == glomap_mode_dust_and_clim ) ) then
-      call aerosol_time_axis%initialise( "aerosols_time",          &
-                                         file_id="aerosols_ancil", &
-                                         interp_flag=interp_flag,  &
-                                         pop_freq="daily" )
-      call setup_ancil_field("acc_sol_bc", depository, ancil_fields, mesh,  &
-                             twod_mesh, time_axis=aerosol_time_axis,        &
-                             alt_mesh=aerosol_mesh, alt_twod_mesh=aerosol_twod_mesh)
-      call setup_ancil_field("acc_sol_om", depository, ancil_fields, mesh,  &
-                             twod_mesh, time_axis=aerosol_time_axis,        &
-                             alt_mesh=aerosol_mesh, alt_twod_mesh=aerosol_twod_mesh)
-      call setup_ancil_field("acc_sol_su", depository, ancil_fields, mesh,  &
-                             twod_mesh, time_axis=aerosol_time_axis,        &
-                             alt_mesh=aerosol_mesh, alt_twod_mesh=aerosol_twod_mesh)
-      call setup_ancil_field("acc_sol_ss", depository, ancil_fields, mesh,  &
-                             twod_mesh, time_axis=aerosol_time_axis,        &
-                             alt_mesh=aerosol_mesh, alt_twod_mesh=aerosol_twod_mesh)
-      call setup_ancil_field("n_acc_sol",  depository, ancil_fields, mesh,  &
-                             twod_mesh, time_axis=aerosol_time_axis,        &
-                             alt_mesh=aerosol_mesh, alt_twod_mesh=aerosol_twod_mesh)
-      call setup_ancil_field("ait_sol_bc", depository, ancil_fields, mesh,  &
-                             twod_mesh, time_axis=aerosol_time_axis,        &
-                             alt_mesh=aerosol_mesh, alt_twod_mesh=aerosol_twod_mesh)
-      call setup_ancil_field("ait_sol_om", depository, ancil_fields, mesh,  &
-                             twod_mesh, time_axis=aerosol_time_axis,        &
-                             alt_mesh=aerosol_mesh, alt_twod_mesh=aerosol_twod_mesh)
-      call setup_ancil_field("ait_sol_su", depository, ancil_fields, mesh,  &
-                             twod_mesh, time_axis=aerosol_time_axis,        &
-                             alt_mesh=aerosol_mesh, alt_twod_mesh=aerosol_twod_mesh)
-      call setup_ancil_field("n_ait_sol",  depository, ancil_fields, mesh,  &
-                             twod_mesh, time_axis=aerosol_time_axis,        &
-                             alt_mesh=aerosol_mesh, alt_twod_mesh=aerosol_twod_mesh)
-      call setup_ancil_field("ait_ins_bc", depository, ancil_fields, mesh,  &
-                             twod_mesh, time_axis=aerosol_time_axis,        &
-                             alt_mesh=aerosol_mesh, alt_twod_mesh=aerosol_twod_mesh)
-      call setup_ancil_field("ait_ins_om", depository, ancil_fields, mesh,  &
-                             twod_mesh, time_axis=aerosol_time_axis,        &
-                             alt_mesh=aerosol_mesh, alt_twod_mesh=aerosol_twod_mesh)
-      call setup_ancil_field("n_ait_ins",  depository, ancil_fields, mesh,  &
-                             twod_mesh, time_axis=aerosol_time_axis,        &
-                             alt_mesh=aerosol_mesh, alt_twod_mesh=aerosol_twod_mesh)
-      call setup_ancil_field("cor_sol_bc", depository, ancil_fields, mesh,  &
-                             twod_mesh, time_axis=aerosol_time_axis,        &
-                             alt_mesh=aerosol_mesh, alt_twod_mesh=aerosol_twod_mesh)
-      call setup_ancil_field("cor_sol_om", depository, ancil_fields, mesh,  &
-                             twod_mesh, time_axis=aerosol_time_axis,        &
-                             alt_mesh=aerosol_mesh, alt_twod_mesh=aerosol_twod_mesh)
-      call setup_ancil_field("cor_sol_su", depository, ancil_fields, mesh,  &
-                             twod_mesh, time_axis=aerosol_time_axis,        &
-                             alt_mesh=aerosol_mesh, alt_twod_mesh=aerosol_twod_mesh)
-      call setup_ancil_field("cor_sol_ss", depository, ancil_fields, mesh,  &
-                             twod_mesh, time_axis=aerosol_time_axis,        &
-                             alt_mesh=aerosol_mesh, alt_twod_mesh=aerosol_twod_mesh)
-      call setup_ancil_field("n_cor_sol",  depository, ancil_fields, mesh,  &
-                             twod_mesh, time_axis=aerosol_time_axis,        &
-                             alt_mesh=aerosol_mesh, alt_twod_mesh=aerosol_twod_mesh)
+
+      if ( aerosol_file_owned() ) then
+
+        do i_aer = 1, size(aerosol_ancil_names)
+          call setup_ancil_field(trim(aerosol_ancil_names(i_aer)),           &
+                                  depository, ancil_fields, mesh, twod_mesh, &
+                                  read_by_file=.true.)
+        end do
+
+      else
+
+        call aerosol_time_axis%initialise( "aerosols_time",                  &
+                                            file_id="aerosols_ancil",        &
+                                            interp_flag=interp_flag,         &
+                                            pop_freq="daily" )
+        do i_aer = 1, size(aerosol_ancil_names)
+          call setup_ancil_field(trim(aerosol_ancil_names(i_aer)),           &
+                                  depository, ancil_fields, mesh, twod_mesh, &
+                                  time_axis=aerosol_time_axis,               &
+                                  alt_mesh=aerosol_mesh,                     &
+                                  alt_twod_mesh=aerosol_twod_mesh)
+        end do
+        call ancil_times_list%insert_item(aerosol_time_axis)
+
+      end if
 
       ! The following fields will need including when dust is available in the
       ! ancillary file:
       !   acc_sol_du, cor_sol_du, n_acc_ins, acc_ins_du, n_cor_ins, cor_ins_du
 
-      call ancil_times_list%insert_item(aerosol_time_axis)
     end if
 
     !=====  EMISSION ANCILS (dust only) =====
@@ -986,6 +974,119 @@ contains
 
   end subroutine create_fd_ancils_idealised
 
+  !> @details Creates the fields owned by time-varying ancillary file objects
+  !>          and binds them to the collections given to those files.
+  !> @param[in,out] modeldb   The model database, holding the depository and the
+  !>                          (already created, empty) collections bound to the
+  !>                          file objects
+  !> @param[in] mesh          The current 3d mesh
+  !> @param[in] twod_mesh     The current 2d mesh
+  subroutine create_file_owned_ancils( modeldb, mesh, twod_mesh )
+
+    implicit none
+
+    class( modeldb_type ),      intent(inout) :: modeldb
+    type( mesh_type ), pointer, intent(in)    :: mesh
+    type( mesh_type ), pointer, intent(in)    :: twod_mesh
+
+    type( field_collection_type ), pointer :: depository
+    type( field_collection_type ), pointer :: collection
+    integer(i_def) :: i
+
+    if (ancil_option /= ancil_option_updating) return
+
+    depository => modeldb%fields%get_field_collection("depository")
+
+    if ( aerosol_file_owned() .and. &
+         ( ( glomap_mode == glomap_mode_climatology ) .or. &
+           ( glomap_mode == glomap_mode_dust_and_clim ) ) ) then
+      collection => modeldb%fields%get_field_collection("aerosol_ancil_fields")
+      do i = 1, size(aerosol_ancil_names)
+        call create_file_owned_field( aerosol_ancil_names(i), depository, &
+                                      collection, mesh, twod_mesh )
+      end do
+    end if
+
+    nullify(depository, collection)
+
+  end subroutine create_file_owned_ancils
+
+  !> @details Whether the climatology aerosol ancillary is read by a file
+  !>          object. This is the case in updating mode unless the aerosol is on
+  !>          a coarse mesh, which the file object cannot regrid yet.
+  function aerosol_file_owned() result( file_owned )
+
+    implicit none
+
+    logical(l_def) :: file_owned
+
+    file_owned = ancil_option == ancil_option_updating .and. &
+                 .not. (use_multires_coupling .and. coarse_aerosol_ancil)
+
+  end function aerosol_file_owned
+
+  !> @details Creates a field in the depository if needed and adds a reference
+  !>          to it in the collection owned by a file object.
+  !>          The field is a 3D (Wtheta) field unless twod is set, in which case it is a 2D
+  !>          (W3) field. It has ndata values per point (default 1).
+  subroutine create_file_owned_field( name, depository, target_fields, mesh, &
+                                      twod_mesh, twod, ndata )
+
+    implicit none
+
+    character(*),                  intent(in)    :: name
+    type( field_collection_type ), intent(inout) :: depository
+    type( field_collection_type ), intent(inout) :: target_fields
+    type( mesh_type ), pointer,    intent(in)    :: mesh
+    type( mesh_type ), pointer,    intent(in)    :: twod_mesh
+    logical(l_def), optional,      intent(in)    :: twod
+    integer(i_def), optional,      intent(in)    :: ndata
+
+    type(field_type)                         :: new_field
+    type(function_space_type),       pointer :: vec_space => null()
+    procedure(write_interface),      pointer :: tmp_write_ptr => null()
+    procedure(read_interface),       pointer :: tmp_read_ptr => null()
+    type(field_type),                pointer :: fld_ptr => null()
+    class(pure_abstract_field_type), pointer :: abs_fld_ptr => null()
+    logical(l_def)                           :: twod_field
+    integer(i_def)                           :: ndat
+
+    if (present(twod)) then
+      twod_field = twod
+    else
+      twod_field = .false.
+    end if
+
+    if (present(ndata)) then
+      ndat = ndata
+    else
+      ndat = 1
+    end if
+
+    if ( .not. depository%field_exists(name) ) then
+      if (twod_field) then
+        vec_space => function_space_collection%get_fs( twod_mesh, 0, 0, W3, ndat )
+      else
+        vec_space => function_space_collection%get_fs( mesh, 0, 0, WTheta, ndat )
+      end if
+      call new_field%initialise( vec_space, name=trim(name) )
+      tmp_write_ptr => write_field_generic
+      call new_field%set_write_behaviour(tmp_write_ptr)
+      call depository%add_field(new_field)
+    end if
+
+    call depository%get_field(name, fld_ptr)
+
+    tmp_read_ptr => read_field_generic
+    call fld_ptr%set_read_behaviour(tmp_read_ptr)
+
+    abs_fld_ptr => fld_ptr
+    call target_fields%add_reference_to_field(abs_fld_ptr)
+
+    nullify(vec_space, tmp_write_ptr, tmp_read_ptr, fld_ptr, abs_fld_ptr)
+
+  end subroutine create_file_owned_field
+
   !> @details Adds fields to the ancil collection, sets up their read and write
   !>      behaviour and creates them in the depository if they do not yet exist
   !> @param[in] name The field name
@@ -996,11 +1097,13 @@ contains
   !> @param[in, optional] ndata Number of non-spatial dimensions for multi-data
   !>                            field
   !> @param[in, out, optional] time_axis Time axis associated with ancil field
-  !> @param[in, optional] alt_mesh      Alternative 3d mesh for time axis fields
-  !> @param[in, optional] alt_twod_mesh Alternative 2d mesh for time axis fields
+  !> @param[in, optional] alt_mesh       Alternative 3d mesh for time axis fields
+  !> @param[in, optional] alt_twod_mesh  Alternative 2d mesh for time axis fields
+  !> @param[in, optional] read_by_file   Whether a file object reads this field,
+  !>                                     in which case the generic read is not set
   subroutine setup_ancil_field( name, depository, ancil_fields, mesh, &
                                 twod_mesh, twod, ndata, ndata_first,  &
-                                time_axis, alt_mesh, alt_twod_mesh  )
+                                time_axis, alt_mesh, alt_twod_mesh, read_by_file )
 
     implicit none
 
@@ -1015,12 +1118,14 @@ contains
     type(time_axis_type), optional, intent(inout)       :: time_axis
     type( mesh_type ), optional, pointer, intent(in)    :: alt_mesh
     type( mesh_type ), optional, pointer, intent(in)    :: alt_twod_mesh
+    logical(l_def),       optional, intent(in)          :: read_by_file
 
     ! Local variables
     type(field_type)          :: new_field
     integer(i_def)            :: ndat, time_ndat
     logical(l_def)            :: twod_field
     logical(l_def)            :: ndat_first
+    logical(l_def)            :: file_owned
     integer(i_def), parameter :: fs_order_h = 0
     integer(i_def), parameter :: fs_order_v = 0
 
@@ -1046,6 +1151,11 @@ contains
        ndat_first = ndata_first
     else
        ndat_first = .false.
+    end if
+    if (present(read_by_file)) then
+      file_owned = read_by_file
+    else
+      file_owned = .false.
     end if
 
     ! If field does not yet exist, then create it
@@ -1110,7 +1220,10 @@ contains
     ! Get a field pointer from the depository
     call depository%get_field(name, fld_ptr)
 
-    if (.not. present(time_axis)) then
+    if (file_owned) then
+      nullify(tmp_read_ptr)
+      call fld_ptr%set_read_behaviour(tmp_read_ptr)
+    else if (.not. present(time_axis)) then
       !Set up field read behaviour for 2D and 3D fields
       tmp_read_ptr => read_field_generic
       ! Set field read behaviour for target field

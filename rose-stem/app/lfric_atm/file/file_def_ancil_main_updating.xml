@@ -8,10 +8,10 @@
   </file>
 
   <file id="sea_ancil" name="sea_ancil" mode="read" output_freq="1mo" convention="UGRID" cyclic="true" enabled=".FALSE.">
-   <!-- Read through the file-owned time-varying API (ancil_option='updating'). -->
-   <!-- The model field "chloro_sea" is linked to its variable in the file by the -->
-   <!-- XIOS id "<model field>__<file id>_field_group" and the name attribute. -->
-   <field id="chloro_sea__sea_ancil_field_group" name="mass_concentration_of_chlorophyll_a_in_sea_water"/>
+   <field_group id="sea_ancil_field_group" >
+    <field id="sea_time" name="time" unit="hours" operation="once" axis_ref="monthly_climatology"/>
+    <field id="chloro_sea_data" name="mass_concentration_of_chlorophyll_a_in_sea_water" long_name="Mass concentration of chlorophyll A in sea water" unit="kg m-3" operation="instant" domain_ref="face" axis_ref="monthly_climatology"/>
+   </field_group>
   </file>
 
   <file id="albedo_vis_ancil" name="albedo_vis_ancil" mode="read" output_freq="1mo" convention="UGRID" cyclic="true" enabled=".FALSE.">
@@ -65,7 +65,10 @@
   </file>
 
   <file id="ozone_ancil" name="ozone_ancil" mode="read" output_freq="1mo" convention="UGRID" cyclic="true" enabled=".FALSE.">
-   <field id="ozone__ozone_ancil_field_group" name="mass_fraction_of_ozone_in_air"/>
+   <field_group id="ozone_ancil_field_group" >
+    <field id="ozone_time" name="time" unit="hours" operation="once" axis_ref="monthly_climatology"/>
+    <field id="ozone_data" name="mass_fraction_of_ozone_in_air" long_name="mass_fraction_of_ozone_in_air" unit="1" operation="instant" grid_ref="variable_3D_monthly_grid"/>
+   </field_group>
   </file>
 
   <!-- The following dust fields will need adding here when available in the ancillary file: acc_sol_du, cor_sol_du, n_acc_ins, acc_ins_du, n_cor_ins, cor_ins_du -->

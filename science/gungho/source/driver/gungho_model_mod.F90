@@ -98,6 +98,7 @@ module gungho_model_mod
 
 #ifdef UM_PHYSICS
   use gas_calc_all_mod,            only : gas_calc_all
+  use init_ancils_mod,             only : create_file_owned_ancils
   use jules_control_init_mod,      only : jules_control_init
   use jules_physics_init_mod,      only : jules_physics_init
   use planet_constants_mod,        only : set_planet_constants
@@ -997,6 +998,14 @@ contains
 
     call log_event("Initialising I/O context", LOG_LEVEL_INFO)
 
+#ifdef UM_PHYSICS
+    ! Collections of fields read by the ancillary file objects. They must exist before
+    ! the context is closed.
+    call modeldb%fields%add_empty_field_collection("aerosol_ancil_fields", table_len = 40)
+    if ( use_physics ) then
+      call create_file_owned_ancils( modeldb, mesh, twod_mesh )
+    end if
+#endif
     files_init_ptr => init_gungho_files
 
     if ( use_multires_coupling ) then
