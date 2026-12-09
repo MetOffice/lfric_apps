@@ -3,6 +3,10 @@
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
 !-----------------------------------------------------------------------------
+
+! Some content in this file was generated or refactored with assistance from
+! - Met Office Claude (Claude Sonnet 5.5); PR #993.
+
 !>@brief   The tangent linear test for the kinetic energy gradient
 !!         (Taylor remainder convergence).
 !>@details Test whether a section of tangent linear code is tangent linear
@@ -81,6 +85,9 @@ module tl_test_kinetic_energy_gradient_mod
 
     integer :: n
 
+    integer(i_def)              :: random_seed_size
+    integer(i_def), allocatable :: seed(:)
+
     call log_event( "TL Test: " // trim(label), &
                      LOG_LEVEL_INFO )
 
@@ -116,6 +123,14 @@ module tl_test_kinetic_energy_gradient_mod
     call invoke( setval_C( n1_rhs_u, 0.0_r_def ) )
     call invoke( kinetic_energy_gradient_kernel_type( n1_rhs_u, ls_u, &
                                                       chi_sph, panel_id, qr ) )
+    ! Use a fixed seed so the perturbations (and hence the convergence rates)
+    ! are reproducible
+    call random_seed(size = random_seed_size)
+    allocate( seed(random_seed_size) )
+    seed = 0
+    call random_seed(put = seed)
+    deallocate( seed )
+
     call invoke( assign_field_random_kernel_type( random_u, 1.0_r_def ) )
 
     gamma = 1.e5_r_def
