@@ -663,6 +663,8 @@
   <!-- First line extracts level 1, second line removes vertical coordinate, cannot do as one -->
   <field id="zoomed__tauy" field_ref="turbulence__tauy" grid_ref="half_level_1_face_zoom" />
   <field id="surface__surface_tauy" name="surface_tauy" long_name="surface_northward_wind_stress" unit="N m-2" domain_ref="face"> zoomed__tauy </field>
+  <field id="surface__emiss_isoprene_jls" name="emissions_isoprene_jls" long_name="Surface isoprene emissions from JULES" unit="kgC m-2 s-1" domain_ref="face" /> 
+  <field id="surface__emiss_terpene_jls" name="emissions_terpene_jls" long_name="Surface terpene emissions from JULES" unit="kgC m-2 s-1" domain_ref="face" /> 
   <!-- Jules snow diagnostics -->
   <field id="snow__snow_mass" name="snow_mass_on_tiles" long_name="surface_snow_amount" unit="kg m-2" domain_ref="face" axis_ref="surface_tiles" />
   <field id="snow__grid_snow_mass" name="grid_snow_mass" long_name="grid_surface_snow_amount" unit="kg m-2" domain_ref="face" />

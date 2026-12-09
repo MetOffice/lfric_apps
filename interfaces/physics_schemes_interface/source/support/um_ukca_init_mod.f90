@@ -5,6 +5,7 @@
 !----------------------------------------------------------------------------
 ! Some content in this file was generated or refactored with assistance from
 ! - Met Office Claude Code via AI Foundry (Opus 5); #709
+! - Met Office GitHub CoPilot; PR#
 !----------------------------------------------------------------------------
 !> @brief UKCA initialisation subroutine for UM science configuration
 
@@ -538,6 +539,9 @@ module um_ukca_init_mod
   character(len=*), parameter, public :: fldname_frac_land = 'fland'
   character(len=*), parameter, public :: fldname_soil_moisture_layer1 =        &
                                          'soil_moisture_layer1'
+  character(len=*), parameter, public :: fldname_ibvoc_isoprene =              &
+                                         'ibvoc_isoprene'
+  character(len=*), parameter, public :: fldname_ibvoc_terpene = 'ibvoc_terpene'
 
   ! - Drivers in land-point tile groups -
 
@@ -872,6 +876,7 @@ contains
     logical :: l_ukca_mode = .false.
     logical :: l_use_gridbox_mass = .false.
     logical :: l_use_gridbox_volume = .false.
+    logical :: l_ukca_ibvoc = .false.
 
     ! Some default values - either standard values in UM, or the only ones
     ! currently supported in the LFRic-side implementation.
@@ -917,6 +922,7 @@ contains
        l_ukca_prescribech4 = .true.
        l_ukca_ro2_perm = l_ukca_ro2_ntp     ! Reduces no. of transported fields
                          ! ro2_perm usually 'On' when ro2_ntp is 'On'.
+       l_ukca_ibvoc = .true.
 
        ! Top boundary overwrite method - convert to integer option
        select case( top_bdy_opt )
@@ -1049,6 +1055,7 @@ contains
            l_ukca_ro2_perm = l_ukca_ro2_perm,                                  &
            l_use_gridbox_mass= l_use_gridbox_mass,                             &
            l_use_gridbox_volume= l_use_gridbox_volume,                         &
+           l_ukca_ibvoc = l_ukca_ibvoc,                                        &
            ! UKCA emissions configuration options
            mode_parfrac=2.5_r_um,                                              &
            l_ukca_enable_seadms_ems=.true.,                                    &

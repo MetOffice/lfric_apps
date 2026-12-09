@@ -5,6 +5,7 @@
 !-------------------------------------------------------------------------------
 ! Some content in this file was generated or refactored with assistance from
 ! - Met Office Claude Code via AI Foundry (Opus 5); #709
+! - Met Office GitHub CoPilot ; PR#
 !-------------------------------------------------------------------------------
 !> @brief create physics prognostics
 !> @details Creates the physics prognostic fields
@@ -1062,6 +1063,13 @@ contains
                                    empty = (.not. l_urban2t) ))
     call processor%apply(make_spec('urbemisc', main%surface, W3, twod=.true., &
                                    empty = (.not. l_urban2t)))
+
+    ! Biogenic emissions calculated by JULES
+    ! Checkpointed but not advected.
+    call processor%apply(make_spec('emiss_isoprene_jls', main%surface, W3,   &
+        twod=.true., ckp=.true.))
+    call processor%apply(make_spec('emiss_terpene_jls', main%surface, W3,    &
+        twod=.true., ckp=.true.))
 
     ! 2D fields, need checkpointing for urban-2-tile schemes
     call processor%apply(make_spec('urbwrr', main%surface, twod=.true., &

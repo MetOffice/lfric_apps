@@ -2,6 +2,9 @@
 ! (c) Crown copyright 2025 Met Office. All rights reserved.
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
+!
+!   Some content in this file was generated or refactored with assistance from
+!  - Met Office GitHub CoPilot under PR#
 !-------------------------------------------------------------------------------
 !> @brief Interface to the explicit JULES scheme
 
@@ -209,6 +212,8 @@ contains
     type( field_type ), pointer :: soil_sand
     type( field_type ), pointer :: dust_mrel
     type( field_type ), pointer :: dust_flux
+    type( field_type ), pointer :: emiss_isoprene_jls
+    type( field_type ), pointer :: emiss_terpene_jls
 
     type( field_type ), pointer :: height_w3
     type( field_type ), pointer :: height_wth
@@ -331,7 +336,9 @@ contains
     call surface_fields%get_field('sea_u_current',sea_u_current_ptr)
     call surface_fields%get_field('sea_v_current',sea_v_current_ptr)
     call surface_fields%get_field('ocn_cpl_point', ocn_cpl_point)
-
+    ! Chemistry emissions from vegetation
+    call surface_fields%get_field('emiss_isoprene_jls', emiss_isoprene_jls)
+    call surface_fields%get_field('emiss_terpene_jls', emiss_terpene_jls)
 
     ! Soil fields
     call soil_fields%get_field('soil_albedo', soil_albedo)
@@ -447,7 +454,9 @@ contains
                                urbhwr, urbhgt, urbztm, urbdisp,                &
                                rhostar, recip_l_mo_sea,                        &
                                t1_sd_2d, q1_sd_2d,                             &
-                               gross_prim_prod, z0h_eff, chr10m, ocn_cpl_point,&
+                               gross_prim_prod, z0h_eff, chr10m,               &
+                               emiss_isoprene_jls, emiss_terpene_jls,          &
+                               ocn_cpl_point,                                  &
                                stencil_depth)
 
     ! Switch UM back to columns
@@ -465,7 +474,8 @@ contains
                                      canopy_height, leaf_area_index,           &
                                      gross_prim_prod, net_prim_prod, gc_tile,  &
                                      soil_respiration, ustar, z0m_eff,         &
-                                     dust_flux)
+                                     dust_flux, emiss_isoprene_jls,            &
+                                     emiss_terpene_jls)
 
     end if
 
