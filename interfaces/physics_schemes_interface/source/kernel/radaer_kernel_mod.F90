@@ -654,9 +654,15 @@ subroutine radaer_code( nlayers,                                               &
   allocate( aer_sw_absorption_radaer( 1, nlayers, n_radaer_mode, n_sw_band ) )
   allocate( aer_sw_scattering_radaer( 1, nlayers, n_radaer_mode, n_sw_band ) )
   allocate( aer_sw_asymmetry_radaer( 1, nlayers, n_radaer_mode, n_sw_band ) )
-  allocate( aod_ukca_all_modes( 1, npd_ukca_aod_wavel, n_ukca_mode ) )
-  allocate( sod_ukca_all_modes( 1, npd_ukca_aod_wavel, n_ukca_mode ) )
-  allocate( aaod_ukca_all_modes( 1, npd_ukca_aod_wavel, n_ukca_mode ) )
+  ! The aerosol optical depths are stored by mode index minus one (no
+  ! nucleation mode), so every slot up to the coarse insoluble mode is needed
+  ! whichever modes are used (e.g. SolInsol has no Aitken insoluble mode).
+  allocate( aod_ukca_all_modes( 1, npd_ukca_aod_wavel, mode_cor_insol-1 ) )
+  allocate( sod_ukca_all_modes( 1, npd_ukca_aod_wavel, mode_cor_insol-1 ) )
+  allocate( aaod_ukca_all_modes( 1, npd_ukca_aod_wavel, mode_cor_insol-1 ) )
+  aod_ukca_all_modes = 0.0_r_um
+  sod_ukca_all_modes = 0.0_r_um
+  aaod_ukca_all_modes = 0.0_r_um
 
   !-----------------------------------------------------------------------
   ! Segmentation and openmp would start here
