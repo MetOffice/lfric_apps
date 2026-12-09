@@ -18,16 +18,30 @@ class UpgradeError(Exception):
     __str__ = __repr__
 
 
-"""
-Copy this template and complete to add your macro
+class vn32_t698(MacroUpgrade):
+    """
+    Upgrade macro for ticket #991 by Alan J Hewitt.
 
-class vnXX_txxx(MacroUpgrade):
-    # Upgrade macro for <TICKET> by <Author>
+    Scaffolding for simpler but faster RADAER.
 
-    BEFORE_TAG = "vnX.X"
-    AFTER_TAG = "vnX.X_txxx"
+    Currently not for production.
+    """
+
+    BEFORE_TAG = "vn3.3"
+    AFTER_TAG = "vn3.3_t991"
 
     def upgrade(self, config, meta_config=None):
-        # Add settings
+        # Commands From: rose-meta/um-aerosol
+
+        # Default to false
+        self.add_setting(
+            config, ["namelist:aerosol", "l_radaer_f_not_for_production"],
+            ".false."
+        )
+
+        # Default to one
+        self.add_setting(
+            config, ["namelist:aerosol", "n_radaer_faster_seg_size"], "1"
+        )
+
         return config, self.reports
-"""
