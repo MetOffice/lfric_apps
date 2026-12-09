@@ -22,8 +22,8 @@ casim:
     ref: 2026.11.1
 
 jules:
-    source: git@github.com:MetOffice/jules.git
-    ref: 2026.11.1
+    source: git@github.com:mcdalvi/jules.git
+    ref: vn8.3_lfric_bvoc_emiss
 
 lfric_apps:
     source:
