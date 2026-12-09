@@ -13,7 +13,7 @@
 {% if task.startswith("perftools") %}
     {% set families = "run_families" %}
 {% else %}
-    {% set families = "checksum_families" %}
+    {% set families = "tech_families" %}
 {% endif %}
 
 {% for family in task_values[families] %}
