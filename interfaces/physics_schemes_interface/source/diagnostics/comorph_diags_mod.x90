@@ -4,7 +4,7 @@
 ! under which the code may be used.
 !-------------------------------------------------------------------------------
 ! Some content in this file was generated or refactored with assistance from
-! - Met Office Claude Code via AI Foundry (Opus 5); PR #676
+! - Met Office Claude Code via AI Foundry (Opus 5); PR #676, #692
 !-------------------------------------------------------------------------------
 !> @brief Processes diagnostics for comorph_alg
 
@@ -36,6 +36,67 @@ module comorph_diags_mod
                       detrain_up_flag,             &
                       detrain_down_flag,           &
                       massflux_up_half_flag,       &
+                      par_radius_up_flag,          &
+                      par_radius_down_flag,        &
+                      freq_up_flag,                &
+                      freq_down_flag,              &
+                      par_mean_dtv_up_flag,        &
+                      par_mean_dtv_down_flag,      &
+                      par_mean_rhl_up_flag,        &
+                      par_mean_rhl_down_flag,      &
+                      par_mean_q_up_flag,          &
+                      par_mean_q_down_flag,        &
+                      par_mean_qcl_up_flag,        &
+                      par_mean_qcl_down_flag,      &
+                      par_mean_qcf_up_flag,        &
+                      par_mean_qcf_down_flag,      &
+                      par_mean_qrain_up_flag,      &
+                      par_mean_qrain_down_flag,    &
+                      par_mean_qgraup_up_flag,     &
+                      par_mean_qgraup_down_flag,   &
+                      par_mean_qsnow_up_flag,      &
+                      par_mean_qsnow_down_flag,    &
+                      par_mean_cfl_up_flag,        &
+                      par_mean_cfl_down_flag,      &
+                      par_mean_cff_up_flag,        &
+                      par_mean_cff_down_flag,      &
+                      par_mean_cfb_up_flag,        &
+                      par_mean_cfb_down_flag,      &
+                      par_mean_u_up_flag,          &
+                      par_mean_u_down_flag,        &
+                      par_mean_v_up_flag,          &
+                      par_mean_v_down_flag,        &
+                      par_mean_w_up_flag,          &
+                      par_mean_w_down_flag,        &
+                      par_mean_t_up_flag,          &
+                      par_mean_t_down_flag,        &
+                      par_core_dtv_up_flag,        &
+                      par_core_dtv_down_flag,      &
+                      par_core_rhl_up_flag,        &
+                      par_core_rhl_down_flag,      &
+                      turb_pert_u_flag,            &
+                      turb_pert_v_flag,            &
+                      turb_pert_w_flag,            &
+                      turb_pert_t_flag,            &
+                      turb_pert_q_flag,            &
+                      turb_radius_flag,            &
+                      subreg_dry_frac_flag,        &
+                      subreg_liq_frac_flag,        &
+                      subreg_mph_frac_flag,        &
+                      subreg_icr_frac_flag,        &
+                      subreg_dry_t_flag,           &
+                      subreg_liq_t_flag,           &
+                      subreg_mph_t_flag,           &
+                      subreg_icr_t_flag,           &
+                      subreg_dry_q_flag,           &
+                      subreg_liq_q_flag,           &
+                      subreg_mph_q_flag,           &
+                      subreg_icr_q_flag,           &
+                      subreg_dry_rhl_flag,         &
+                      subreg_liq_rhl_flag,         &
+                      subreg_mph_rhl_flag,         &
+                      subreg_icr_rhl_flag,         &
+                      massflux_down_half_flag,     &
                       cloud_base_icao_height_flag, &
                       cloud_top_icao_height_flag,  &
                       lowest_cloud_base_icao_height_flag, &
@@ -61,6 +122,67 @@ contains
                                           detrain_up,             &
                                           detrain_down,           &
                                           massflux_up_half,       &
+                                          par_radius_up,          &
+                                          par_radius_down,        &
+                                          freq_up,                &
+                                          freq_down,              &
+                                          par_mean_dtv_up,        &
+                                          par_mean_dtv_down,      &
+                                          par_mean_rhl_up,        &
+                                          par_mean_rhl_down,      &
+                                          par_mean_q_up,          &
+                                          par_mean_q_down,        &
+                                          par_mean_qcl_up,        &
+                                          par_mean_qcl_down,      &
+                                          par_mean_qcf_up,        &
+                                          par_mean_qcf_down,      &
+                                          par_mean_qrain_up,      &
+                                          par_mean_qrain_down,    &
+                                          par_mean_qgraup_up,     &
+                                          par_mean_qgraup_down,   &
+                                          par_mean_qsnow_up,      &
+                                          par_mean_qsnow_down,    &
+                                          par_mean_cfl_up,        &
+                                          par_mean_cfl_down,      &
+                                          par_mean_cff_up,        &
+                                          par_mean_cff_down,      &
+                                          par_mean_cfb_up,        &
+                                          par_mean_cfb_down,      &
+                                          par_mean_u_up,          &
+                                          par_mean_u_down,        &
+                                          par_mean_v_up,          &
+                                          par_mean_v_down,        &
+                                          par_mean_w_up,          &
+                                          par_mean_w_down,        &
+                                          par_mean_t_up,          &
+                                          par_mean_t_down,        &
+                                          par_core_dtv_up,        &
+                                          par_core_dtv_down,      &
+                                          par_core_rhl_up,        &
+                                          par_core_rhl_down,      &
+                                          turb_pert_u,            &
+                                          turb_pert_v,            &
+                                          turb_pert_w,            &
+                                          turb_pert_t,            &
+                                          turb_pert_q,            &
+                                          turb_radius,            &
+                                          subreg_dry_frac,        &
+                                          subreg_liq_frac,        &
+                                          subreg_mph_frac,        &
+                                          subreg_icr_frac,        &
+                                          subreg_dry_t,           &
+                                          subreg_liq_t,           &
+                                          subreg_mph_t,           &
+                                          subreg_icr_t,           &
+                                          subreg_dry_q,           &
+                                          subreg_liq_q,           &
+                                          subreg_mph_q,           &
+                                          subreg_icr_q,           &
+                                          subreg_dry_rhl,         &
+                                          subreg_liq_rhl,         &
+                                          subreg_mph_rhl,         &
+                                          subreg_icr_rhl,         &
+                                          massflux_down_half,     &
                                           cloud_base_icao_height, &
                                           cloud_top_icao_height,  &
                                           lowest_cloud_base_icao_height, &
@@ -83,6 +205,67 @@ contains
                                          detrain_up,              &
                                          detrain_down,            &
                                          massflux_up_half,        &
+                                         par_radius_up,           &
+                                         par_radius_down,         &
+                                         freq_up,                 &
+                                         freq_down,               &
+                                         par_mean_dtv_up,         &
+                                         par_mean_dtv_down,       &
+                                         par_mean_rhl_up,         &
+                                         par_mean_rhl_down,       &
+                                         par_mean_q_up,           &
+                                         par_mean_q_down,         &
+                                         par_mean_qcl_up,         &
+                                         par_mean_qcl_down,       &
+                                         par_mean_qcf_up,         &
+                                         par_mean_qcf_down,       &
+                                         par_mean_qrain_up,       &
+                                         par_mean_qrain_down,     &
+                                         par_mean_qgraup_up,      &
+                                         par_mean_qgraup_down,    &
+                                         par_mean_qsnow_up,       &
+                                         par_mean_qsnow_down,     &
+                                         par_mean_cfl_up,         &
+                                         par_mean_cfl_down,       &
+                                         par_mean_cff_up,         &
+                                         par_mean_cff_down,       &
+                                         par_mean_cfb_up,         &
+                                         par_mean_cfb_down,       &
+                                         par_mean_u_up,           &
+                                         par_mean_u_down,         &
+                                         par_mean_v_up,           &
+                                         par_mean_v_down,         &
+                                         par_mean_w_up,           &
+                                         par_mean_w_down,         &
+                                         par_mean_t_up,           &
+                                         par_mean_t_down,         &
+                                         par_core_dtv_up,         &
+                                         par_core_dtv_down,       &
+                                         par_core_rhl_up,         &
+                                         par_core_rhl_down,       &
+                                         turb_pert_u,             &
+                                         turb_pert_v,             &
+                                         turb_pert_w,             &
+                                         turb_pert_t,             &
+                                         turb_pert_q,             &
+                                         turb_radius,             &
+                                         subreg_dry_frac,         &
+                                         subreg_liq_frac,         &
+                                         subreg_mph_frac,         &
+                                         subreg_icr_frac,         &
+                                         subreg_dry_t,            &
+                                         subreg_liq_t,            &
+                                         subreg_mph_t,            &
+                                         subreg_icr_t,            &
+                                         subreg_dry_q,            &
+                                         subreg_liq_q,            &
+                                         subreg_mph_q,            &
+                                         subreg_icr_q,            &
+                                         subreg_dry_rhl,          &
+                                         subreg_liq_rhl,          &
+                                         subreg_mph_rhl,          &
+                                         subreg_icr_rhl,          &
+                                         massflux_down_half,      &
                                          cloud_base_icao_height,  &
                                          cloud_top_icao_height,   &
                                          lowest_cloud_base_icao_height, &
@@ -139,6 +322,264 @@ contains
 
     massflux_up_half_flag = init_diag(massflux_up_half, 'convection__massflux_up_half')
 
+    ! Convective diagnostics - 3d  - rho levels
+    par_radius_up_flag = init_diag(par_radius_up, 'convection__par_radius_up')
+    if (par_radius_up_flag) call invoke( setval_c(par_radius_up, 0.0_r_def) )
+
+    par_radius_down_flag = init_diag(par_radius_down, &
+                                     'convection__par_radius_down')
+    if (par_radius_down_flag) call invoke( setval_c(par_radius_down,          &
+                                                    0.0_r_def) )
+
+    freq_up_flag = init_diag(freq_up, 'convection__freq_up')
+    if (freq_up_flag) call invoke( setval_c(freq_up, 0.0_r_def) )
+
+    freq_down_flag = init_diag(freq_down, 'convection__freq_down')
+    if (freq_down_flag) call invoke( setval_c(freq_down, 0.0_r_def) )
+
+    par_mean_dtv_up_flag = init_diag(par_mean_dtv_up,                         &
+                                     'convection__par_mean_dtv_up')
+    if (par_mean_dtv_up_flag) call invoke( setval_c(par_mean_dtv_up,          &
+                                                    0.0_r_def) )
+
+    par_mean_dtv_down_flag = init_diag(par_mean_dtv_down,                     &
+                                       'convection__par_mean_dtv_down')
+    if (par_mean_dtv_down_flag) call invoke( setval_c(par_mean_dtv_down,      &
+                                                      0.0_r_def) )
+
+    par_mean_rhl_up_flag = init_diag(par_mean_rhl_up,                         &
+                                     'convection__par_mean_rhl_up')
+    if (par_mean_rhl_up_flag) call invoke( setval_c(par_mean_rhl_up,          &
+                                                    0.0_r_def) )
+
+    par_mean_rhl_down_flag = init_diag(par_mean_rhl_down,                     &
+                                       'convection__par_mean_rhl_down')
+    if (par_mean_rhl_down_flag) call invoke( setval_c(par_mean_rhl_down,      &
+                                                      0.0_r_def) )
+
+    par_mean_q_up_flag = init_diag(par_mean_q_up, 'convection__par_mean_q_up')
+    if (par_mean_q_up_flag) call invoke( setval_c(par_mean_q_up, 0.0_r_def) )
+
+    par_mean_q_down_flag = init_diag(par_mean_q_down,                         &
+                                     'convection__par_mean_q_down')
+    if (par_mean_q_down_flag) call invoke( setval_c(par_mean_q_down,          &
+                                                    0.0_r_def) )
+
+    par_mean_qcl_up_flag = init_diag(par_mean_qcl_up,                         &
+                                     'convection__par_mean_qcl_up')
+    if (par_mean_qcl_up_flag) call invoke( setval_c(par_mean_qcl_up,          &
+                                                    0.0_r_def) )
+
+    par_mean_qcl_down_flag = init_diag(par_mean_qcl_down,                     &
+                                       'convection__par_mean_qcl_down')
+    if (par_mean_qcl_down_flag) call invoke( setval_c(par_mean_qcl_down,      &
+                                                      0.0_r_def) )
+
+    par_mean_qcf_up_flag = init_diag(par_mean_qcf_up,                         &
+                                     'convection__par_mean_qcf_up')
+    if (par_mean_qcf_up_flag) call invoke( setval_c(par_mean_qcf_up,          &
+                                                    0.0_r_def) )
+
+    par_mean_qcf_down_flag = init_diag(par_mean_qcf_down,                     &
+                                       'convection__par_mean_qcf_down')
+    if (par_mean_qcf_down_flag) call invoke( setval_c(par_mean_qcf_down,      &
+                                                      0.0_r_def) )
+
+    par_mean_qrain_up_flag = init_diag(par_mean_qrain_up,                     &
+                                       'convection__par_mean_qrain_up')
+    if (par_mean_qrain_up_flag) call invoke( setval_c(par_mean_qrain_up,      &
+                                                      0.0_r_def) )
+
+    par_mean_qrain_down_flag = init_diag(par_mean_qrain_down,                 &
+                                         'convection__par_mean_qrain_down')
+    if (par_mean_qrain_down_flag) call invoke( setval_c(par_mean_qrain_down,  &
+                                                        0.0_r_def) )
+
+    par_mean_qgraup_up_flag = init_diag(par_mean_qgraup_up,                   &
+                                        'convection__par_mean_qgraup_up')
+    if (par_mean_qgraup_up_flag) call invoke( setval_c(par_mean_qgraup_up,    &
+                                                       0.0_r_def) )
+
+    par_mean_qgraup_down_flag = init_diag(par_mean_qgraup_down,               &
+                                          'convection__par_mean_qgraup_down')
+    if (par_mean_qgraup_down_flag) call invoke( setval_c(par_mean_qgraup_down,&
+                                                         0.0_r_def) )
+
+    par_mean_qsnow_up_flag = init_diag(par_mean_qsnow_up,                     &
+                                       'convection__par_mean_qsnow_up')
+    if (par_mean_qsnow_up_flag) call invoke( setval_c(par_mean_qsnow_up,      &
+                                                      0.0_r_def) )
+
+    par_mean_qsnow_down_flag = init_diag(par_mean_qsnow_down,                 &
+                                         'convection__par_mean_qsnow_down')
+    if (par_mean_qsnow_down_flag) call invoke( setval_c(par_mean_qsnow_down,  &
+                                                        0.0_r_def) )
+
+    par_mean_cfl_up_flag = init_diag(par_mean_cfl_up,                         &
+                                     'convection__par_mean_cfl_up')
+    if (par_mean_cfl_up_flag) call invoke( setval_c(par_mean_cfl_up,          &
+                                                    0.0_r_def) )
+
+    par_mean_cfl_down_flag = init_diag(par_mean_cfl_down,                     &
+                                       'convection__par_mean_cfl_down')
+    if (par_mean_cfl_down_flag) call invoke( setval_c(par_mean_cfl_down,      &
+                                                      0.0_r_def) )
+
+    par_mean_cff_up_flag = init_diag(par_mean_cff_up,                         &
+                                     'convection__par_mean_cff_up')
+    if (par_mean_cff_up_flag) call invoke( setval_c(par_mean_cff_up,          &
+                                                    0.0_r_def) )
+
+    par_mean_cff_down_flag = init_diag(par_mean_cff_down,                     &
+                                       'convection__par_mean_cff_down')
+    if (par_mean_cff_down_flag) call invoke( setval_c(par_mean_cff_down,      &
+                                                      0.0_r_def) )
+
+    par_mean_cfb_up_flag = init_diag(par_mean_cfb_up,                         &
+                                     'convection__par_mean_cfb_up')
+    if (par_mean_cfb_up_flag) call invoke( setval_c(par_mean_cfb_up,          &
+                                                    0.0_r_def) )
+
+    par_mean_cfb_down_flag = init_diag(par_mean_cfb_down,                     &
+                                       'convection__par_mean_cfb_down')
+    if (par_mean_cfb_down_flag) call invoke( setval_c(par_mean_cfb_down,      &
+                                                      0.0_r_def) )
+
+    par_mean_u_up_flag = init_diag(par_mean_u_up, 'convection__par_mean_u_up')
+    if (par_mean_u_up_flag) call invoke( setval_c(par_mean_u_up, 0.0_r_def) )
+
+    par_mean_u_down_flag = init_diag(par_mean_u_down,                         &
+                                     'convection__par_mean_u_down')
+    if (par_mean_u_down_flag) call invoke( setval_c(par_mean_u_down,          &
+                                                    0.0_r_def) )
+
+    par_mean_v_up_flag = init_diag(par_mean_v_up, 'convection__par_mean_v_up')
+    if (par_mean_v_up_flag) call invoke( setval_c(par_mean_v_up, 0.0_r_def) )
+
+    par_mean_v_down_flag = init_diag(par_mean_v_down,                         &
+                                     'convection__par_mean_v_down')
+    if (par_mean_v_down_flag) call invoke( setval_c(par_mean_v_down,          &
+                                                    0.0_r_def) )
+
+    par_mean_w_up_flag = init_diag(par_mean_w_up, 'convection__par_mean_w_up')
+    if (par_mean_w_up_flag) call invoke( setval_c(par_mean_w_up, 0.0_r_def) )
+
+    par_mean_w_down_flag = init_diag(par_mean_w_down,                         &
+                                     'convection__par_mean_w_down')
+    if (par_mean_w_down_flag) call invoke( setval_c(par_mean_w_down,          &
+                                                    0.0_r_def) )
+
+    par_mean_t_up_flag = init_diag(par_mean_t_up, 'convection__par_mean_t_up')
+    if (par_mean_t_up_flag) call invoke( setval_c(par_mean_t_up, 0.0_r_def) )
+
+    par_mean_t_down_flag = init_diag(par_mean_t_down,                         &
+                                     'convection__par_mean_t_down')
+    if (par_mean_t_down_flag) call invoke( setval_c(par_mean_t_down,          &
+                                                    0.0_r_def) )
+
+    par_core_dtv_up_flag = init_diag(par_core_dtv_up,                         &
+                                     'convection__par_core_dtv_up')
+    if (par_core_dtv_up_flag) call invoke( setval_c(par_core_dtv_up,          &
+                                                    0.0_r_def) )
+
+    par_core_dtv_down_flag = init_diag(par_core_dtv_down,                     &
+                                       'convection__par_core_dtv_down')
+    if (par_core_dtv_down_flag) call invoke( setval_c(par_core_dtv_down,      &
+                                                      0.0_r_def) )
+
+    par_core_rhl_up_flag = init_diag(par_core_rhl_up,                         &
+                                     'convection__par_core_rhl_up')
+    if (par_core_rhl_up_flag) call invoke( setval_c(par_core_rhl_up,          &
+                                                    0.0_r_def) )
+
+    par_core_rhl_down_flag = init_diag(par_core_rhl_down,                     &
+                                       'convection__par_core_rhl_down')
+    if (par_core_rhl_down_flag) call invoke( setval_c(par_core_rhl_down,      &
+                                                      0.0_r_def) )
+
+    turb_pert_u_flag = init_diag(turb_pert_u, 'convection__turb_pert_u')
+    if (turb_pert_u_flag) call invoke( setval_c(turb_pert_u, 0.0_r_def) )
+
+    turb_pert_v_flag = init_diag(turb_pert_v, 'convection__turb_pert_v')
+    if (turb_pert_v_flag) call invoke( setval_c(turb_pert_v, 0.0_r_def) )
+
+    turb_pert_w_flag = init_diag(turb_pert_w, 'convection__turb_pert_w')
+    if (turb_pert_w_flag) call invoke( setval_c(turb_pert_w, 0.0_r_def) )
+
+    turb_pert_t_flag = init_diag(turb_pert_t, 'convection__turb_pert_t')
+    if (turb_pert_t_flag) call invoke( setval_c(turb_pert_t, 0.0_r_def) )
+
+    turb_pert_q_flag = init_diag(turb_pert_q, 'convection__turb_pert_q')
+    if (turb_pert_q_flag) call invoke( setval_c(turb_pert_q, 0.0_r_def) )
+
+    turb_radius_flag = init_diag(turb_radius, 'convection__turb_radius')
+    if (turb_radius_flag) call invoke( setval_c(turb_radius, 0.0_r_def) )
+
+    subreg_dry_frac_flag = init_diag(subreg_dry_frac,                         &
+                                     'convection__subreg_dry_frac')
+    if (subreg_dry_frac_flag) call invoke( setval_c(subreg_dry_frac,          &
+                                                    0.0_r_def) )
+
+    subreg_liq_frac_flag = init_diag(subreg_liq_frac,                         &
+                                     'convection__subreg_liq_frac')
+    if (subreg_liq_frac_flag) call invoke( setval_c(subreg_liq_frac,          &
+                                                    0.0_r_def) )
+
+    subreg_mph_frac_flag = init_diag(subreg_mph_frac,                         &
+                                     'convection__subreg_mph_frac')
+    if (subreg_mph_frac_flag) call invoke( setval_c(subreg_mph_frac,          &
+                                                    0.0_r_def) )
+
+    subreg_icr_frac_flag = init_diag(subreg_icr_frac,                         &
+                                     'convection__subreg_icr_frac')
+    if (subreg_icr_frac_flag) call invoke( setval_c(subreg_icr_frac,          &
+                                                    0.0_r_def) )
+
+    subreg_dry_t_flag = init_diag(subreg_dry_t, 'convection__subreg_dry_t')
+    if (subreg_dry_t_flag) call invoke( setval_c(subreg_dry_t, 0.0_r_def) )
+
+    subreg_liq_t_flag = init_diag(subreg_liq_t, 'convection__subreg_liq_t')
+    if (subreg_liq_t_flag) call invoke( setval_c(subreg_liq_t, 0.0_r_def) )
+
+    subreg_mph_t_flag = init_diag(subreg_mph_t, 'convection__subreg_mph_t')
+    if (subreg_mph_t_flag) call invoke( setval_c(subreg_mph_t, 0.0_r_def) )
+
+    subreg_icr_t_flag = init_diag(subreg_icr_t, 'convection__subreg_icr_t')
+    if (subreg_icr_t_flag) call invoke( setval_c(subreg_icr_t, 0.0_r_def) )
+
+    subreg_dry_q_flag = init_diag(subreg_dry_q, 'convection__subreg_dry_q')
+    if (subreg_dry_q_flag) call invoke( setval_c(subreg_dry_q, 0.0_r_def) )
+
+    subreg_liq_q_flag = init_diag(subreg_liq_q, 'convection__subreg_liq_q')
+    if (subreg_liq_q_flag) call invoke( setval_c(subreg_liq_q, 0.0_r_def) )
+
+    subreg_mph_q_flag = init_diag(subreg_mph_q, 'convection__subreg_mph_q')
+    if (subreg_mph_q_flag) call invoke( setval_c(subreg_mph_q, 0.0_r_def) )
+
+    subreg_icr_q_flag = init_diag(subreg_icr_q, 'convection__subreg_icr_q')
+    if (subreg_icr_q_flag) call invoke( setval_c(subreg_icr_q, 0.0_r_def) )
+
+    subreg_dry_rhl_flag = init_diag(subreg_dry_rhl,                           &
+                                    'convection__subreg_dry_rhl')
+    if (subreg_dry_rhl_flag) call invoke( setval_c(subreg_dry_rhl, 0.0_r_def) )
+
+    subreg_liq_rhl_flag = init_diag(subreg_liq_rhl,                           &
+                                    'convection__subreg_liq_rhl')
+    if (subreg_liq_rhl_flag) call invoke( setval_c(subreg_liq_rhl, 0.0_r_def) )
+
+    subreg_mph_rhl_flag = init_diag(subreg_mph_rhl,                           &
+                                    'convection__subreg_mph_rhl')
+    if (subreg_mph_rhl_flag) call invoke( setval_c(subreg_mph_rhl, 0.0_r_def) )
+
+    subreg_icr_rhl_flag = init_diag(subreg_icr_rhl,                           &
+                                    'convection__subreg_icr_rhl')
+    if (subreg_icr_rhl_flag) call invoke( setval_c(subreg_icr_rhl, 0.0_r_def) )
+
+    massflux_down_half_flag = init_diag(massflux_down_half,                   &
+                                        'convection__massflux_down_half')
+    if (massflux_down_half_flag) call invoke( setval_c(massflux_down_half,    &
+                                                       0.0_r_def) )
+
     if ( LPROF ) call stop_timing( id, 'diags.comorph' )
 
   end subroutine initialise_diags_for_comorph
@@ -180,6 +621,67 @@ contains
                                     detrain_up,             &
                                     detrain_down,           &
                                     massflux_up_half,       &
+                                    par_radius_up,          &
+                                    par_radius_down,        &
+                                    freq_up,                &
+                                    freq_down,              &
+                                    par_mean_dtv_up,        &
+                                    par_mean_dtv_down,      &
+                                    par_mean_rhl_up,        &
+                                    par_mean_rhl_down,      &
+                                    par_mean_q_up,          &
+                                    par_mean_q_down,        &
+                                    par_mean_qcl_up,        &
+                                    par_mean_qcl_down,      &
+                                    par_mean_qcf_up,        &
+                                    par_mean_qcf_down,      &
+                                    par_mean_qrain_up,      &
+                                    par_mean_qrain_down,    &
+                                    par_mean_qgraup_up,     &
+                                    par_mean_qgraup_down,   &
+                                    par_mean_qsnow_up,      &
+                                    par_mean_qsnow_down,    &
+                                    par_mean_cfl_up,        &
+                                    par_mean_cfl_down,      &
+                                    par_mean_cff_up,        &
+                                    par_mean_cff_down,      &
+                                    par_mean_cfb_up,        &
+                                    par_mean_cfb_down,      &
+                                    par_mean_u_up,          &
+                                    par_mean_u_down,        &
+                                    par_mean_v_up,          &
+                                    par_mean_v_down,        &
+                                    par_mean_w_up,          &
+                                    par_mean_w_down,        &
+                                    par_mean_t_up,          &
+                                    par_mean_t_down,        &
+                                    par_core_dtv_up,        &
+                                    par_core_dtv_down,      &
+                                    par_core_rhl_up,        &
+                                    par_core_rhl_down,      &
+                                    turb_pert_u,            &
+                                    turb_pert_v,            &
+                                    turb_pert_w,            &
+                                    turb_pert_t,            &
+                                    turb_pert_q,            &
+                                    turb_radius,            &
+                                    subreg_dry_frac,        &
+                                    subreg_liq_frac,        &
+                                    subreg_mph_frac,        &
+                                    subreg_icr_frac,        &
+                                    subreg_dry_t,           &
+                                    subreg_liq_t,           &
+                                    subreg_mph_t,           &
+                                    subreg_icr_t,           &
+                                    subreg_dry_q,           &
+                                    subreg_liq_q,           &
+                                    subreg_mph_q,           &
+                                    subreg_icr_q,           &
+                                    subreg_dry_rhl,         &
+                                    subreg_liq_rhl,         &
+                                    subreg_mph_rhl,         &
+                                    subreg_icr_rhl,         &
+                                    massflux_down_half,     &
                                     cloud_base_icao_height, &
                                     cloud_top_icao_height,  &
                                     lowest_cloud_base_icao_height, &
@@ -227,6 +729,67 @@ contains
                                        detrain_up,             &
                                        detrain_down,           &
                                        massflux_up_half,       &
+                                       par_radius_up,          &
+                                       par_radius_down,        &
+                                       freq_up,                &
+                                       freq_down,              &
+                                       par_mean_dtv_up,        &
+                                       par_mean_dtv_down,      &
+                                       par_mean_rhl_up,        &
+                                       par_mean_rhl_down,      &
+                                       par_mean_q_up,          &
+                                       par_mean_q_down,        &
+                                       par_mean_qcl_up,        &
+                                       par_mean_qcl_down,      &
+                                       par_mean_qcf_up,        &
+                                       par_mean_qcf_down,      &
+                                       par_mean_qrain_up,      &
+                                       par_mean_qrain_down,    &
+                                       par_mean_qgraup_up,     &
+                                       par_mean_qgraup_down,   &
+                                       par_mean_qsnow_up,      &
+                                       par_mean_qsnow_down,    &
+                                       par_mean_cfl_up,        &
+                                       par_mean_cfl_down,      &
+                                       par_mean_cff_up,        &
+                                       par_mean_cff_down,      &
+                                       par_mean_cfb_up,        &
+                                       par_mean_cfb_down,      &
+                                       par_mean_u_up,          &
+                                       par_mean_u_down,        &
+                                       par_mean_v_up,          &
+                                       par_mean_v_down,        &
+                                       par_mean_w_up,          &
+                                       par_mean_w_down,        &
+                                       par_mean_t_up,          &
+                                       par_mean_t_down,        &
+                                       par_core_dtv_up,        &
+                                       par_core_dtv_down,      &
+                                       par_core_rhl_up,        &
+                                       par_core_rhl_down,      &
+                                       turb_pert_u,            &
+                                       turb_pert_v,            &
+                                       turb_pert_w,            &
+                                       turb_pert_t,            &
+                                       turb_pert_q,            &
+                                       turb_radius,            &
+                                       subreg_dry_frac,        &
+                                       subreg_liq_frac,        &
+                                       subreg_mph_frac,        &
+                                       subreg_icr_frac,        &
+                                       subreg_dry_t,           &
+                                       subreg_liq_t,           &
+                                       subreg_mph_t,           &
+                                       subreg_icr_t,           &
+                                       subreg_dry_q,           &
+                                       subreg_liq_q,           &
+                                       subreg_mph_q,           &
+                                       subreg_icr_q,           &
+                                       subreg_dry_rhl,         &
+                                       subreg_liq_rhl,         &
+                                       subreg_mph_rhl,         &
+                                       subreg_icr_rhl,         &
+                                       massflux_down_half,     &
                                        cloud_base_icao_height, &
                                        cloud_top_icao_height,  &
                                        lowest_cloud_base_icao_height, &
@@ -321,6 +884,67 @@ contains
     if (detrain_up_flag) call detrain_up%write_field()
     if (detrain_down_flag) call detrain_down%write_field()
     if (massflux_up_half_flag) call massflux_up_half%write_field()
+    if (par_radius_up_flag) call par_radius_up%write_field()
+    if (par_radius_down_flag) call par_radius_down%write_field()
+    if (freq_up_flag) call freq_up%write_field()
+    if (freq_down_flag) call freq_down%write_field()
+    if (par_mean_dtv_up_flag) call par_mean_dtv_up%write_field()
+    if (par_mean_dtv_down_flag) call par_mean_dtv_down%write_field()
+    if (par_mean_rhl_up_flag) call par_mean_rhl_up%write_field()
+    if (par_mean_rhl_down_flag) call par_mean_rhl_down%write_field()
+    if (par_mean_q_up_flag) call par_mean_q_up%write_field()
+    if (par_mean_q_down_flag) call par_mean_q_down%write_field()
+    if (par_mean_qcl_up_flag) call par_mean_qcl_up%write_field()
+    if (par_mean_qcl_down_flag) call par_mean_qcl_down%write_field()
+    if (par_mean_qcf_up_flag) call par_mean_qcf_up%write_field()
+    if (par_mean_qcf_down_flag) call par_mean_qcf_down%write_field()
+    if (par_mean_qrain_up_flag) call par_mean_qrain_up%write_field()
+    if (par_mean_qrain_down_flag) call par_mean_qrain_down%write_field()
+    if (par_mean_qgraup_up_flag) call par_mean_qgraup_up%write_field()
+    if (par_mean_qgraup_down_flag) call par_mean_qgraup_down%write_field()
+    if (par_mean_qsnow_up_flag) call par_mean_qsnow_up%write_field()
+    if (par_mean_qsnow_down_flag) call par_mean_qsnow_down%write_field()
+    if (par_mean_cfl_up_flag) call par_mean_cfl_up%write_field()
+    if (par_mean_cfl_down_flag) call par_mean_cfl_down%write_field()
+    if (par_mean_cff_up_flag) call par_mean_cff_up%write_field()
+    if (par_mean_cff_down_flag) call par_mean_cff_down%write_field()
+    if (par_mean_cfb_up_flag) call par_mean_cfb_up%write_field()
+    if (par_mean_cfb_down_flag) call par_mean_cfb_down%write_field()
+    if (par_mean_u_up_flag) call par_mean_u_up%write_field()
+    if (par_mean_u_down_flag) call par_mean_u_down%write_field()
+    if (par_mean_v_up_flag) call par_mean_v_up%write_field()
+    if (par_mean_v_down_flag) call par_mean_v_down%write_field()
+    if (par_mean_w_up_flag) call par_mean_w_up%write_field()
+    if (par_mean_w_down_flag) call par_mean_w_down%write_field()
+    if (par_mean_t_up_flag) call par_mean_t_up%write_field()
+    if (par_mean_t_down_flag) call par_mean_t_down%write_field()
+    if (par_core_dtv_up_flag) call par_core_dtv_up%write_field()
+    if (par_core_dtv_down_flag) call par_core_dtv_down%write_field()
+    if (par_core_rhl_up_flag) call par_core_rhl_up%write_field()
+    if (par_core_rhl_down_flag) call par_core_rhl_down%write_field()
+    if (turb_pert_u_flag) call turb_pert_u%write_field()
+    if (turb_pert_v_flag) call turb_pert_v%write_field()
+    if (turb_pert_w_flag) call turb_pert_w%write_field()
+    if (turb_pert_t_flag) call turb_pert_t%write_field()
+    if (turb_pert_q_flag) call turb_pert_q%write_field()
+    if (turb_radius_flag) call turb_radius%write_field()
+    if (subreg_dry_frac_flag) call subreg_dry_frac%write_field()
+    if (subreg_liq_frac_flag) call subreg_liq_frac%write_field()
+    if (subreg_mph_frac_flag) call subreg_mph_frac%write_field()
+    if (subreg_icr_frac_flag) call subreg_icr_frac%write_field()
+    if (subreg_dry_t_flag) call subreg_dry_t%write_field()
+    if (subreg_liq_t_flag) call subreg_liq_t%write_field()
+    if (subreg_mph_t_flag) call subreg_mph_t%write_field()
+    if (subreg_icr_t_flag) call subreg_icr_t%write_field()
+    if (subreg_dry_q_flag) call subreg_dry_q%write_field()
+    if (subreg_liq_q_flag) call subreg_liq_q%write_field()
+    if (subreg_mph_q_flag) call subreg_mph_q%write_field()
+    if (subreg_icr_q_flag) call subreg_icr_q%write_field()
+    if (subreg_dry_rhl_flag) call subreg_dry_rhl%write_field()
+    if (subreg_liq_rhl_flag) call subreg_liq_rhl%write_field()
+    if (subreg_mph_rhl_flag) call subreg_mph_rhl%write_field()
+    if (subreg_icr_rhl_flag) call subreg_icr_rhl%write_field()
+    if (massflux_down_half_flag) call massflux_down_half%write_field()
 
     if ( LPROF ) call stop_timing( id, 'diags.comorph' )
 

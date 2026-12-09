@@ -4,7 +4,7 @@
 ! under which the code may be used.
 !-------------------------------------------------------------------------------
 ! Some content in this file was generated or refactored with assistance from
-! - Met Office Claude Code via AI Foundry (Opus 5); PR #676
+! - Met Office Claude Code via AI Foundry (Opus 5); PR #676, #692
 !-------------------------------------------------------------------------------
 !> @brief Interface to the Comorph convection scheme
 
@@ -277,6 +277,33 @@ contains
     type( field_type ) :: lowest_cloud_base_icao_height
     type( field_type ) :: lowest_cloud_top_icao_height
     type( field_type ) :: massflux_up_half
+    type( field_type ) :: par_radius_up,par_radius_down
+    type( field_type ) :: freq_up,freq_down
+    type( field_type ) :: par_mean_dtv_up,par_mean_dtv_down
+    type( field_type ) :: par_mean_rhl_up,par_mean_rhl_down
+    type( field_type ) :: par_mean_q_up,par_mean_q_down
+    type( field_type ) :: par_mean_qcl_up,par_mean_qcl_down
+    type( field_type ) :: par_mean_qcf_up,par_mean_qcf_down
+    type( field_type ) :: par_mean_qrain_up,par_mean_qrain_down
+    type( field_type ) :: par_mean_qgraup_up,par_mean_qgraup_down
+    type( field_type ) :: par_mean_qsnow_up,par_mean_qsnow_down
+    type( field_type ) :: par_mean_cfl_up,par_mean_cfl_down
+    type( field_type ) :: par_mean_cff_up,par_mean_cff_down
+    type( field_type ) :: par_mean_cfb_up,par_mean_cfb_down
+    type( field_type ) :: par_mean_u_up,par_mean_u_down
+    type( field_type ) :: par_mean_v_up,par_mean_v_down
+    type( field_type ) :: par_mean_w_up,par_mean_w_down
+    type( field_type ) :: par_mean_t_up,par_mean_t_down
+    type( field_type ) :: par_core_dtv_up,par_core_dtv_down
+    type( field_type ) :: par_core_rhl_up,par_core_rhl_down
+    type( field_type ) :: turb_pert_u,turb_pert_v,turb_pert_w
+    type( field_type ) :: turb_pert_t,turb_pert_q,turb_radius
+    type( field_type ) :: subreg_dry_frac,subreg_liq_frac,subreg_mph_frac
+    type( field_type ) :: subreg_icr_frac,subreg_dry_t,subreg_liq_t
+    type( field_type ) :: subreg_mph_t,subreg_icr_t,subreg_dry_q
+    type( field_type ) :: subreg_liq_q,subreg_mph_q,subreg_icr_q
+    type( field_type ) :: subreg_dry_rhl,subreg_liq_rhl,subreg_mph_rhl
+    type( field_type ) :: subreg_icr_rhl,massflux_down_half
     type( field_type ) :: u_in_w3_latest, v_in_w3_latest, w_in_w3_latest, dw_conv
 
     type( mesh_type ), pointer  :: mesh
@@ -490,6 +517,67 @@ contains
                                       detrain_up,             &
                                       detrain_down,           &
                                       massflux_up_half,       &
+                                      par_radius_up,          &
+                                      par_radius_down,        &
+                                      freq_up,                &
+                                      freq_down,              &
+                                      par_mean_dtv_up,        &
+                                      par_mean_dtv_down,      &
+                                      par_mean_rhl_up,        &
+                                      par_mean_rhl_down,      &
+                                      par_mean_q_up,          &
+                                      par_mean_q_down,        &
+                                      par_mean_qcl_up,        &
+                                      par_mean_qcl_down,      &
+                                      par_mean_qcf_up,        &
+                                      par_mean_qcf_down,      &
+                                      par_mean_qrain_up,      &
+                                      par_mean_qrain_down,    &
+                                      par_mean_qgraup_up,     &
+                                      par_mean_qgraup_down,   &
+                                      par_mean_qsnow_up,      &
+                                      par_mean_qsnow_down,    &
+                                      par_mean_cfl_up,        &
+                                      par_mean_cfl_down,      &
+                                      par_mean_cff_up,        &
+                                      par_mean_cff_down,      &
+                                      par_mean_cfb_up,        &
+                                      par_mean_cfb_down,      &
+                                      par_mean_u_up,          &
+                                      par_mean_u_down,        &
+                                      par_mean_v_up,          &
+                                      par_mean_v_down,        &
+                                      par_mean_w_up,          &
+                                      par_mean_w_down,        &
+                                      par_mean_t_up,          &
+                                      par_mean_t_down,        &
+                                      par_core_dtv_up,        &
+                                      par_core_dtv_down,      &
+                                      par_core_rhl_up,        &
+                                      par_core_rhl_down,      &
+                                      turb_pert_u,            &
+                                      turb_pert_v,            &
+                                      turb_pert_w,            &
+                                      turb_pert_t,            &
+                                      turb_pert_q,            &
+                                      turb_radius,            &
+                                      subreg_dry_frac,        &
+                                      subreg_liq_frac,        &
+                                      subreg_mph_frac,        &
+                                      subreg_icr_frac,        &
+                                      subreg_dry_t,           &
+                                      subreg_liq_t,           &
+                                      subreg_mph_t,           &
+                                      subreg_icr_t,           &
+                                      subreg_dry_q,           &
+                                      subreg_liq_q,           &
+                                      subreg_mph_q,           &
+                                      subreg_icr_q,           &
+                                      subreg_dry_rhl,         &
+                                      subreg_liq_rhl,         &
+                                      subreg_mph_rhl,         &
+                                      subreg_icr_rhl,         &
+                                      massflux_down_half,     &
                                       cloud_base_icao_height, &
                                       cloud_top_icao_height,  &
                                       lowest_cloud_base_icao_height, &
@@ -652,7 +740,68 @@ contains
                           entrain_down,                                       &
                           detrain_up,                                         &
                           detrain_down,                                       &
-                          massflux_up_half)                                   &
+                          massflux_up_half,                                   &
+                          par_radius_up,                                      &
+                          par_radius_down,                                    &
+                          freq_up,                                            &
+                          freq_down,                                          &
+                          par_mean_dtv_up,                                    &
+                          par_mean_dtv_down,                                  &
+                          par_mean_rhl_up,                                    &
+                          par_mean_rhl_down,                                  &
+                          par_mean_q_up,                                      &
+                          par_mean_q_down,                                    &
+                          par_mean_qcl_up,                                    &
+                          par_mean_qcl_down,                                  &
+                          par_mean_qcf_up,                                    &
+                          par_mean_qcf_down,                                  &
+                          par_mean_qrain_up,                                  &
+                          par_mean_qrain_down,                                &
+                          par_mean_qgraup_up,                                 &
+                          par_mean_qgraup_down,                               &
+                          par_mean_qsnow_up,                                  &
+                          par_mean_qsnow_down,                                &
+                          par_mean_cfl_up,                                    &
+                          par_mean_cfl_down,                                  &
+                          par_mean_cff_up,                                    &
+                          par_mean_cff_down,                                  &
+                          par_mean_cfb_up,                                    &
+                          par_mean_cfb_down,                                  &
+                          par_mean_u_up,                                      &
+                          par_mean_u_down,                                    &
+                          par_mean_v_up,                                      &
+                          par_mean_v_down,                                    &
+                          par_mean_w_up,                                      &
+                          par_mean_w_down,                                    &
+                          par_mean_t_up,                                      &
+                          par_mean_t_down,                                    &
+                          par_core_dtv_up,                                    &
+                          par_core_dtv_down,                                  &
+                          par_core_rhl_up,                                    &
+                          par_core_rhl_down,                                  &
+                          turb_pert_u,                                        &
+                          turb_pert_v,                                        &
+                          turb_pert_w,                                        &
+                          turb_pert_t,                                        &
+                          turb_pert_q,                                        &
+                          turb_radius,                                        &
+                          subreg_dry_frac,                                    &
+                          subreg_liq_frac,                                    &
+                          subreg_mph_frac,                                    &
+                          subreg_icr_frac,                                    &
+                          subreg_dry_t,                                       &
+                          subreg_liq_t,                                       &
+                          subreg_mph_t,                                       &
+                          subreg_icr_t,                                       &
+                          subreg_dry_q,                                       &
+                          subreg_liq_q,                                       &
+                          subreg_mph_q,                                       &
+                          subreg_icr_q,                                       &
+                          subreg_dry_rhl,                                     &
+                          subreg_liq_rhl,                                     &
+                          subreg_mph_rhl,                                     &
+                          subreg_icr_rhl,                                     &
+                          massflux_down_half)                                 &
                                            ) ! end of invoke
 
     call um_sizes_init(1_i_def)
@@ -704,6 +853,67 @@ contains
                                   detrain_up,             &
                                   detrain_down,           &
                                   massflux_up_half,       &
+                                  par_radius_up,          &
+                                  par_radius_down,        &
+                                  freq_up,                &
+                                  freq_down,              &
+                                  par_mean_dtv_up,        &
+                                  par_mean_dtv_down,      &
+                                  par_mean_rhl_up,        &
+                                  par_mean_rhl_down,      &
+                                  par_mean_q_up,          &
+                                  par_mean_q_down,        &
+                                  par_mean_qcl_up,        &
+                                  par_mean_qcl_down,      &
+                                  par_mean_qcf_up,        &
+                                  par_mean_qcf_down,      &
+                                  par_mean_qrain_up,      &
+                                  par_mean_qrain_down,    &
+                                  par_mean_qgraup_up,     &
+                                  par_mean_qgraup_down,   &
+                                  par_mean_qsnow_up,      &
+                                  par_mean_qsnow_down,    &
+                                  par_mean_cfl_up,        &
+                                  par_mean_cfl_down,      &
+                                  par_mean_cff_up,        &
+                                  par_mean_cff_down,      &
+                                  par_mean_cfb_up,        &
+                                  par_mean_cfb_down,      &
+                                  par_mean_u_up,          &
+                                  par_mean_u_down,        &
+                                  par_mean_v_up,          &
+                                  par_mean_v_down,        &
+                                  par_mean_w_up,          &
+                                  par_mean_w_down,        &
+                                  par_mean_t_up,          &
+                                  par_mean_t_down,        &
+                                  par_core_dtv_up,        &
+                                  par_core_dtv_down,      &
+                                  par_core_rhl_up,        &
+                                  par_core_rhl_down,      &
+                                  turb_pert_u,            &
+                                  turb_pert_v,            &
+                                  turb_pert_w,            &
+                                  turb_pert_t,            &
+                                  turb_pert_q,            &
+                                  turb_radius,            &
+                                  subreg_dry_frac,        &
+                                  subreg_liq_frac,        &
+                                  subreg_mph_frac,        &
+                                  subreg_icr_frac,        &
+                                  subreg_dry_t,           &
+                                  subreg_liq_t,           &
+                                  subreg_mph_t,           &
+                                  subreg_icr_t,           &
+                                  subreg_dry_q,           &
+                                  subreg_liq_q,           &
+                                  subreg_mph_q,           &
+                                  subreg_icr_q,           &
+                                  subreg_dry_rhl,         &
+                                  subreg_liq_rhl,         &
+                                  subreg_mph_rhl,         &
+                                  subreg_icr_rhl,         &
+                                  massflux_down_half,     &
                                   cloud_base_icao_height, &
                                   cloud_top_icao_height,  &
                                   lowest_cloud_base_icao_height, &
