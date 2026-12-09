@@ -14,9 +14,6 @@
 
     [[SCRIPTS]]
 
-    {# This family is for running check_kgo_groups when a kgo task fails #}
-    [[KGO_CHECKS]]
-
 {% for platform in requested_platforms %}
 
     [[{{platform|upper}}]]
