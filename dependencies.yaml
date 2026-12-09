@@ -50,5 +50,5 @@ socrates-spectral:
     ref: 2026.11.1
 
 ukca:
-    source: git@github.com:ajones244/ukca.git
-    ref: 92a2a40739cbb341fe47b12b451e62f6beff0dd3
+    source: git@github.com:MetOffice/ukca.git
+    ref: 828b9f6796444ac5ae55b61d8a380ea099acaf2b
