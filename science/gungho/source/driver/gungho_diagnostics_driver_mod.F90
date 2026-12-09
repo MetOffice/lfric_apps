@@ -9,6 +9,8 @@
 ! - Met Office Claude Code via AI Foundry (Claude Opus 5.5); PR #768.
 ! - Met Office Claude Code via AI Foundry (Claude Opus 4.8); PR #715.
 ! - Met Office Claude Code via AI Foundry (Claude Opus 5.5); PR #715.
+! - Met Office Claude Code via AI Foundry (Claude Sonnet 5); PR #808.
+! - Met Office Claude Code via AI Foundry (Claude Opus 5); PR #808.
 
 !> @brief Outputs diagnostics from gungho/lfric_atm
 
@@ -68,6 +70,7 @@ module gungho_diagnostics_driver_mod
   use freeze_lev_alg_mod,        only : freeze_lev_alg
   use aviation_diags_alg_mod,    only : aviation_diags_alg
   use zenith_delay_alg_mod,      only : zenith_delay_alg
+  use dust_conc_diags_alg_mod,   only : dust_conc_diags_alg
 #endif
 
   implicit none
@@ -107,6 +110,7 @@ contains
     ! For aviation diagnostics
 #ifdef UM_PHYSICS
     type( field_type ) :: plev_geopot  ! Set by pres_lev_diags_alg().
+    type(field_collection_type), pointer :: aerosol_fields
 #endif
 
     type(field_type), pointer :: theta
@@ -373,6 +377,9 @@ contains
         plev_geopot, u, exner, element_order_h, element_order_v)
       ! Zenith total delay
       call zenith_delay_alg(modeldb%config, exner, exner_in_wth, mr, moist_dyn)
+      ! Dust concentration at the surface and in the 2000-5000ft layer
+      aerosol_fields => modeldb%fields%get_field_collection("aerosol_fields")
+      call dust_conc_diags_alg(modeldb%config, aerosol_fields, derived_fields)
 #endif
 
       temp_corr_io_value => get_io_value( modeldb%values, 'temperature_correction_io_value')
