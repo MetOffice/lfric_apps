@@ -174,6 +174,7 @@ module gungho_setup_io_mod
   use lfric_xios_constants_mod,  only: lx_day, lx_month
   use init_ancils_mod,           only: aerosol_file_owned,        &
                                        ozone_file_owned
+  use jules_control_init_mod,    only: sea_ice_ancil_file_owned
 #endif
 
   implicit none
@@ -225,6 +226,7 @@ module gungho_setup_io_mod
     type(field_collection_type), pointer :: aerosol_ancil_fields
     type(field_collection_type), pointer :: ozone_ancil_fields
     type(field_collection_type), pointer :: sea_ancil_fields
+    type(field_collection_type), pointer :: sea_ice_ancil_fields
 #endif
 
     ! Only proceed if XIOS is being used for I/O
@@ -232,7 +234,7 @@ module gungho_setup_io_mod
 
 #ifdef UM_PHYSICS
     ! Collections of the fields read by the file objects
-    nullify(aerosol_ancil_fields, ozone_ancil_fields, sea_ancil_fields)
+    nullify(aerosol_ancil_fields, ozone_ancil_fields, sea_ancil_fields, sea_ice_ancil_fields)
     if (ancil_option == ancil_option_updating) then
       if (.not. present(modeldb)) then
         call log_event("init_gungho_files requires modeldb in updating ancillary mode", &
@@ -248,6 +250,9 @@ module gungho_setup_io_mod
       end if
       if ( l_sea_alb_var_chl ) then
         sea_ancil_fields => get_required_collection(modeldb, "sea_ancil_fields")
+      end if
+      if ( sea_ice_ancil_file_owned() ) then
+        sea_ice_ancil_fields => get_required_collection(modeldb, "sea_ice_ancil_fields")
       end if
     end if
 #endif
@@ -424,9 +429,19 @@ module gungho_setup_io_mod
             write(ancil_fname,'(A)') trim(ancil_directory)//'/'// &
                                     trim(sea_ice_ancil_path)
           end if
-          call files_list%insert_item( lfric_xios_file_type( ancil_fname,      &
-                                                         xios_id="sea_ice_ancil", &
-                                                         io_mode=FILE_MODE_READ ) )
+          if ( sea_ice_ancil_file_owned() ) then
+            call files_list%insert_item( lfric_xios_file_type( ancil_fname,                    &
+                                                               xios_id="sea_ice_ancil",        &
+                                                               io_mode=FILE_MODE_READ,         &
+                                                               operation=OPERATION_TIMESERIES, &
+                                                               cyclic=.true.,                  &
+                                                               update_freq=1*lx_day,           &
+                                                               fields_in_file=sea_ice_ancil_fields ) )
+          else
+            call files_list%insert_item( lfric_xios_file_type( ancil_fname,             &
+                                                               xios_id="sea_ice_ancil", &
+                                                               io_mode=FILE_MODE_READ ) )
+          end if
         end if
 
       end if

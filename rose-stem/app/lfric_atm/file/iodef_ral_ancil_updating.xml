@@ -31,7 +31,7 @@
     <file_definition src="./file_def_check_restart.xml"/>
     <file_definition src="./file_def_ancil_main_updating.xml"/>
     <file_definition src="./file_def_ancil_ral.xml"/>
-    <file_definition src="./file_def_ancil_hadisst.xml"/>
+    <file_definition src="./file_def_ancil_hadisst_updating.xml"/>
     <file_definition src="./file_def_lbcs.xml"/>
     <file_definition src="./file_def_diags_ral.xml"/>
     <file_definition src="./file_def_initial_diags.xml"/>
