@@ -45,7 +45,8 @@ module init_ancils_mod
                                              sea_ice_source,            &
                                              sea_ice_source_start_dump, &
                                              sea_ice_source_surf,       &
-                                             coarse_aerosol_ancil
+                                             coarse_aerosol_ancil,      &
+                                             coarse_ozone_ancil
   use aerosol_config_mod,             only : glomap_mode,               &
                                              glomap_mode_climatology,   &
                                              glomap_mode_dust_and_clim, &
