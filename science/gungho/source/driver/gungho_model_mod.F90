@@ -1003,6 +1003,7 @@ contains
     ! the context is closed.
     call modeldb%fields%add_empty_field_collection("aerosol_ancil_fields", table_len = 40)
     call modeldb%fields%add_empty_field_collection("ozone_ancil_fields", table_len = 4)
+    call modeldb%fields%add_empty_field_collection("sea_ancil_fields", table_len = 4)
     if ( use_physics ) then
       call create_file_owned_ancils( modeldb, mesh, twod_mesh )
     end if

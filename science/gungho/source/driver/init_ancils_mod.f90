@@ -238,12 +238,17 @@ contains
 
     !=====  SEA ANCILS  =====
     if ( l_sea_alb_var_chl ) then
-      call sea_time_axis%initialise("sea_time", file_id="sea_ancil", &
-                                    interp_flag=interp_flag, pop_freq="daily")
-      call setup_ancil_field("chloro_sea", depository, ancil_fields, mesh, &
-                              twod_mesh, twod=.true.,                      &
-                              time_axis=sea_time_axis)
-      call ancil_times_list%insert_item(sea_time_axis)
+      if ( ancil_option == ancil_option_updating ) then
+        call setup_ancil_field("chloro_sea", depository, ancil_fields, mesh, &
+                              twod_mesh, twod=.true., read_by_file=.true.)
+      else
+        call sea_time_axis%initialise("sea_time", file_id="sea_ancil", &
+                                      interp_flag=interp_flag, pop_freq="daily")
+        call setup_ancil_field("chloro_sea", depository, ancil_fields, mesh, &
+                                twod_mesh, twod=.true.,                      &
+                                time_axis=sea_time_axis)
+        call ancil_times_list%insert_item(sea_time_axis)
+      end if
     end if
 
     if (sst_source /= sst_source_start_dump) then
@@ -1018,6 +1023,12 @@ contains
       collection => modeldb%fields%get_field_collection("ozone_ancil_fields")
       call create_file_owned_field( "ozone", depository, &
                                     collection, mesh, twod_mesh )
+    end if
+
+    if ( l_sea_alb_var_chl .and. ancil_option == ancil_option_updating ) then
+      collection => modeldb%fields%get_field_collection("sea_ancil_fields")
+      call create_file_owned_field( "chloro_sea", depository, &
+                                    collection, mesh, twod_mesh, twod=.true. )
     end if
 
     nullify(depository, collection)

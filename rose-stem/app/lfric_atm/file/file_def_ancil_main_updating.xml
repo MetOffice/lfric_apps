@@ -8,10 +8,7 @@
   </file>
 
   <file id="sea_ancil" name="sea_ancil" mode="read" output_freq="1mo" convention="UGRID" cyclic="true" enabled=".FALSE.">
-   <field_group id="sea_ancil_field_group" >
-    <field id="sea_time" name="time" unit="hours" operation="once" axis_ref="monthly_climatology"/>
-    <field id="chloro_sea_data" name="mass_concentration_of_chlorophyll_a_in_sea_water" long_name="Mass concentration of chlorophyll A in sea water" unit="kg m-3" operation="instant" domain_ref="face" axis_ref="monthly_climatology"/>
-   </field_group>
+   <field id="chloro_sea__sea_ancil_field_group" name="mass_concentration_of_chlorophyll_a_in_sea_water"/>
   </file>
 
   <file id="albedo_vis_ancil" name="albedo_vis_ancil" mode="read" output_freq="1mo" convention="UGRID" cyclic="true" enabled=".FALSE.">
