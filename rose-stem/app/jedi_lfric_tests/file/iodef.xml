@@ -168,6 +168,8 @@
        <field id="processed__tot_col_uv_kinetic_energy" name="tot_col_uv_kinetic_energy" long_name="atmosphere_horizontal_kinetic_energy_content" unit="J m-2" domain_ref="face" />
        <field id="processed__tot_col_w_kinetic_energy" name="tot_col_w_kinetic_energy" long_name="atmosphere_vertical_kinetic_energy_content" unit="J m-2" domain_ref="face" />
        <field id="processed__tot_col_kinetic_energy" name="tot_col_kinetic_energy" long_name="atmosphere_kinetic_energy_content" unit="J m-2" domain_ref="face"> processed__tot_col_uv_kinetic_energy + processed__tot_col_w_kinetic_energy </field>
+       <field id="processed__tot_col_uq" name="tot_col_uq" long_name="integral_of_eastward_water_vapor_flux_wrt_height" standard_name="integral_of_eastward_water_vapor_flux_wrt_height" unit="kg m-1 s-1" domain_ref="face" />
+       <field id="processed__tot_col_vq" name="tot_col_vq" long_name="integral_of_northward_water_vapor_flux_wrt_height" standard_name="integral_of_northward_water_vapor_flux_wrt_height" unit="kg m-1 s-1" domain_ref="face" />
      </field_group>
 
       <!-- Initial conditions group -->
