@@ -64,7 +64,7 @@ use atm_fields_bounds_mod, only: pdims, tdims, tdims_l,                        &
     pdims_s
 use bl_option_mod, only: t_drain, h_scale, sg_orog_mixing, local_fa,           &
       free_trop_layers, smooth_to_bdys, one_third, sg_shear,                   &
-      sg_shear_enh_lambda
+      sg_shear_enh_lambda, native_shear
 use bl_diags_mod, only: strnewbldiag
 use cv_run_mod, only: l_param_conv
 use gen_phys_inputs_mod, only: l_mr_physics
@@ -730,7 +730,8 @@ do k = 2, bl_levels
   end do
 end do
 
-if ((.not. l_subfilter_vert) .and. (.not. l_3dtke) ) then
+if ((.not. l_subfilter_vert) .and. (.not. l_3dtke) &
+     .and. (.not. native_shear) ) then
 
   do k = 2, bl_levels
     do j = pdims%j_start, pdims%j_end
