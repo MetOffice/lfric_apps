@@ -10,7 +10,13 @@
 {# Set the family inheritance for this task #}
 {% set inherit = namespace(str="") %}
 
-{% for family in task_values["run_families"] %}
+{% if task.startswith("perftools") %}
+    {% set families = "run_families" %}
+{% else %}
+    {% set families = "checksum_families" %}
+{% endif %}
+
+{% for family in task_values[families] %}
     {% set inherit.str = inherit.str~family|upper~"," %}
 {% endfor %}
 

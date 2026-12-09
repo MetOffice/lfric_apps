@@ -163,16 +163,13 @@
                                           ex1a_tech,
                                           ex1a_perftools]) }}
 
-    [[EX1A_TECH_BASE]]
+    [[EX1A_TECH_TESTS]]
         inherit=EX1A_BASE
         [[[directives]]]
             -l tmpsize=6GB
 {% if site_vars["ex_trustzone"] == "collab" %}
             -q = collabshared
 {% endif %}
-
-    [[EX1A_TECH_TESTS]]
-        inherit=EX1A_TECH_BASE
 
     [[EX1A_TECH_TESTS_GNU]]
         inherit=EX1A_TECH_TESTS,EX1A_GNU
@@ -187,21 +184,20 @@
         {{ generate_script("pre-script", [ex1a_base, ex1a_compiler_gnu, ex1a_tech, ex1a_perftools]) }}
 
     [[EX1A_TECH]]
-        inherit=EX1A_TECH_BASE
-        {{ generate_script("pre-script", [ex1a_scitools,
+        inherit=EX1A_BASE
+        platform = {{site_vars.host_ex}}-bg
+        {{ generate_script("pre-script", [ex1a_base,
                                           ex1a_tech]) }}
 
     [[EX1A_PLOT]]
-        inherit=EX1A_TECH_BASE
+        inherit=EX1A_TECH
         {{ generate_script("pre-script", [ex1a_scitools]) }}
 
     [[EX1A_CHECK]]
         inherit=EX1A_TECH
-        # For small checksum tasks run on the background platform
-        platform = {{site_vars.host_ex}}-bg
 
     [[EX1A_FULL_KGO]]
-        inherit = EX1A_BASE
+        inherit = EX1A_TECH
         {{ generate_script("pre-script", ["module load nccmp/1.9.1.0",
                                           ex1a_scitools,
                                           "module load um_tools/2025.10.1/openmp",
@@ -222,16 +218,9 @@
 {% endif %}
 
     [[EX1A_REMOTE_INIT]]
-        inherit = EX1A_BASE
-        [[[directives]]]
-{% if site_vars["ex_trustzone"] == "collab" %}
-            -q = collabshared
-{% else %}
-            -q = shared
-{% endif %}
-            -l ncpus=1
+        inherit = EX1A_TECH
 
     [[EX1A_HOUSEKEEPING]]
-        inherit=EX1A_TECH_BASE
+        inherit=EX1A_TECH
 
 {% do LOG.debug("Finished in sitemeto/common/suite_config_ex1a.cylc") %}
