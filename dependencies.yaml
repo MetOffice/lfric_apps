@@ -23,7 +23,7 @@ casim:
 
 jules:
     source: git@github.com:MetOffice/jules.git
-    ref: 2026.11.1
+    ref: 2026.11.2
 
 lfric_apps:
     source:
@@ -35,7 +35,7 @@ lfric_core:
 
 moci:
     source: git@github.com:MetOffice/moci.git
-    ref: 2026.11.1
+    ref: 2026.11.2
 
 SimSys_Scripts:
     source: git@github.com:MetOffice/SimSys_Scripts.git
