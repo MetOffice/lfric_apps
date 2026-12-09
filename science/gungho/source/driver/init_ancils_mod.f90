@@ -98,7 +98,8 @@ module init_ancils_mod
               create_fd_ancils_idealised, &
               setup_ancil_field,          &
               create_file_owned_ancils,   &
-              aerosol_file_owned
+              aerosol_file_owned,         &
+              ozone_file_owned
 
 
   ! Names of the climatology aerosol model fields read by the aerosol
@@ -405,12 +406,17 @@ contains
     end if
 
     !=====  OZONE ANCIL  =====
-    call ozone_time_axis%initialise("ozone_time", file_id="ozone_ancil", &
-                                    interp_flag=interp_flag, pop_freq="monthly")
-    call setup_ancil_field("ozone", depository, ancil_fields, mesh, &
-                           twod_mesh, time_axis=ozone_time_axis,    &
-                           alt_mesh=aerosol_mesh, alt_twod_mesh=aerosol_twod_mesh)
-    call ancil_times_list%insert_item(ozone_time_axis)
+    if ( ozone_file_owned() ) then
+      call setup_ancil_field("ozone", depository, ancil_fields, mesh, &
+                             twod_mesh, read_by_file=.true.)
+    else
+      call ozone_time_axis%initialise("ozone_time", file_id="ozone_ancil", &
+                                      interp_flag=interp_flag, pop_freq="monthly")
+      call setup_ancil_field("ozone", depository, ancil_fields, mesh, &
+                             twod_mesh, time_axis=ozone_time_axis,    &
+                             alt_mesh=aerosol_mesh, alt_twod_mesh=aerosol_twod_mesh)
+      call ancil_times_list%insert_item(ozone_time_axis)
+    end if
 
     !=====  AEROSOL ANCILS =====
     if (murk_prognostic) then
@@ -1007,6 +1013,12 @@ contains
       end do
     end if
 
+    if ( ozone_file_owned() ) then
+      collection => modeldb%fields%get_field_collection("ozone_ancil_fields")
+      call create_file_owned_field( "ozone", depository, &
+                                    collection, mesh, twod_mesh )
+    end if
+
     nullify(depository, collection)
 
   end subroutine create_file_owned_ancils
@@ -1024,6 +1036,20 @@ contains
                  .not. (use_multires_coupling .and. coarse_aerosol_ancil)
 
   end function aerosol_file_owned
+
+  !> @details Whether the ozone ancillary is read by a file object. This is
+  !>          the case in updating mode unless the ozone is on
+  !>          a coarse mesh, which the file object cannot regrid yet.
+  function ozone_file_owned() result( file_owned )
+
+    implicit none
+
+    logical(l_def) :: file_owned
+
+    file_owned = ancil_option == ancil_option_updating .and. &
+                 .not. (use_multires_coupling .and. coarse_ozone_ancil)
+
+  end function ozone_file_owned
 
   !> @details Creates a field in the depository if needed and adds a reference
   !>          to it in the collection owned by a file object.

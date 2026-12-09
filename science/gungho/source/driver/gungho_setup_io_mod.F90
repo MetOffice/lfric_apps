@@ -171,8 +171,9 @@ module gungho_setup_io_mod
                                        chem_scheme_offline_ox
   use iau_config_mod,            only: iau_use_pertinc
   use field_collection_mod,      only: field_collection_type
-  use lfric_xios_constants_mod,  only: lx_day
-  use init_ancils_mod,           only: aerosol_file_owned
+  use lfric_xios_constants_mod,  only: lx_day, lx_month
+  use init_ancils_mod,           only: aerosol_file_owned,        &
+                                       ozone_file_owned
 #endif
 
   implicit none
@@ -222,6 +223,7 @@ module gungho_setup_io_mod
 
 #ifdef UM_PHYSICS
     type(field_collection_type), pointer :: aerosol_ancil_fields
+    type(field_collection_type), pointer :: ozone_ancil_fields
 #endif
 
     ! Only proceed if XIOS is being used for I/O
@@ -229,7 +231,7 @@ module gungho_setup_io_mod
 
 #ifdef UM_PHYSICS
     ! Collections of the fields read by the file objects
-    nullify(aerosol_ancil_fields)
+    nullify(aerosol_ancil_fields, ozone_ancil_fields)
     if (ancil_option == ancil_option_updating) then
       if (.not. present(modeldb)) then
         call log_event("init_gungho_files requires modeldb in updating ancillary mode", &
@@ -239,6 +241,9 @@ module gungho_setup_io_mod
            ( ( glomap_mode == glomap_mode_dust_and_clim ) .or.  &
              ( glomap_mode == glomap_mode_climatology   ) ) ) then
         aerosol_ancil_fields => get_required_collection(modeldb, "aerosol_ancil_fields")
+      end if
+      if ( ozone_file_owned() ) then
+        ozone_ancil_fields => get_required_collection(modeldb, "ozone_ancil_fields")
       end if
     end if
 #endif
@@ -466,9 +471,19 @@ module gungho_setup_io_mod
         end if
         write(ancil_fname,'(A)') trim(ozone_ancil_directory)//'/'// &
                                  trim(ozone_ancil_path)
-        call files_list%insert_item( lfric_xios_file_type( ancil_fname,        &
-                                                         xios_id="ozone_ancil", &
+        if ( ozone_file_owned() ) then
+          call files_list%insert_item( lfric_xios_file_type( ancil_fname,                    &
+                                                             xios_id="ozone_ancil",          &
+                                                             io_mode=FILE_MODE_READ,         &
+                                                             operation=OPERATION_TIMESERIES, &
+                                                             cyclic=.true.,                  &
+                                                             update_freq=1*lx_month,         &
+                                                             fields_in_file=ozone_ancil_fields ) )
+        else
+          call files_list%insert_item( lfric_xios_file_type( ancil_fname,        &
+                                                         xios_id="ozone_ancil",  &
                                                          io_mode=FILE_MODE_READ ) )
+        end if
 
         if (murk_prognostic) then
           ! Set aerosol emission ancil filenames from namelist

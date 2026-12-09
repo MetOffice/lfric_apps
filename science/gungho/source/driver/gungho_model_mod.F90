@@ -1002,6 +1002,7 @@ contains
     ! Collections of fields read by the ancillary file objects. They must exist before
     ! the context is closed.
     call modeldb%fields%add_empty_field_collection("aerosol_ancil_fields", table_len = 40)
+    call modeldb%fields%add_empty_field_collection("ozone_ancil_fields", table_len = 4)
     if ( use_physics ) then
       call create_file_owned_ancils( modeldb, mesh, twod_mesh )
     end if
