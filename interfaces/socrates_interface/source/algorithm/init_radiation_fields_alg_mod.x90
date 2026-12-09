@@ -20,7 +20,7 @@ module init_radiation_fields_alg_mod
   use initialization_config_mod,       only: ancil_option,          &
                                              ancil_option_updating, &
                                              coarse_aerosol_ancil,  &
-                                             coarse_aerosol_ancil
+                                             coarse_ozone_ancil
   use formulation_config_mod,          only: use_multires_coupling
 
   implicit none
