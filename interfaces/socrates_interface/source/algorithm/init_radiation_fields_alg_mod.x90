@@ -19,7 +19,6 @@ module init_radiation_fields_alg_mod
   use sci_geometric_constants_mod,     only: get_height_fv
   use initialization_config_mod,       only: ancil_option,          &
                                              ancil_option_updating, &
-                                             coarse_aerosol_ancil,  &
                                              coarse_ozone_ancil
   use formulation_config_mod,          only: use_multires_coupling
 
@@ -147,9 +146,7 @@ contains
     ! Set to zero if ancil/prognostic isn't read. When the ancillary file object
     ! owns ozone (updating mode and not on a coarse mesh).
     if ( .not. ( ancil_option == ancil_option_updating .and.         &
-                 .not. ( use_multires_coupling .and.                 &
-                         ( coarse_aerosol_ancil .or.                 &
-                           coarse_ozone_ancil ) ) ) ) then
+                 .not. ( use_multires_coupling .and. coarse_ozone_ancil ) ) )  then
       call invoke( setval_c(ozone, 0.0_r_def) )
     end if
 
@@ -159,8 +156,6 @@ contains
                  setval_c(sw_heating_rate,   0.0_r_def),   &
                  setval_c(lw_heating_rate,   0.0_r_def),   &
                  setval_c(sw_up_tile,        0.0_r_def),   &
-                 ! Set to zero if ancil/prognostic isn't read
-                 setval_c(ozone,             0.0_r_def),   &
                  ! Need to set to zero for lowest level
                  setval_c(aer_mix_ratio,     0.0_r_def),   &
                  setval_c(aer_sw_absorption, 0.0_r_def),   &
