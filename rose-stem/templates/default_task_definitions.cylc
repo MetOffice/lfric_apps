@@ -236,6 +236,14 @@
     {% include "templates/default_task_definitions_coupled.cylc" %}
 {% endif %}
 
+{% if "calliper_timings" not in task_dict %}
+    {% do task_dict.update({"calliper_timings": "vernier"}) %}
+{% endif %}
+
+{% if "mpi_io_stats" not in task_dict %}
+    {% do task_dict.update({"mpi_io_stats": false}) %}
+{% endif %}
+
 {# ##################### #}
 {# Interleaving Settings #}
 {# ##################### #}
@@ -293,8 +301,8 @@
     {% do task_dict.update({"checksum_families": [task_ns.platform|upper~"_CHECK"]}) %}
 {% endif %}
 
-{% if "phystest_families" not in task_dict %}
-    {% do task_dict.update({"phystest_families": [task_ns.platform|upper~"_TECH"]}) %}
+{% if "tech_families" not in task_dict %}
+    {% do task_dict.update({"tech_families": [task_ns.platform|upper~"_TECH"]}) %}
 {% endif %}
 
 {% if "techtests_families" not in task_dict %}
@@ -303,14 +311,6 @@
 
 {% if "full_kgo_families" not in task_dict %}
     {% do task_dict.update({"full_kgo_families": [task_ns.platform|upper~"_FULL_KGO"]}) %}
-{% endif %}
-
-{% if "calliper_timings" not in task_dict %}
-    {% do task_dict.update({"calliper_timings": "vernier"}) %}
-{% endif %}
-
-{% if "mpi_io_stats" not in task_dict %}
-    {% do task_dict.update({"mpi_io_stats": false}) %}
 {% endif %}
 
 
