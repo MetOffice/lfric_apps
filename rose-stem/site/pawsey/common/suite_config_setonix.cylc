@@ -4,11 +4,11 @@
                              'module load lfric/gcc/14.2 ; '~
                              'module unload .cray-mpich/9.0.1-t6yjuyi ; '~
 			     'export PATH=$PATH:/software/projects/pawsey0835/ddeeptimahanti/cylc_env/bin ; '~
-		  	     'export PYTHONPATH=$PYTHONPATH:/software/projects/pawsey0835/ddeeptimahanti/cylc_env/lib/python3.11/site-packages ; '~			
+		  	     'export PYTHONPATH=$PYTHONPATH:/software/projects/pawsey0835/ddeeptimahanti/cylc_env/lib/python3.11/site-packages ; '~
 			     'export LD_LIBRARY_PATH=/opt/cray/pe/mpich/9.0.1/ofi/gnu/12.3/lib:$LD_LIBRARY_PATH'  %}
 
 {% set setonix_modules_cce = 'module use /software/projects/pawsey0835/ddeeptimahanti/modules ; '~
-                             'module load lfric/cce/18.0.1 ; '~ 
+                             'module load lfric/cce/18.0.1 ; '~
                              'export PATH=$PATH:/software/projects/pawsey0835/ddeeptimahanti/cce18_env/bin ; '~
                              'export PYTHONPATH=$PYTHONPATH:/software/projects/pawsey0835/ddeeptimahanti/cce18_env/lib/python3.11/site-packages ; '~
                              'module use /software/projects/pawsey0835/ddeeptimahanti/setonix/2025.04/modules/zen3/gcc/13.3.0/dependencies ; '~
@@ -194,6 +194,9 @@
             PLATFORM_SYNC = false
 
     [[SETONIX_HOUSEKEEPING]]
+        inherit=SETONIX_SLURM
+
+    [[SETONIX_TECH]]
         inherit=SETONIX_SLURM
 
 {% do LOG.debug("Finished in site/pawsey/common/suite_config_setonix.cylc") %}

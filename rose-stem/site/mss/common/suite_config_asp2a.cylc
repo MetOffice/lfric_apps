@@ -189,6 +189,9 @@
     [[ASP2A_SCRIPTS]]
         inherit=ASP2A_BASE
 
+    [ASP2A_TECH]
+        inherit = ASP2A_BASE
+
     [[ASP2A_TECH_TESTS_INTEL]]
         inherit=ASP2A_BASE
        {# {{ generate_script("pre-script", [gadi_base]) }} #}
