@@ -392,47 +392,47 @@ contains
     end select
     select type(gw_mixed_solver)
     type is ( conjugate_gradient_type )
-       gw_mixed_solver = conjugate_gradient_type( gw_mixed_operator,       &
-                                                  gw_mixed_preconditioner, &
-                                                  si_tolerance,            &
-                                                  gw_mixed_solver_a_tol,   &
-                                                  si_maximum_iterations,   &
-                                                  si_monitor_convergence,  &
+       gw_mixed_solver = conjugate_gradient_type( gw_mixed_operator,        &
+                                                  gw_mixed_preconditioner,  &
+                                                  si_tolerance(1),          &
+                                                  gw_mixed_solver_a_tol(1), &
+                                                  si_maximum_iterations,    &
+                                                  si_monitor_convergence,   &
                                                   si_fail_on_non_converged)
     type is ( bicgstab_type )
-       gw_mixed_solver = bicgstab_type( gw_mixed_operator,       &
-                                        gw_mixed_preconditioner, &
-                                        si_tolerance,            &
-                                        gw_mixed_solver_a_tol,   &
-                                        si_maximum_iterations,   &
-                                        si_monitor_convergence,  &
+       gw_mixed_solver = bicgstab_type( gw_mixed_operator,        &
+                                        gw_mixed_preconditioner,  &
+                                        si_tolerance(1),          &
+                                        gw_mixed_solver_a_tol(1), &
+                                        si_maximum_iterations,    &
+                                        si_monitor_convergence,   &
                                         si_fail_on_non_converged)
     type is ( gmres_type )
-       gw_mixed_solver = gmres_type( gw_mixed_operator,       &
-                                     gw_mixed_preconditioner, &
-                                     mixed_gcrk,              &
-                                     si_tolerance,            &
-                                     gw_mixed_solver_a_tol,   &
-                                     si_maximum_iterations,   &
-                                     si_monitor_convergence,  &
+       gw_mixed_solver = gmres_type( gw_mixed_operator,        &
+                                     gw_mixed_preconditioner,  &
+                                     mixed_gcrk,               &
+                                     si_tolerance(1),          &
+                                     gw_mixed_solver_a_tol(1), &
+                                     si_maximum_iterations,    &
+                                     si_monitor_convergence,   &
                                      si_fail_on_non_converged)
     type is ( fgmres_type )
-       gw_mixed_solver = fgmres_type( gw_mixed_operator,       &
-                                      gw_mixed_preconditioner, &
-                                      mixed_gcrk,              &
-                                      si_tolerance,            &
-                                      gw_mixed_solver_a_tol,   &
-                                      si_maximum_iterations,   &
-                                      si_monitor_convergence,  &
+       gw_mixed_solver = fgmres_type( gw_mixed_operator,        &
+                                      gw_mixed_preconditioner,  &
+                                      mixed_gcrk,               &
+                                      si_tolerance(1),          &
+                                      gw_mixed_solver_a_tol(1), &
+                                      si_maximum_iterations,    &
+                                      si_monitor_convergence,   &
                                       si_fail_on_non_converged)
     type is ( gcr_type )
-       gw_mixed_solver = gcr_type( gw_mixed_operator,       &
-                                   gw_mixed_preconditioner, &
-                                   mixed_gcrk,              &
-                                   si_tolerance,            &
-                                   gw_mixed_solver_a_tol,   &
-                                   si_maximum_iterations,   &
-                                   si_monitor_convergence,  &
+       gw_mixed_solver = gcr_type( gw_mixed_operator,        &
+                                   gw_mixed_preconditioner,  &
+                                   mixed_gcrk,               &
+                                   si_tolerance(1),          &
+                                   gw_mixed_solver_a_tol(1), &
+                                   si_maximum_iterations,    &
+                                   si_monitor_convergence,   &
                                    si_fail_on_non_converged)
     type is ( block_gcr_type )
        gw_mixed_solver = block_gcr_type( gw_mixed_operator,       &

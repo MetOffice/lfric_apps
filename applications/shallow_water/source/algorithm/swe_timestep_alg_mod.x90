@@ -287,52 +287,52 @@ contains
 
       ! Allocate and construct mixed solver of correct type
       if (si_method == SI_METHOD_BICGSTAB) then
-        allocate ( swe_mixed_solver, source =      &
-          bicgstab_type( swe_mixed_operator,       &
-                         swe_mixed_preconditioner, &
-                         si_tolerance,             &
-                         swe_mixed_solver_a_tol,   &
-                         si_maximum_iterations,    &
-                         si_monitor_convergence,   &
+        allocate ( swe_mixed_solver, source =       &
+          bicgstab_type( swe_mixed_operator,        &
+                         swe_mixed_preconditioner,  &
+                         si_tolerance(1),           &
+                         swe_mixed_solver_a_tol(1), &
+                         si_maximum_iterations,     &
+                         si_monitor_convergence,    &
                          si_fail_on_non_converged) )
       else if (si_method == SI_METHOD_CG) then
-        allocate ( swe_mixed_solver, source =                &
-          conjugate_gradient_type( swe_mixed_operator,       &
-                                   swe_mixed_preconditioner, &
-                                   si_tolerance,             &
-                                   swe_mixed_solver_a_tol,   &
-                                   si_maximum_iterations,    &
-                                   si_monitor_convergence,   &
+        allocate ( swe_mixed_solver, source =                 &
+          conjugate_gradient_type( swe_mixed_operator,        &
+                                   swe_mixed_preconditioner,  &
+                                   si_tolerance(1),           &
+                                   swe_mixed_solver_a_tol(1), &
+                                   si_maximum_iterations,     &
+                                   si_monitor_convergence,    &
                                    si_fail_on_non_converged) )
       else if (si_method == SI_METHOD_GMRES) then
-        allocate ( swe_mixed_solver, source =   &
-          gmres_type( swe_mixed_operator,       &
-                      swe_mixed_preconditioner, &
-                      mixed_gcrk,               &
-                      si_tolerance,             &
-                      swe_mixed_solver_a_tol,   &
-                      si_maximum_iterations,    &
-                      si_monitor_convergence,   &
+        allocate ( swe_mixed_solver, source =    &
+          gmres_type( swe_mixed_operator,        &
+                      swe_mixed_preconditioner,  &
+                      mixed_gcrk,                &
+                      si_tolerance(1),           &
+                      swe_mixed_solver_a_tol(1), &
+                      si_maximum_iterations,     &
+                      si_monitor_convergence,    &
                       si_fail_on_non_converged) )
       else if (si_method == SI_METHOD_FGMRES) then
-        allocate ( swe_mixed_solver, source =    &
-          fgmres_type( swe_mixed_operator,       &
-                       swe_mixed_preconditioner, &
-                       mixed_gcrk,               &
-                       si_tolerance,             &
-                       swe_mixed_solver_a_tol,   &
-                       si_maximum_iterations,    &
-                       si_monitor_convergence,   &
+        allocate ( swe_mixed_solver, source =     &
+          fgmres_type( swe_mixed_operator,        &
+                       swe_mixed_preconditioner,  &
+                       mixed_gcrk,                &
+                       si_tolerance(1),           &
+                       swe_mixed_solver_a_tol(1), &
+                       si_maximum_iterations,     &
+                       si_monitor_convergence,    &
                        si_fail_on_non_converged) )
       else if (si_method == SI_METHOD_GCR) then
-        allocate ( swe_mixed_solver, source = &
-          gcr_type( swe_mixed_operator,       &
-                    swe_mixed_preconditioner, &
-                    mixed_gcrk,               &
-                    si_tolerance,             &
-                    swe_mixed_solver_a_tol,   &
-                    si_maximum_iterations,    &
-                    si_monitor_convergence,   &
+        allocate ( swe_mixed_solver, source =  &
+          gcr_type( swe_mixed_operator,        &
+                    swe_mixed_preconditioner,  &
+                    mixed_gcrk,                &
+                    si_tolerance(1),           &
+                    swe_mixed_solver_a_tol(1), &
+                    si_maximum_iterations,     &
+                    si_monitor_convergence,    &
                     si_fail_on_non_converged) )
       else if (si_method == SI_METHOD_PREC_ONLY) then
         allocate ( swe_mixed_solver, source =               &
