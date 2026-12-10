@@ -39,7 +39,6 @@
                     'ulimit -a '%}
 
 {% set ex1a_scitools = 'module load scitools/production-os48-1' %}
-{% set ex1a_tech = '' %}
 
 {% set ex1a_perftools = 'module load perftools' %}
 
@@ -160,7 +159,6 @@
         inherit=EX1A_GNU,EX1A_MESH
         {{ generate_script("pre-script", [ex1a_base,
                                           ex1a_compiler_gnu,
-                                          ex1a_tech,
                                           ex1a_perftools]) }}
 
     [[EX1A_TECH_TESTS]]
@@ -181,13 +179,13 @@
 
     [[EX1A_TECH_TESTS_PERFTOOLS-GNU]]
         inherit=EX1A_TECH_TESTS,EX1A_GNU
-        {{ generate_script("pre-script", [ex1a_base, ex1a_compiler_gnu, ex1a_tech, ex1a_perftools]) }}
+        {{ generate_script("pre-script", [ex1a_base, ex1a_compiler_gnu, ex1a_perftools]) }}
 
     [[EX1A_TECH]]
         inherit=EX1A_BASE
         platform = {{site_vars.host_ex}}-bg
         {{ generate_script("pre-script", [ex1a_base,
-                                          ex1a_tech]) }}
+                                          ex1a_compiler_cce]) }}
 
     [[EX1A_PLOT]]
         inherit=EX1A_TECH
