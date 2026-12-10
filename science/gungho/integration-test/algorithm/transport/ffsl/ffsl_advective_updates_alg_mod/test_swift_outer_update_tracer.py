@@ -13,6 +13,9 @@ class SwiftOuterUpdateTracerTest(MpiTest):
     def __init__(self):
         super().__init__([sys_argv[1], '64'], processes=6)
         self.__pattern = re_compile(r'tracer \((\d+)\) = (.*)')
+        # Other ranks can emit this warning part-way through rank 0 writing
+        # a line, so its newline must be removed too to rejoin that line.
+        self.__cray_warning = re_compile(r'\[CRAYBLAS_WARNING\][^\n]*\n?')
 
     def test(self, return_code: int, out: str, err: str) -> str:
         expected = {
@@ -48,6 +51,8 @@ class SwiftOuterUpdateTracerTest(MpiTest):
                              stdout=out,
                              stderr=err)
 
+        out = self.__cray_warning.sub('', out)
+
         result: Dict[float] = {}
         for line in out.splitlines():
             match = self.__pattern.match(line)
@@ -55,8 +60,8 @@ class SwiftOuterUpdateTracerTest(MpiTest):
                 result[int(match.group(1))] = [float(value)
                                                for value
                                                in match.group(2).split()]
-        for rank in range(0, 5):
-            if result[rank] != expected[rank]:
+        for rank in range(0, 6):
+            if result.get(rank) != expected[rank]:
                 message = ("Tracer field does not match expectation for rank "
                            + str(rank))
                 raise TestFailed(message, stdout=out, stderr=err)
