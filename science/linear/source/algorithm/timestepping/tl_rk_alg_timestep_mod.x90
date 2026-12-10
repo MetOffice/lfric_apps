@@ -2,6 +2,8 @@
 ! (C) Crown copyright 2021 Met Office. All rights reserved.
 ! For further details please refer to the file COPYRIGHT.txt
 ! which you should have received as part of this distribution.
+! Some content in this file was generated or refactored with assistance from
+! Met Office GitHub Copilot Enterprise [Claude Sonnet] (5.5); PR #1004.
 !------------------------------------------------------------------------------
 
 !>@brief Tangent linear for the Runge-Kutta time-discretisation.

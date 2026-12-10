@@ -9,6 +9,7 @@
 ! - Met Office Claude Code via AI Foundry (Claude Opus 5.5); PR #768.
 ! - Met Office Claude Code via AI Foundry (Claude Opus 4.8); PR #715.
 ! - Met Office Claude Code via AI Foundry (Claude Opus 5.5); PR #715.
+! - Met Office GitHub Copilot Enterprise [Claude Sonnet] (5.5); PR #1004.
 
 !> @brief Outputs diagnostics from gungho/lfric_atm
 

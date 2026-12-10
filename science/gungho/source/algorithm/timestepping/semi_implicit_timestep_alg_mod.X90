@@ -5,6 +5,7 @@
 !-----------------------------------------------------------------------------
 ! Some content in this file was generated or refactored with assistance from
 ! - Met Office Claude Code via AI Foundry (Opus 5); #709
+! - Met Office GitHub Copilot Enterprise [Claude Sonnet] (5.5); PR #1004.
 !-----------------------------------------------------------------------------
 
 !> @brief A two time-level iterative time-discretisation of the nonlinear
