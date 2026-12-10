@@ -281,7 +281,6 @@ contains
     start_dump_filename = modeldb%config%files%start_dump_filename()
     target_example_filename = modeldb%config%lfric2lfric%target_example_filename()
     
-    coord_system    = modeldb%config%finite_element%coord_system()
     element_order_h = modeldb%config%finite_element%element_order_h()
     element_order_v = modeldb%config%finite_element%element_order_v()
 

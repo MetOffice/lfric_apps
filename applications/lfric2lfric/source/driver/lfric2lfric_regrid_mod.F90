@@ -129,8 +129,6 @@ contains
 
     ! Get the geometry and topology of the destination mesh
     mesh_dst => mesh_collection%get_mesh(trim(mesh_names(dst)))
-    geometry = mesh_dst%geometry()
-    topology = mesh_dst%topology()
 
     select case (regrid_method)
     case (regrid_method_map)
@@ -167,16 +165,15 @@ contains
             call w_in_wth_dst%initialise(vector_space=fs_wth_dst, &
                                         name="w_in_wth_dst")
 
-            call interp_w2_to_w3wth_alg(field_src, u_in_w3_src,   &
+            call interp_w2_to_w3wth_alg(modeldb%config, field_src, u_in_w3_src, &
                                         v_in_w3_src, w_in_wth_src)
  
             call lfric2lfric_map_regrid(modeldb%config, u_in_w3_dst, u_in_w3_src)
             call lfric2lfric_map_regrid(modeldb%config, v_in_w3_dst, v_in_w3_src)
             call lfric2lfric_map_regrid(modeldb%config, w_in_wth_dst, w_in_wth_src)
 
-            call interp_w3wth_to_w2_alg(field_dst, u_in_w3_dst,    &
-                                      v_in_w3_dst, w_in_wth_dst, &
-                                      geometry, topology)
+            call interp_w3wth_to_w2_alg(modeldb%config, field_dst, u_in_w3_dst, &
+                                      v_in_w3_dst, w_in_wth_dst)
           else
             call lfric2lfric_map_regrid(modeldb%config, field_dst, field_src)
           end if
@@ -304,7 +301,7 @@ contains
               call w_in_wth_dst%initialise(vector_space=fs_wth_dst, &
                                         name="w_in_wth_dst")
 
-              call interp_w2_to_w3wth_alg(field_src, u_in_w3_src,   &
+              call interp_w2_to_w3wth_alg(modeldb%config, field_src, u_in_w3_src, &
                                           v_in_w3_src, w_in_wth_src)
 
               general = .true.
@@ -315,9 +312,8 @@ contains
               call lfric2lfric_oasis_regrid(modeldb, oasis_clock, &
                                         w_in_wth_dst, w_in_wth_src, general)
 
-              call interp_w3wth_to_w2_alg(field_dst, u_in_w3_dst,    &
-                                          v_in_w3_dst, w_in_wth_dst, &
-                                          geometry, topology)
+              call interp_w3wth_to_w2_alg(modeldb%config, field_dst, u_in_w3_dst, &
+                                          v_in_w3_dst, w_in_wth_dst)
           
             else
 
