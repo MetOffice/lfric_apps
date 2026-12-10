@@ -98,24 +98,24 @@ module create_physics_prognostics_mod
                                              chem_scheme_strat_test,           &
                                              chem_scheme_offline_ox,           &
                                              l_ukca_ro2_ntp
-  use radiative_gases_config_mod,     only : &
+  use radiative_gases_config_mod,     only :                &
     ch4_rad_opt, ch4_rad_opt_ancil, ch4_rad_opt_prognostic, &
-    co_rad_opt, co_rad_opt_ancil, co_rad_opt_prognostic, &
+    co_rad_opt, co_rad_opt_ancil, co_rad_opt_prognostic,    &
     co2_rad_opt, co2_rad_opt_ancil, co2_rad_opt_prognostic, &
-    cs_rad_opt, cs_rad_opt_ancil, cs_rad_opt_prognostic, &
-    h2_rad_opt, h2_rad_opt_ancil, h2_rad_opt_prognostic, &
+    cs_rad_opt, cs_rad_opt_ancil, cs_rad_opt_prognostic,    &
+    h2_rad_opt, h2_rad_opt_ancil, h2_rad_opt_prognostic,    &
     h2o_rad_opt, h2o_rad_opt_ancil, h2o_rad_opt_prognostic, &
     hcn_rad_opt, hcn_rad_opt_ancil, hcn_rad_opt_prognostic, &
-    he_rad_opt, he_rad_opt_ancil, he_rad_opt_prognostic, &
-    k_rad_opt, k_rad_opt_ancil, k_rad_opt_prognostic, &
-    li_rad_opt, li_rad_opt_ancil, li_rad_opt_prognostic, &
-    n2_rad_opt, n2_rad_opt_ancil, n2_rad_opt_prognostic, &
+    he_rad_opt, he_rad_opt_ancil, he_rad_opt_prognostic,    &
+    k_rad_opt, k_rad_opt_ancil, k_rad_opt_prognostic,       &
+    li_rad_opt, li_rad_opt_ancil, li_rad_opt_prognostic,    &
+    n2_rad_opt, n2_rad_opt_ancil, n2_rad_opt_prognostic,    &
     n2o_rad_opt, n2o_rad_opt_ancil, n2o_rad_opt_prognostic, &
-    na_rad_opt, na_rad_opt_ancil, na_rad_opt_prognostic, &
+    na_rad_opt, na_rad_opt_ancil, na_rad_opt_prognostic,    &
     nh3_rad_opt, nh3_rad_opt_ancil, nh3_rad_opt_prognostic, &
-    o2_rad_opt, o2_rad_opt_ancil, o2_rad_opt_prognostic, &
-    o3_rad_opt, o3_rad_opt_prognostic, &
-    rb_rad_opt, rb_rad_opt_ancil, rb_rad_opt_prognostic, &
+    o2_rad_opt, o2_rad_opt_ancil, o2_rad_opt_prognostic,    &
+    o3_rad_opt, o3_rad_opt_prognostic,                      &
+    rb_rad_opt, rb_rad_opt_ancil, rb_rad_opt_prognostic,    &
     so2_rad_opt, so2_rad_opt_ancil, so2_rad_opt_prognostic, &
     tio_rad_opt, tio_rad_opt_ancil, tio_rad_opt_prognostic, &
     vo_rad_opt, vo_rad_opt_ancil, vo_rad_opt_prognostic
@@ -157,8 +157,8 @@ contains
   !> @param[in] processor  Processor to be applied to selected field specifiers
   subroutine process_physics_prognostics(config, processor)
 
-    use field_spec_mod,            only : main => main_coll_dict,               &
-                                          adv => adv_coll_dict
+    use field_spec_mod, only : main => main_coll_dict, &
+                               adv => adv_coll_dict
 
     implicit none
 
@@ -224,11 +224,11 @@ contains
     call processor%apply(config, make_spec('exner_wth_n', main%derived, Wtheta))
     call processor%apply(config, make_spec('theta_star', main%derived, Wtheta))
 
-    if ( boundary_layer == boundary_layer_um .or.                              &
-         convection     == convection_um     .or.                              &
+    if ( boundary_layer == boundary_layer_um .or.                            &
+         convection     == convection_um     .or.                            &
          smagorinsky ) then
 
-      call processor%apply(config, make_spec('shear', main%derived, Wtheta, &
+      call processor%apply(config, make_spec('shear', main%derived, Wtheta,  &
                                      empty = (.not. smagorinsky) ))
       call processor%apply(config, make_spec('visc_h', main%derived, Wtheta, &
                                      empty = (.not. smagorinsky) ))
@@ -238,10 +238,10 @@ contains
     end if
 
     if ( theta_forcing == theta_forcing_nudging ) then
-      call processor%apply(config, make_spec(                                          &
-              'theta_nudging_ref', main%derived, Wtheta,                       &
-              coarse=coarse_nudging,                                           &
-              coarse_mesh_name=nudging_mesh_name                               &
+      call processor%apply(config, make_spec(                                &
+              'theta_nudging_ref', main%derived, Wtheta,                     &
+              coarse=coarse_nudging,                                         &
+              coarse_mesh_name=nudging_mesh_name                             &
       ))
     end if
 
@@ -253,15 +253,15 @@ contains
     call processor%apply(config, make_spec('wetrho_in_w3', main%derived, W3))
 
     if ( wind_forcing == wind_forcing_nudging ) then
-      call processor%apply(config, make_spec(                                  &
-              'u_in_w3_nudging_ref', main%derived, W3,                         &
-              coarse=coarse_nudging,                                           &
-              coarse_mesh_name=nudging_mesh_name                               &
+      call processor%apply(config, make_spec(                                &
+              'u_in_w3_nudging_ref', main%derived, W3,                       &
+              coarse=coarse_nudging,                                         &
+              coarse_mesh_name=nudging_mesh_name                             &
       ))
-      call processor%apply(config, make_spec(                                  &
-              'v_in_w3_nudging_ref', main%derived, W3,                         &
-              coarse=coarse_nudging,                                           &
-              coarse_mesh_name=nudging_mesh_name                               &
+      call processor%apply(config, make_spec(                                &
+              'v_in_w3_nudging_ref', main%derived, W3,                       &
+              coarse=coarse_nudging,                                         &
+              coarse_mesh_name=nudging_mesh_name                             &
       ))
     end if
 
@@ -335,27 +335,27 @@ contains
         mult='surface_tiles', twod=.true.))
 
     ! Fields that need checkpointing for the topographic correction scheme
-    if (radiation == radiation_socrates .and.                                   &
+    if (radiation == radiation_socrates .and.                                  &
         topography /= topography_flat) then
       checkpoint_flag = .true.
     else
       checkpoint_flag = .false.
     end if
-    call processor%apply(config, make_spec('slope_angle', main%radiation,               &
+    call processor%apply(config, make_spec('slope_angle', main%radiation,      &
         ckp=checkpoint_flag))
-    call processor%apply(config, make_spec('slope_aspect', main%radiation,              &
+    call processor%apply(config, make_spec('slope_aspect', main%radiation,     &
         ckp=checkpoint_flag))
-    call processor%apply(config, make_spec('skyview', main%radiation,                   &
+    call processor%apply(config, make_spec('skyview', main%radiation,          &
         ckp=checkpoint_flag))
-    if (radiation == radiation_socrates .and.                                   &
+    if (radiation == radiation_socrates .and.                                  &
         topography == topography_horizon) then
       checkpoint_flag = .true.
     else
       checkpoint_flag = .false.
     end if
-    call processor%apply(config, make_spec('horizon_angle', main%radiation,             &
+    call processor%apply(config, make_spec('horizon_angle', main%radiation,    &
           ckp=checkpoint_flag))
-    call processor%apply(config, make_spec('horizon_aspect', main%radiation,            &
+    call processor%apply(config, make_spec('horizon_aspect', main%radiation,   &
           ckp=checkpoint_flag))
 
     ! Fields which need checkpointing for radiation timestepping
@@ -517,23 +517,23 @@ contains
 
     ! vector_space=>function_space_collection%get_fs(mesh,0,0,Wtheta,
     !     get_ndata_val('aero_modes') )
-    call processor%apply(config, make_spec('aer_mix_ratio', main%radiation,             &
+    call processor%apply(config, make_spec('aer_mix_ratio', main%radiation,     &
          ckp=checkpoint_flag))
     ! vector_space=>function_space_collection%get_fs(mesh,0,0,Wtheta,
     !     get_ndata_val('sw_bands_aero_modes') )
-    call processor%apply(config, make_spec('aer_sw_absorption', main%radiation,         &
+    call processor%apply(config, make_spec('aer_sw_absorption', main%radiation, &
          ckp=checkpoint_flag))
-    call processor%apply(config, make_spec('aer_sw_scattering', main%radiation,         &
+    call processor%apply(config, make_spec('aer_sw_scattering', main%radiation, &
          ckp=checkpoint_flag))
-    call processor%apply(config, make_spec('aer_sw_asymmetry', main%radiation,          &
+    call processor%apply(config, make_spec('aer_sw_asymmetry', main%radiation,  &
          ckp=checkpoint_flag))
     ! vector_space=>function_space_collection%get_fs(mesh,0,0,Wtheta,
     !     get_ndata_val('lw_bands_aero_modes') )
-    call processor%apply(config, make_spec('aer_lw_absorption', main%radiation,         &
+    call processor%apply(config, make_spec('aer_lw_absorption', main%radiation, &
          ckp=checkpoint_flag))
-    call processor%apply(config, make_spec('aer_lw_scattering', main%radiation,         &
+    call processor%apply(config, make_spec('aer_lw_scattering', main%radiation, &
          ckp=checkpoint_flag))
-    call processor%apply(config, make_spec('aer_lw_asymmetry', main%radiation,          &
+    call processor%apply(config, make_spec('aer_lw_asymmetry', main%radiation,  &
          ckp=checkpoint_flag))
 
     ! Fields which need checkpointing for time sampling of COSP diagnostics.
@@ -581,19 +581,19 @@ contains
     checkpoint_flag = microphysics_casim
     advection_flag = microphysics_casim
 
-    call processor%apply(config, make_spec('nl_mphys', main%microphysics,              &
+    call processor%apply(config, make_spec('nl_mphys', main%microphysics,      &
         adv_coll=if_adv((advection_flag .and. casim_iopt_act /= 0_i_def),      &
         adv%last_pos), ckp=checkpoint_flag, empty = (.not. microphysics_casim)))
-    call processor%apply(config, make_spec('nr_mphys', main%microphysics,              &
+    call processor%apply(config, make_spec('nr_mphys', main%microphysics,      &
         adv_coll=if_adv(advection_flag, adv%last_pos), ckp=checkpoint_flag,    &
         empty = (.not. microphysics_casim) ))
-    call processor%apply(config, make_spec('ni_mphys', main%microphysics,              &
+    call processor%apply(config, make_spec('ni_mphys', main%microphysics,      &
         adv_coll=if_adv(advection_flag, adv%last_pos), ckp=checkpoint_flag,    &
         empty = (.not. microphysics_casim) ))
-    call processor%apply(config, make_spec('ns_mphys', main%microphysics,              &
+    call processor%apply(config, make_spec('ns_mphys', main%microphysics,      &
         adv_coll=if_adv(advection_flag, adv%last_pos), ckp=checkpoint_flag,    &
         empty = (.not. microphysics_casim) ))
-    call processor%apply(config, make_spec('ng_mphys', main%microphysics,              &
+    call processor%apply(config, make_spec('ng_mphys', main%microphysics,      &
         adv_coll=if_adv(advection_flag, adv%last_pos), ckp=checkpoint_flag,    &
         empty = (.not. microphysics_casim) ))
 
@@ -602,9 +602,9 @@ contains
     ! liquid cloud the fast physics has created or removed. It is rewritten
     ! every timestep before it is read, so doesn't need checkpointing or
     ! advecting.
-    casim_mechanistic_activation = ( microphysics_casim .and.                  &
+    casim_mechanistic_activation = ( microphysics_casim .and.                    &
                                      casim_iopt_act > fixed_number )
-    call processor%apply(config, make_spec('cf_liq_pre_fast', main%microphysics,       &
+    call processor%apply(config, make_spec('cf_liq_pre_fast', main%microphysics, &
         Wtheta, empty = (.not. casim_mechanistic_activation) ))
 
     ! 2D fields, don't need checkpointing
@@ -633,7 +633,7 @@ contains
 
       ! 2D lightning potential field. Assuming needs checkpointing for now.
       ! This field doesn't need to be advected.
-      call processor%apply(config, make_spec('flash_potential', main%electric,         &
+      call processor%apply(config, make_spec('flash_potential', main%electric, &
            ckp=.true., empty = (electric /= electric_um) ))
 
     end if
@@ -643,8 +643,8 @@ contains
     !========================================================================
 
     ! 2D fields, might need checkpointing
-    if (boundary_layer == boundary_layer_um .or.                                &
-         surface == surface_jules           .or.                                &
+    if (boundary_layer == boundary_layer_um .or. &
+         surface == surface_jules           .or. &
          orographic_drag == orographic_drag_um) then
       checkpoint_flag = .true.
     else
@@ -697,11 +697,11 @@ contains
 
     ! 2D fields, necessary only for Kprof scheme
     is_empty = (bl_scheme == bl_scheme_HoC)
-    call processor%apply(config, make_spec('zh_nonloc', main%turbulence, W3,           &
+    call processor%apply(config, make_spec('zh_nonloc', main%turbulence, W3,            &
         twod=.true., empty = is_empty))
-    call processor%apply(config, make_spec('bl_weight_1dbl', main%turbulence, W3,      &
+    call processor%apply(config, make_spec('bl_weight_1dbl', main%turbulence, W3,       &
         twod=.true., empty = is_empty))
-    call processor%apply(config, make_spec('wvar', main%turbulence,                    &
+    call processor%apply(config, make_spec('wvar', main%turbulence,                     &
         ckp=turb_gen_mixph, empty = is_empty))
 
     ! Space for the 7 BL types
@@ -719,11 +719,11 @@ contains
     call processor%apply(config, make_spec('rhokm_bl', main%turbulence, Wtheta))
     call processor%apply(config, make_spec('dtrdz_tq_bl', main%turbulence, Wtheta))
     call processor%apply(config, make_spec('dw_bl', main%turbulence, Wtheta))
-    call processor%apply(config, make_spec('thetal_inc_leonard', main%turbulence, &
+    call processor%apply(config, make_spec('thetal_inc_leonard', main%turbulence,       &
                          Wtheta, empty=(.not. leonard_term)))
-    call processor%apply(config, make_spec('mt_inc_leonard', main%turbulence, Wtheta, &
+    call processor%apply(config, make_spec('mt_inc_leonard', main%turbulence, Wtheta,   &
                          empty=(.not. leonard_term)))
-    call processor%apply(config, make_spec('u_inc_leonard', main%turbulence, W2, &
+    call processor%apply(config, make_spec('u_inc_leonard', main%turbulence, W2,        &
                          empty=(.not. leonard_term)))
 
     ! 3D fields on W3 (rho) levels
@@ -742,17 +742,17 @@ contains
     ! Fields on entrainment levels, don't need checkpointing
     ! vector_space => function_space_collection%get_fs(twod_mesh, 0, 0, W3,
     !     get_ndata_val('entrainment_levels'))
-    call processor%apply(config, make_spec('ent_we_lim', main%turbulence, W3,           &
+    call processor%apply(config, make_spec('ent_we_lim', main%turbulence, W3,     &
         mult='entrainment_levels', twod=.true.))
-    call processor%apply(config, make_spec('ent_t_frac', main%turbulence, W3,           &
+    call processor%apply(config, make_spec('ent_t_frac', main%turbulence, W3,     &
         mult='entrainment_levels', twod=.true.))
-    call processor%apply(config, make_spec('ent_zrzi', main%turbulence, W3,             &
+    call processor%apply(config, make_spec('ent_zrzi', main%turbulence, W3,       &
         mult='entrainment_levels', twod=.true.))
-    call processor%apply(config, make_spec('ent_we_lim_dsc', main%turbulence, W3,       &
+    call processor%apply(config, make_spec('ent_we_lim_dsc', main%turbulence, W3, &
         mult='entrainment_levels', twod=.true.))
-    call processor%apply(config, make_spec('ent_t_frac_dsc', main%turbulence, W3,       &
+    call processor%apply(config, make_spec('ent_t_frac_dsc', main%turbulence, W3, &
         mult='entrainment_levels', twod=.true.))
-    call processor%apply(config, make_spec('ent_zrzi_dsc', main%turbulence, W3,         &
+    call processor%apply(config, make_spec('ent_zrzi_dsc', main%turbulence, W3,   &
         mult='entrainment_levels', twod=.true.))
 
     ! 3D fields, might need checkpointing
@@ -763,7 +763,7 @@ contains
       checkpoint_flag = .false.
       advection_flag = .false.
     end if
-    call processor%apply(config, make_spec('tke_bl', main%turbulence, Wtheta,          &
+    call processor%apply(config, make_spec('tke_bl', main%turbulence, Wtheta, &
         adv_coll=if_adv(advection_flag, adv%last_pos), ckp=checkpoint_flag))
 
     ! Fields, necessary only for 1A scheme
@@ -774,7 +774,7 @@ contains
     else
       checkpoint_flag = .false.
     end if
-    call processor%apply(config, make_spec('zhpar_shcu', main%turbulence, W3,          &
+    call processor%apply(config, make_spec('zhpar_shcu', main%turbulence, W3, &
         twod=.true., ckp=checkpoint_flag, empty = (.not. shcu_buoy)))
 
     ! 3D fields, might need checkpointing
@@ -793,14 +793,14 @@ contains
       checkpoint_flag = .false.
       advection_flag = .false.
     end if
-    call processor%apply(config, make_spec('tsq_bl', main%turbulence, Wtheta,          &
+    call processor%apply(config, make_spec('tsq_bl', main%turbulence, Wtheta, &
         adv_coll=if_adv(advection_flag, adv%last_pos), ckp=checkpoint_flag,   &
         empty = is_empty))
-    call processor%apply(config, make_spec('qsq_bl', main%turbulence, Wtheta,          &
+    call processor%apply(config, make_spec('qsq_bl', main%turbulence, Wtheta, &
         adv_coll=if_adv(advection_flag, adv%last_pos), ckp=checkpoint_flag,   &
         empty = is_empty))
-    call processor%apply(config, make_spec('cov_bl', main%turbulence, Wtheta,          &
-        adv_coll=if_adv(advection_flag, adv%last_gen), ckp=checkpoint_flag,    &
+    call processor%apply(config, make_spec('cov_bl', main%turbulence, Wtheta, &
+        adv_coll=if_adv(advection_flag, adv%last_gen), ckp=checkpoint_flag,   &
         empty = is_empty))
 
     !========================================================================
@@ -813,18 +813,18 @@ contains
     else
       checkpoint_flag = .false.
     end if
-    call processor%apply(config, make_spec('conv_rain', main%convection,                &
+    call processor%apply(config, make_spec('conv_rain', main%convection,      &
         ckp=(checkpoint_flag .and. add_cgw)))
-    call processor%apply(config, make_spec('conv_snow', main%convection,                &
+    call processor%apply(config, make_spec('conv_snow', main%convection,      &
         ckp=(checkpoint_flag .and. add_cgw)))
-    call processor%apply(config, make_spec('dd_mf_cb', main%convection,                 &
+    call processor%apply(config, make_spec('dd_mf_cb', main%convection,       &
         ckp=(checkpoint_flag .and. srf_ex_cnv_gust)))
 
     ! 3D fields, might need checkpointing
     if (convection == convection_um) then
       select case (cloud_representation)
-      case (cloud_representation_combined,                                      &
-            cloud_representation_conv_strat_liq_ice,                            &
+      case (cloud_representation_combined,                                    &
+            cloud_representation_conv_strat_liq_ice,                          &
             cloud_representation_split)
         checkpoint_flag = .true.
       case default
@@ -833,16 +833,17 @@ contains
     else
       checkpoint_flag = .false.
     end if
-    call processor%apply(config, make_spec('cca', main%convection,                      &
+    call processor%apply(config, make_spec('cca', main%convection,            &
         ckp=checkpoint_flag))
-    call processor%apply(config, make_spec('ccw', main%convection,                      &
+    call processor%apply(config, make_spec('ccw', main%convection,            &
         ckp=checkpoint_flag))
 
     ! 2D fields, don't need checkpointing
     call processor%apply(config, make_spec('cca_2d', main%convection, W3, twod=.true.))
-    call processor%apply(config, make_spec('conv_ppn_frac', main%convection, W3, twod=.true., empty = (cv_scheme /= cv_scheme_comorph)))
+    call processor%apply(config, make_spec('conv_ppn_frac', main%convection, W3, twod=.true., &
+                         empty = (cv_scheme /= cv_scheme_comorph)))
     call processor%apply(config, make_spec('shallow_flag', main%convection, W3, twod=.true.,  &
-        is_int=.true.))
+                         is_int=.true.))
     call processor%apply(config, make_spec('uw0_flux', main%convection, W3, twod=.true.))
     call processor%apply(config, make_spec('vw0_flux', main%convection, W3, twod=.true.))
     call processor%apply(config, make_spec('lcl_height', main%convection, W3, twod=.true.))
@@ -881,15 +882,15 @@ contains
     call processor%apply(config, make_spec('du_conv', main%convection, W3))
     call processor%apply(config, make_spec('dv_conv', main%convection, W3))
 
-    call processor%apply(config, make_spec('conv_prog_dtheta', main%convection,        &
-        adv_coll=if_adv((l_conv_prog_dtheta .and. adv_conv_prog_dtheta),       &
+    call processor%apply(config, make_spec('conv_prog_dtheta', main%convection, &
+        adv_coll=if_adv((l_conv_prog_dtheta .and. adv_conv_prog_dtheta),        &
         adv%all_gen), ckp=l_conv_prog_dtheta, empty=(.not. l_conv_prog_dtheta)))
-    call processor%apply(config, make_spec('conv_prog_dmv', main%convection,           &
-        adv_coll=if_adv((l_conv_prog_dq .and. adv_conv_prog_dq), adv%all_gen), &
+    call processor%apply(config, make_spec('conv_prog_dmv', main%convection,    &
+        adv_coll=if_adv((l_conv_prog_dq .and. adv_conv_prog_dq), adv%all_gen),  &
         ckp=l_conv_prog_dq, empty=(.not. l_conv_prog_dq)))
 
-    call processor%apply(config, make_spec('conv_prog_precip', main%convection,        &
-        adv_coll=if_adv(l_conv_prog_precip, adv%all_pos),                      &
+    call processor%apply(config, make_spec('conv_prog_precip', main%convection, &
+        adv_coll=if_adv(l_conv_prog_precip, adv%all_pos),                       &
         ckp=l_conv_prog_precip, empty=(.not. l_conv_prog_precip)))
 
     !========================================================================
@@ -902,7 +903,7 @@ contains
     else
       checkpoint_flag = .false.
     end if
-    call processor%apply(config, make_spec('area_fraction', main%cloud,                 &
+    call processor%apply(config, make_spec('area_fraction', main%cloud,               &
         ckp=(checkpoint_flag .and. radiation==radiation_socrates)))
 
     ! 3D fields, might need advecting
@@ -911,15 +912,15 @@ contains
     else
       advection_flag=.false.
     endif
-    call processor%apply(config, make_spec('liquid_fraction', main%cloud,               &
+    call processor%apply(config, make_spec('liquid_fraction', main%cloud,             &
         adv_coll=if_adv(advection_flag, adv%all_pos), ckp=checkpoint_flag))
-    call processor%apply(config, make_spec('frozen_fraction', main%cloud,               &
+    call processor%apply(config, make_spec('frozen_fraction', main%cloud,             &
         adv_coll=if_adv(advection_flag, adv%all_pos), ckp=checkpoint_flag))
-    call processor%apply(config, make_spec('bulk_fraction', main%cloud,                 &
+    call processor%apply(config, make_spec('bulk_fraction', main%cloud,               &
         adv_coll=if_adv(advection_flag, adv%all_pos), ckp=checkpoint_flag))
 
     call processor%apply(config, make_spec('rh_crit', main%cloud, Wtheta))
-    call processor%apply(config, make_spec('departure_exner_wth', main%cloud, Wtheta,   &
+    call processor%apply(config, make_spec('departure_exner_wth', main%cloud, Wtheta, &
         adv_coll=if_adv(advection_flag, adv%last_pos)))
     call processor%apply(config, make_spec('sigma_ml', main%cloud, Wtheta))
     call processor%apply(config, make_spec('sigma_mi', main%cloud, Wtheta))
@@ -930,9 +931,9 @@ contains
     call processor%apply(config, make_spec('tau_mph_bm', main%cloud, Wtheta))
 
     is_empty = (cv_scheme /= cv_scheme_comorph)
-    call processor%apply(config, make_spec('cf_liq_n', main%cloud, Wtheta, &
+    call processor%apply(config, make_spec('cf_liq_n', main%cloud, Wtheta,  &
          empty = is_empty))
-    call processor%apply(config, make_spec('cf_fro_n', main%cloud, Wtheta, &
+    call processor%apply(config, make_spec('cf_fro_n', main%cloud, Wtheta,  &
          empty = is_empty))
     call processor%apply(config, make_spec('cf_bulk_n', main%cloud, Wtheta, &
          empty = is_empty))
@@ -949,7 +950,7 @@ contains
     end if
 
     ! Coupling fields might need checkpointing
-    if (surface == surface_jules .and.                                          &
+    if (surface == surface_jules .and. &
        (l_couple_sea_ice .or. l_couple_ocean)) then
       checkpoint_couple = .true.
     else
@@ -979,7 +980,7 @@ contains
 
     ! vector_space=>function_space_collection%get_fs(twod_mesh, 0, 0, W3,
     !     get_ndata_val('land_tile_rad_band'))
-    call processor%apply(config, make_spec('albedo_obs_scaling', main%surface,         &
+    call processor%apply(config, make_spec('albedo_obs_scaling', main%surface,          &
         ckp=(checkpoint_flag .and. l_albedo_obs), empty = (.not. l_albedo_obs)))
 
     ! Fields on plant functional types, might need checkpointing
@@ -1000,7 +1001,7 @@ contains
         mult='sea_ice_categories', twod=.true., ckp=.false.))
     call processor%apply(config, make_spec('melt_pond_depth', main%surface, W3,         &
         mult='sea_ice_categories', twod=.true., ckp=.false.))
-    call processor%apply(config, make_spec('sea_ice_pensolar_frac_direct', main%surface, W3, &
+    call processor%apply(config, make_spec('sea_ice_pensolar_frac_direct', main%surface, W3,  &
         mult='sea_ice_categories', twod=.true., ckp=.false.))
     call processor%apply(config, make_spec('sea_ice_pensolar_frac_diffuse', main%surface, W3, &
         mult='sea_ice_categories', twod=.true., ckp=.false.))
@@ -1031,9 +1032,9 @@ contains
         mult='surface_tiles', twod=.true.))
     call processor%apply(config, make_spec('dtstar_tile', main%surface, W3,             &
         mult='surface_tiles', twod=.true.))
-    call processor%apply(config, make_spec('fracaero_t_tile', main%surface, W3,               &
+    call processor%apply(config, make_spec('fracaero_t_tile', main%surface, W3,         &
         mult='surface_tiles', twod=.true.))
-    call processor%apply(config, make_spec('fracaero_s_tile', main%surface, W3,               &
+    call processor%apply(config, make_spec('fracaero_s_tile', main%surface, W3,         &
         mult='surface_tiles', twod=.true.))
     call processor%apply(config, make_spec('z0h_tile', main%surface, W3,                &
         mult='surface_tiles', twod=.true.))
@@ -1072,9 +1073,9 @@ contains
     call processor%apply(config, make_spec('z0m', main%surface, W3, twod=.true.))
     call processor%apply(config, make_spec('ustar', main%surface, W3, twod=.true.))
     call processor%apply(config, make_spec('wspd10m', main%surface, W3, twod=.true.))
-    call processor%apply(config, make_spec('urbdisp', main%surface, W3, twod=.true., &
+    call processor%apply(config, make_spec('urbdisp', main%surface, W3, twod=.true.,  &
                                    empty = (.not. l_urban2t) ))
-    call processor%apply(config, make_spec('urbztm', main%surface, W3, twod=.true., &
+    call processor%apply(config, make_spec('urbztm', main%surface, W3, twod=.true.,   &
                                    empty = (.not. l_urban2t) ))
     call processor%apply(config, make_spec('urbalbwl', main%surface, W3, twod=.true., &
                                    empty = (.not. l_urban2t) ))
@@ -1103,9 +1104,9 @@ contains
     ! Space for variables required for regridding to cell faces
     ! vector_space => function_space_collection%get_fs(twod_mesh, 0, 0, W2,
     !     get_ndata_val('surface_regrid_vars'))
-    call processor%apply(config, make_spec('surf_interp_w2', main%surface, W2,          &
+    call processor%apply(config, make_spec('surf_interp_w2', main%surface, W2,  &
         mult='surface_regrid_vars', twod=.true.))
-    call processor%apply(config, make_spec('surf_interp', main%surface, W3,            &
+    call processor%apply(config, make_spec('surf_interp', main%surface, W3,     &
         mult='surface_regrid_vars', twod=.true.))
 
     ! 2D fields at W2 points
@@ -1244,7 +1245,7 @@ contains
          ( glomap_mode == glomap_mode_ukca .or. &
            glomap_mode == glomap_mode_dust_and_clim ) ) then
 
-      if ( chem_scheme == chem_scheme_strattrop .or.                           &
+      if ( chem_scheme == chem_scheme_strattrop .or. &
          chem_scheme == chem_scheme_strat_test ) then
         checkpoint_flag = .true.
         is_empty = .false.
@@ -1446,10 +1447,10 @@ contains
     call processor%apply(config, make_spec('so3', main%chemistry, empty=is_empty,      &
       adv_coll=if_adv(advection_flag, adv%last_pos), ckp=checkpoint_flag))
     call processor%apply(config, make_spec('passive_o3', main%chemistry,               &
-      empty=is_empty,                                                          &
+      empty=is_empty,                                                                  &
       adv_coll=if_adv(advection_flag, adv%last_pos), ckp=checkpoint_flag))
     call processor%apply(config, make_spec('age_of_air', main%chemistry,               &
-      empty=is_empty,                                                          &
+      empty=is_empty,                                                                  &
       adv_coll=if_adv(advection_flag, adv%last_pos), ckp=checkpoint_flag))
     ! Non-UKCA gases that can be radiatively active
     is_rad = ( (co2_rad_opt == co2_rad_opt_ancil) .or. &
@@ -1641,10 +1642,10 @@ contains
     call processor%apply(config, make_spec('dmso', main%chemistry, empty=is_empty,     &
         adv_coll=if_adv(advection_flag, adv%last_pos), ckp=checkpoint_flag))
     call processor%apply(config, make_spec('monoterpene', main%chemistry,              &
-        empty=is_empty,                                                        &
+        empty=is_empty,                                                                &
         adv_coll=if_adv(advection_flag, adv%last_pos), ckp=checkpoint_flag))
     call processor%apply(config, make_spec('secondary_organic', main%chemistry,        &
-        empty=is_empty,                                                        &
+        empty=is_empty,                                                                &
         adv_coll=if_adv(advection_flag, adv%last_pos), ckp=checkpoint_flag))
     ! Upper limit for H2O2 (ancillary field) only active for glomap_mode and
     !  checkpointed for offline oxidants, never advected
@@ -1702,8 +1703,8 @@ contains
     end if
 
     ! 3D fields, might need checkpointing - flags set above
-    if ( aerosol == aerosol_um .and.                                           &
-         ( glomap_mode == glomap_mode_ukca .or.                                &
+    if ( aerosol == aerosol_um .and.                                                   &
+         ( glomap_mode == glomap_mode_ukca .or.                                        &
            glomap_mode == glomap_mode_dust_and_clim ) ) then
       call processor%apply(config, make_spec('emiss_bc_biomass', main%aerosol,         &
            empty=is_empty, ckp=checkpoint_GC3))
@@ -1714,7 +1715,7 @@ contains
     end if
 
     ! Flags for more 2D fields
-    if (aerosol == aerosol_um .and. (glomap_mode == glomap_mode_ukca .or.             &
+    if (aerosol == aerosol_um .and. (glomap_mode == glomap_mode_ukca .or.              &
                                      glomap_mode == glomap_mode_dust_and_clim )) then
       checkpoint_flag = .true.
     else
@@ -1782,71 +1783,71 @@ contains
 
     ! Aitken soluble mode number mixing ratio
     call processor%apply(config, make_spec('n_ait_sol', main%aerosol, Wtheta, coarse=coarse_rad_aerosol,   &
-        coarse_mesh_name=mesh_name, adv_coll=if_adv(advection_flag, adv%last_pos),                 &
+        coarse_mesh_name=mesh_name, adv_coll=if_adv(advection_flag, adv%last_pos),                         &
         ckp=checkpoint_flag))
     ! Aitken soluble H2SO4 aerosol mmr
     call processor%apply(config, make_spec('ait_sol_su', main%aerosol, Wtheta, coarse=coarse_rad_aerosol,  &
-        coarse_mesh_name=mesh_name, adv_coll=if_adv(advection_flag, adv%last_pos),                 &
+        coarse_mesh_name=mesh_name, adv_coll=if_adv(advection_flag, adv%last_pos),                         &
         ckp=checkpoint_flag))
     ! Aitken soluble black carbon aerosol mmr
     call processor%apply(config, make_spec('ait_sol_bc', main%aerosol, Wtheta, coarse=coarse_rad_aerosol,  &
-        coarse_mesh_name=mesh_name, adv_coll=if_adv(advection_flag, adv%last_pos),                 &
+        coarse_mesh_name=mesh_name, adv_coll=if_adv(advection_flag, adv%last_pos),                         &
         ckp=checkpoint_flag))
     ! Aitken soluble organic carbon aerosol mmr
     call processor%apply(config, make_spec('ait_sol_om', main%aerosol, Wtheta, coarse=coarse_rad_aerosol,  &
-        coarse_mesh_name=mesh_name, adv_coll=if_adv(advection_flag, adv%last_pos),                 &
+        coarse_mesh_name=mesh_name, adv_coll=if_adv(advection_flag, adv%last_pos),                         &
         ckp=checkpoint_flag))
     ! Accumulation soluble mode number mixing ratio
     call processor%apply(config, make_spec('n_acc_sol', main%aerosol, Wtheta, coarse=coarse_rad_aerosol,   &
-        coarse_mesh_name=mesh_name, adv_coll=if_adv(advection_flag, adv%last_pos),                 &
+        coarse_mesh_name=mesh_name, adv_coll=if_adv(advection_flag, adv%last_pos),                         &
         ckp=checkpoint_flag))
     ! Accumulation soluble H2SO4 aerosol mmr
     call processor%apply(config, make_spec('acc_sol_su', main%aerosol, Wtheta, coarse=coarse_rad_aerosol,  &
-        coarse_mesh_name=mesh_name, adv_coll=if_adv(advection_flag, adv%last_pos),                 &
+        coarse_mesh_name=mesh_name, adv_coll=if_adv(advection_flag, adv%last_pos),                         &
         ckp=checkpoint_flag))
     ! Accumulation soluble black carbon aerosol mmr
     call processor%apply(config, make_spec('acc_sol_bc', main%aerosol, Wtheta, coarse=coarse_rad_aerosol,  &
-        coarse_mesh_name=mesh_name, adv_coll=if_adv(advection_flag, adv%last_pos),                 &
+        coarse_mesh_name=mesh_name, adv_coll=if_adv(advection_flag, adv%last_pos),                         &
         ckp=checkpoint_flag))
     ! Accumulation soluble organic carbon aerosol mmr
     call processor%apply(config, make_spec('acc_sol_om', main%aerosol, Wtheta, coarse=coarse_rad_aerosol,  &
-        coarse_mesh_name=mesh_name, adv_coll=if_adv(advection_flag, adv%last_pos),                 &
+        coarse_mesh_name=mesh_name, adv_coll=if_adv(advection_flag, adv%last_pos),                         &
         ckp=checkpoint_flag))
     ! Accumulation soluble sea salt aerosol mmr
     call processor%apply(config, make_spec('acc_sol_ss', main%aerosol, Wtheta, coarse=coarse_rad_aerosol,  &
-        coarse_mesh_name=mesh_name, adv_coll=if_adv(advection_flag, adv%last_pos),                 &
+        coarse_mesh_name=mesh_name, adv_coll=if_adv(advection_flag, adv%last_pos),                         &
         ckp=checkpoint_flag))
     ! Coarse soluble mode number mixing ratio
-    call processor%apply(config, make_spec('n_cor_sol', main%aerosol, Wtheta, coarse=coarse_rad_aerosol, &
-        coarse_mesh_name=mesh_name, adv_coll=if_adv(advection_flag, adv%last_pos),               &
+    call processor%apply(config, make_spec('n_cor_sol', main%aerosol, Wtheta, coarse=coarse_rad_aerosol,   &
+        coarse_mesh_name=mesh_name, adv_coll=if_adv(advection_flag, adv%last_pos),                         &
         ckp=checkpoint_flag))
     ! Coarse soluble H2SO4 aerosol mmr
     call processor%apply(config, make_spec('cor_sol_su', main%aerosol, Wtheta, coarse=coarse_rad_aerosol,  &
-        coarse_mesh_name=mesh_name, adv_coll=if_adv(advection_flag, adv%last_pos),                 &
+        coarse_mesh_name=mesh_name, adv_coll=if_adv(advection_flag, adv%last_pos),                         &
         ckp=checkpoint_flag))
     ! Coarse soluble black carbon aerosol mmr
     call processor%apply(config, make_spec('cor_sol_bc', main%aerosol, Wtheta, coarse=coarse_rad_aerosol,  &
-        coarse_mesh_name=mesh_name, adv_coll=if_adv(advection_flag, adv%last_pos),                 &
+        coarse_mesh_name=mesh_name, adv_coll=if_adv(advection_flag, adv%last_pos),                         &
         ckp=checkpoint_flag))
     ! Coarse soluble organic carbon aerosol mmr
     call processor%apply(config, make_spec('cor_sol_om', main%aerosol, Wtheta, coarse=coarse_rad_aerosol,  &
-        coarse_mesh_name=mesh_name, adv_coll=if_adv(advection_flag, adv%last_pos),                 &
+        coarse_mesh_name=mesh_name, adv_coll=if_adv(advection_flag, adv%last_pos),                         &
         ckp=checkpoint_flag))
     ! Coarse soluble sea salt aerosol mmr
     call processor%apply(config, make_spec('cor_sol_ss', main%aerosol, Wtheta, coarse=coarse_rad_aerosol,  &
-        coarse_mesh_name=mesh_name, adv_coll=if_adv(advection_flag, adv%last_pos),                 &
+        coarse_mesh_name=mesh_name, adv_coll=if_adv(advection_flag, adv%last_pos),                         &
         ckp=checkpoint_flag))
     ! Aitken insoluble mode number mixing ratio
     call processor%apply(config, make_spec('n_ait_ins', main%aerosol, Wtheta, coarse=coarse_rad_aerosol,   &
-        coarse_mesh_name=mesh_name, adv_coll=if_adv(advection_flag, adv%last_pos),                 &
+        coarse_mesh_name=mesh_name, adv_coll=if_adv(advection_flag, adv%last_pos),                         &
         ckp=checkpoint_flag))
     ! Aitken insoluble black carbon aerosol mmr
     call processor%apply(config, make_spec('ait_ins_bc', main%aerosol, Wtheta, coarse=coarse_rad_aerosol,  &
-        coarse_mesh_name=mesh_name, adv_coll=if_adv(advection_flag, adv%last_pos),                 &
+        coarse_mesh_name=mesh_name, adv_coll=if_adv(advection_flag, adv%last_pos),                         &
         ckp=checkpoint_flag))
     ! Aitken insoluble organic carbon aerosol mmr
     call processor%apply(config, make_spec('ait_ins_om', main%aerosol, Wtheta, coarse=coarse_rad_aerosol,  &
-        coarse_mesh_name=mesh_name, adv_coll=if_adv(advection_flag, adv%last_pos),                 &
+        coarse_mesh_name=mesh_name, adv_coll=if_adv(advection_flag, adv%last_pos),                         &
         ckp=checkpoint_flag))
     ! Accumulation insoluble mode number mixing ratio
     call processor%apply(config, make_spec('n_acc_ins', main%aerosol, Wtheta, coarse=.false.,   &
@@ -1869,37 +1870,37 @@ contains
     end if
 
     ! Cloud droplet number concentration
-    call processor%apply(config, make_spec('cloud_drop_no_conc', main%aerosol,          &
+    call processor%apply(config, make_spec('cloud_drop_no_conc', main%aerosol,           &
         ckp=checkpoint_flag))
 
     if (aerosol == aerosol_um) then
 
         ! Dry diameter Aitken mode (Soluble)
-        call processor%apply(config, make_spec('drydp_ait_sol', main%aerosol, Wtheta,   &
+        call processor%apply(config, make_spec('drydp_ait_sol', main%aerosol, Wtheta,    &
             coarse=coarse_rad_aerosol, coarse_mesh_name=mesh_name, ckp=checkpoint_flag))
         ! Dry diameter Accumulation mode (Soluble)
-        call processor%apply(config, make_spec('drydp_acc_sol', main%aerosol, Wtheta,   &
+        call processor%apply(config, make_spec('drydp_acc_sol', main%aerosol, Wtheta,    &
             coarse=coarse_rad_aerosol, coarse_mesh_name=mesh_name, ckp=checkpoint_flag))
         ! Dry diameter Coarse mode (Soluble)
-        call processor%apply(config, make_spec('drydp_cor_sol', main%aerosol, Wtheta,   &
+        call processor%apply(config, make_spec('drydp_cor_sol', main%aerosol, Wtheta,    &
             coarse=coarse_rad_aerosol, coarse_mesh_name=mesh_name, ckp=checkpoint_flag))
         ! Dry diameter Aitken mode (Insoluble)
-        call processor%apply(config, make_spec('drydp_ait_ins', main%aerosol, Wtheta,   &
+        call processor%apply(config, make_spec('drydp_ait_ins', main%aerosol, Wtheta,    &
             coarse=coarse_rad_aerosol, coarse_mesh_name=mesh_name, ckp=checkpoint_flag))
         ! Dry diameter Accumulation mode (Insoluble)
-        call processor%apply(config, make_spec('drydp_acc_ins', main%aerosol, Wtheta,   &
+        call processor%apply(config, make_spec('drydp_acc_ins', main%aerosol, Wtheta,    &
             coarse=coarse_rad_aerosol, coarse_mesh_name=mesh_name, ckp=checkpoint_flag))
         ! Dry diameter Coarse mode (Insoluble)
-        call processor%apply(config, make_spec('drydp_cor_ins', main%aerosol, Wtheta,   &
+        call processor%apply(config, make_spec('drydp_cor_ins', main%aerosol, Wtheta,    &
             coarse=coarse_rad_aerosol, coarse_mesh_name=mesh_name, ckp=checkpoint_flag))
         ! Wet diameter Aitken mode (Soluble)
-        call processor%apply(config, make_spec('wetdp_ait_sol', main%aerosol, Wtheta,   &
+        call processor%apply(config, make_spec('wetdp_ait_sol', main%aerosol, Wtheta,    &
             coarse=coarse_rad_aerosol, coarse_mesh_name=mesh_name, ckp=checkpoint_flag))
         ! Wet diameter Accumulation mode (Soluble)
-        call processor%apply(config, make_spec('wetdp_acc_sol', main%aerosol, Wtheta,   &
+        call processor%apply(config, make_spec('wetdp_acc_sol', main%aerosol, Wtheta,    &
             coarse=coarse_rad_aerosol, coarse_mesh_name=mesh_name, ckp=checkpoint_flag))
         ! Wet diameter Coarse mode (Soluble)
-        call processor%apply(config, make_spec('wetdp_cor_sol', main%aerosol, Wtheta,   &
+        call processor%apply(config, make_spec('wetdp_cor_sol', main%aerosol, Wtheta,    &
             coarse=coarse_rad_aerosol, coarse_mesh_name=mesh_name, ckp=checkpoint_flag))
         ! Particle density Aitken mode (Soluble)
         call processor%apply(config, make_spec('rhopar_ait_sol', main%aerosol, Wtheta,   &
@@ -1920,40 +1921,40 @@ contains
         call processor%apply(config, make_spec('rhopar_cor_ins', main%aerosol, Wtheta,   &
             coarse=coarse_rad_aerosol, coarse_mesh_name=mesh_name, ckp=checkpoint_flag))
         ! Partial volume of water Aitken mode (Soluble)
-        call processor%apply(config, make_spec('pvol_wat_ait_sol', main%aerosol, Wtheta,   &
+        call processor%apply(config, make_spec('pvol_wat_ait_sol', main%aerosol, Wtheta, &
             coarse=coarse_rad_aerosol, coarse_mesh_name=mesh_name, ckp=checkpoint_flag))
         ! Partial volume of water Accumulation mode (Soluble)
-        call processor%apply(config, make_spec('pvol_wat_acc_sol', main%aerosol, Wtheta,   &
+        call processor%apply(config, make_spec('pvol_wat_acc_sol', main%aerosol, Wtheta, &
             coarse=coarse_rad_aerosol, coarse_mesh_name=mesh_name, ckp=checkpoint_flag))
         ! Partial volume of water Coarse mode (Soluble)
-        call processor%apply(config, make_spec('pvol_wat_cor_sol', main%aerosol, Wtheta,   &
+        call processor%apply(config, make_spec('pvol_wat_cor_sol', main%aerosol, Wtheta, &
             coarse=coarse_rad_aerosol, coarse_mesh_name=mesh_name, ckp=checkpoint_flag))
         ! Partial volume component Sulphate Aitken mode (Soluble)
-        call processor%apply(config, make_spec('pvol_su_ait_sol', main%aerosol, Wtheta,   &
+        call processor%apply(config, make_spec('pvol_su_ait_sol', main%aerosol, Wtheta,  &
             coarse=coarse_rad_aerosol, coarse_mesh_name=mesh_name, ckp=checkpoint_flag))
         ! Partial volume component Black Carbon Aitken mode (Soluble)
-        call processor%apply(config, make_spec('pvol_bc_ait_sol', main%aerosol, Wtheta,   &
+        call processor%apply(config, make_spec('pvol_bc_ait_sol', main%aerosol, Wtheta,  &
             coarse=coarse_rad_aerosol, coarse_mesh_name=mesh_name, ckp=checkpoint_flag))
         ! Partial volume component Organic Matter Aitken mode (Soluble)
-        call processor%apply(config, make_spec('pvol_om_ait_sol', main%aerosol, Wtheta,   &
+        call processor%apply(config, make_spec('pvol_om_ait_sol', main%aerosol, Wtheta,  &
             coarse=coarse_rad_aerosol, coarse_mesh_name=mesh_name, ckp=checkpoint_flag))
         ! Partial volume component Sulphate Accumulation mode (Soluble)
-        call processor%apply(config, make_spec('pvol_su_acc_sol', main%aerosol, Wtheta,   &
+        call processor%apply(config, make_spec('pvol_su_acc_sol', main%aerosol, Wtheta,  &
             coarse=coarse_rad_aerosol, coarse_mesh_name=mesh_name, ckp=checkpoint_flag))
         ! Partial volume component Black Carbon Accumulation mode (Soluble)
-        call processor%apply(config, make_spec('pvol_bc_acc_sol', main%aerosol, Wtheta,   &
+        call processor%apply(config, make_spec('pvol_bc_acc_sol', main%aerosol, Wtheta,  &
             coarse=coarse_rad_aerosol, coarse_mesh_name=mesh_name, ckp=checkpoint_flag))
         ! Partial volume component Organic Matter Accumulation mode (Soluble)
-        call processor%apply(config, make_spec('pvol_om_acc_sol', main%aerosol, Wtheta,   &
+        call processor%apply(config, make_spec('pvol_om_acc_sol', main%aerosol, Wtheta,  &
             coarse=coarse_rad_aerosol, coarse_mesh_name=mesh_name, ckp=checkpoint_flag))
         ! Partial volume component Sea Salt Accumulation mode (Soluble)
-        call processor%apply(config, make_spec('pvol_ss_acc_sol', main%aerosol, Wtheta,   &
+        call processor%apply(config, make_spec('pvol_ss_acc_sol', main%aerosol, Wtheta,  &
             coarse=coarse_rad_aerosol, coarse_mesh_name=mesh_name, ckp=checkpoint_flag))
         ! Partial volume component Sulphate Coarse mode (Soluble)
-        call processor%apply(config, make_spec('pvol_su_cor_sol', main%aerosol, Wtheta,   &
+        call processor%apply(config, make_spec('pvol_su_cor_sol', main%aerosol, Wtheta,  &
             coarse=coarse_rad_aerosol, coarse_mesh_name=mesh_name, ckp=checkpoint_flag))
         ! Partial volume component Black Carbon Coarse mode (Soluble)
-        call processor%apply(config, make_spec('pvol_bc_cor_sol', main%aerosol, Wtheta,   &
+        call processor%apply(config, make_spec('pvol_bc_cor_sol', main%aerosol, Wtheta,  &
             coarse=coarse_rad_aerosol, coarse_mesh_name=mesh_name, ckp=checkpoint_flag))
         ! Partial volume component Organic Matter Coarse mode (Soluble)
         call processor%apply(config, make_spec('pvol_om_cor_sol', main%aerosol, Wtheta,   &

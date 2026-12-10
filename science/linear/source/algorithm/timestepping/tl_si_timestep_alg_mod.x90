@@ -227,9 +227,7 @@ contains
       ! The linearisation state is evolved, and the intermediate iterations
       ! are used to calculate the evolution of the perturbation.
       ls_outer_iterations = outer_iterations
-      if (allocated(ls_inner_iterations)) deallocate(ls_inner_iterations)
       ls_inner_iterations = config%timestepping%inner_iterations_si()
-
     end if
 
     if (full_init) then

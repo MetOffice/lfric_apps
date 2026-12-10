@@ -45,7 +45,7 @@ module initial_mr_kernel_mod
   type, public, extends(kernel_type) :: initial_mr_kernel_type
     private
     type(arg_type) :: meta_args(10) = (/                                     &
-         arg_type(GH_SCALAR,  GH_INTEGER, GH_READ),                          & ! cloud
+         arg_type(GH_SCALAR,  GH_INTEGER, GH_READ),                          & ! cloud_scheme
          arg_type(GH_FIELD,   GH_REAL, GH_READ,  Wtheta),                    &
          arg_type(GH_FIELD,   GH_REAL, GH_READ,  W3),                        &
          arg_type(GH_FIELD,   GH_REAL, GH_READ,  W3),                        &
@@ -74,7 +74,7 @@ contains
 
   !> @brief The subroutine which is called directly by the Psy layer
   !! @param[in] nlayers Integer the number of layers
-  !! @param[in] cloud Enumeration
+  !! @param[in] cloud_scheme Enumeration for cloud scheme
   !! @param[in] theta Potential temperature
   !! @param[in] exner Exner pressure variable
   !! @param[in] rho Density of dry air
@@ -104,10 +104,10 @@ contains
   !! @param[in] ndf_pid  Number of degrees of freedom per cell for panel_id
   !! @param[in] undf_pid Number of unique degrees of freedom for panel_id
   !! @param[in] map_pid  Dofmap for the cell at the base of the column for panel_id
-  subroutine initial_mr_code(nlayers, cloud, theta, exner, rho,     &
+  subroutine initial_mr_code(nlayers, cloud_scheme,                 &
+                             theta, exner, rho,                     &
                              mr_v, mr_cl, mr_r, mr_ci, mr_s, mr_g,  &
-                             chi_1, chi_2, chi_3,                   &
-                             panel_id,                              &
+                             chi_1, chi_2, chi_3, panel_id,         &
                              p_zero, Rd, kappa,                     &
                              ndf_wtheta, undf_wtheta, map_wtheta,   &
                              ndf_w3, undf_w3, map_w3,               &
@@ -132,7 +132,7 @@ contains
     real(kind=r_def), dimension(undf_wtheta), intent(inout) :: mr_v, mr_cl, mr_r
     real(kind=r_def), dimension(undf_wtheta), intent(inout) :: mr_ci, mr_s, mr_g
 
-    integer(i_def),                           intent(in)    :: cloud
+    integer(i_def),                           intent(in)    :: cloud_scheme
     real(kind=r_def), dimension(undf_wtheta), intent(in)    :: theta
     real(kind=r_def), dimension(undf_w3),     intent(in)    :: exner
     real(kind=r_def), dimension(undf_w3),     intent(in)    :: rho
@@ -216,7 +216,7 @@ contains
       ! TODO: This should either be removed or moved to end to deal with both
       ! methods. This will be done by #2877
       ! Reduce humidity at top of model for cloudy cases.
-      if ( (cloud == cloud_um) .and. &
+      if ( (cloud_scheme == cloud_um) .and. &
            (test /= test_bryan_fritsch) .and. (test /= test_grabowski_clark) &
            .and. ( test /= test_isot_dry_atm ) ) then
         mr_v(map_wtheta(1) + nlayers) = 1.0e-8_r_def
