@@ -253,7 +253,7 @@ contains
     call processor%apply(config, make_spec('wetrho_in_w3', main%derived, W3))
 
     if ( wind_forcing == wind_forcing_nudging ) then
-      call processor%apply(config, make_spec(                                          &
+      call processor%apply(config, make_spec(                                  &
               'u_in_w3_nudging_ref', main%derived, W3,                         &
               coarse=coarse_nudging,                                           &
               coarse_mesh_name=nudging_mesh_name                               &
