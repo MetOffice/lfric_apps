@@ -19,8 +19,6 @@ module polyv_wtheta_koren_kernel_mod_test
   type, extends(TestCase), public :: polyv_wtheta_koren_test_type
     private
   contains
-    procedure setUp
-    procedure tearDown
     procedure test_all
   end type polyv_wtheta_koren_test_type
 
