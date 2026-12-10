@@ -193,8 +193,8 @@ int_constants(ih_tracer_levels) = lfric_mesh%get_nlayers()
 ! read in from namelist, doesn't exist as a concept in lfric yet
 int_constants(ih_boundary_levels) = lfric2um_config%boundary_levels
 int_constants(ih_height_gen) = 2 ! Smooth height generation method
-! hardcode for now - doesn't exist in lfric yet
-int_constants(ih_1_c_rho_level) = 30
+! read in from namelist - lfric doesn't store this as an individual number.
+int_constants(ih_1_c_rho_level) = lfric2um_config%first_constant_rho_level
 !  hardcode for now - aquaplanet
 ! TODO unhardcode - no longer aquaplanet!
 int_constants(ih_land_points) = 0
