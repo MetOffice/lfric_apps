@@ -101,7 +101,7 @@ contains
     ! Local variables
     real(kind=r_def)            :: default_conductivity
 
-    integer(i_def) :: surface
+    integer(i_def) :: surface_scheme
 
     default_conductivity = 2.0_r_def * kappai / de
 
@@ -135,7 +135,7 @@ contains
     call surface_fields%get_field('ocn_cpl_point',ocn_cpl_point)
     call surface_fields%get_field('wspd10m', wspd10m)
 
-    surface = config%section_choice%surface()
+    surface_scheme = config%section_choice%surface()
 
     call invoke(                                                              &
                  ! Need initialising for aquaplanet
@@ -158,7 +158,7 @@ contains
                  setval_c(screen_temperature,  rmdi),                         &
                  setval_c(time_since_transition, rmdi),                       &
                  ! Initialise fields which vary with surface tile
-                 initial_surface_kernel_type(surface, tile_fraction,          &
+                 initial_surface_kernel_type(surface_scheme, tile_fraction,   &
                                              leaf_area_index,                 &
                                              canopy_height, tile_temperature, &
                                              tile_lw_grey_albedo ),           &

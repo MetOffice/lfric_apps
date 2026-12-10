@@ -141,11 +141,11 @@ subroutine rad_tile_alg(config,                                              &
   real( kind=r_def ) :: planet_lw_albedo
   integer( tik )     :: id
 
-  integer(i_def) :: radiation
+  integer(i_def) :: radiation_scheme
 
   if ( LPROF ) call start_timing( id, 'jules.radiation' )
 
-  radiation = config%section_choice%radiation()
+  radiation_scheme = config%section_choice%radiation()
 
   vector_space => function_space_collection%get_fs( &
                     twod_mesh, 0, 0, W3, n_sw_band * n_surf_tile )
@@ -158,7 +158,7 @@ subroutine rad_tile_alg(config,                                              &
 
   call surface_fields%get_field('tile_lw_grey_albedo', tile_lw_grey_albedo)
 
-  if (radiation == radiation_socrates .and. l_inc_radstep) then
+  if (radiation_scheme == radiation_socrates .and. l_inc_radstep) then
     ! Radiation increments use different spectral files with fewer bands
     vector_space => function_space_collection%get_fs( &
                       twod_mesh, 0, 0, W3, n_swinc_band * n_surf_tile )
@@ -185,7 +185,7 @@ subroutine rad_tile_alg(config,                                              &
                 setval_c(tile_sw_diffuse_albedo, planet_albedo), &
                 setval_c(tile_lw_albedo,         planet_lw_albedo), &
                 setval_c(tile_lw_grey_albedo,    planet_lw_albedo))
-    if (radiation == radiation_socrates .and. l_inc_radstep) then
+    if (radiation_scheme == radiation_socrates .and. l_inc_radstep) then
      call invoke(setval_c(tile_swinc_direct_albedo,  planet_albedo), &
                  setval_c(tile_swinc_diffuse_albedo, planet_albedo), &
                  setval_c(tile_lwinc_albedo,         planet_lw_albedo))
@@ -232,7 +232,7 @@ subroutine rad_tile_alg(config,                                              &
     dz_wth => get_dz_at_wtheta(config, u_in_w3%get_mesh())
 
     ! SW albedos only required on radiation timesteps
-    if (radiation == radiation_socrates .and. &
+    if (radiation_scheme == radiation_socrates .and. &
          mod(timestep-1_i_def, n_radstep) == 0) then
       ! Scalar arrays passed through module scope until kernels can handle them
       wavelength_short => sw_wavelength_short
@@ -253,7 +253,7 @@ subroutine rad_tile_alg(config,                                              &
         n_sw_band))
     end if
 
-    if (radiation == radiation_socrates .and. l_inc_radstep) then
+    if (radiation_scheme == radiation_socrates .and. l_inc_radstep) then
       ! Albedos required on different bands for the radiation increments
       if (mod(timestep-1_i_def, n_inc_radstep) == 0) then
         wavelength_short => swinc_wavelength_short

@@ -70,7 +70,7 @@ contains
   !> is not passed, the field's status will be derived from the XIOS metadata.
   !> Passing activate=.false. is equivalent to not passing activate.
   !> @post  The field name will be set equal to the XIOS id passed in.
-  !> @param[in]           config          Application configuration object
+  !> @param[in]           config           Application configuration object
   !> @param[out]          field            Field to initialise
   !> @param[in]           unique_id        XIOS id of field
   !> @param[in, optional] activate         Force-activate field

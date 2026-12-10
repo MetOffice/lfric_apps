@@ -40,7 +40,7 @@ module initial_surface_kernel_mod
   type, public, extends(kernel_type) :: initial_surface_kernel_type
     private
     type(arg_type) :: meta_args(6) = (/                                        &
-         arg_type(GH_SCALAR, GH_INTEGER, GH_READ),                             &! surface
+         arg_type(GH_SCALAR, GH_INTEGER, GH_READ),                             &! surface_scheme
          arg_type(GH_FIELD,  GH_REAL,    GH_WRITE, ANY_DISCONTINUOUS_SPACE_1), &
          arg_type(GH_FIELD,  GH_REAL,    GH_WRITE, ANY_DISCONTINUOUS_SPACE_2), &
          arg_type(GH_FIELD,  GH_REAL,    GH_WRITE, ANY_DISCONTINUOUS_SPACE_2), &
@@ -57,7 +57,7 @@ module initial_surface_kernel_mod
 contains
 
   !> @param[in]     nlayers             The number of layers
-  !> @param[in]     surface             Enumeration for surface section
+  !> @param[in]     surface_scheme      Enumeration for surface section
   !> @param[in,out] tile_fraction       Surface tile fractions
   !> @param[in,out] leaf_area_index     Leaf Area Index
   !> @param[in,out] canopy_height       Canopy height (m)
@@ -70,7 +70,7 @@ contains
   !> @param[in]     undf_pft            Number of total DOFs for PFTs
   !> @param[in]     map_pft             Dofmap for cell for PFTs
   subroutine initial_surface_code(nlayers,                       &
-                                  surface,                       &
+                                  surface_scheme,                &
                                   tile_fraction,                 &
                                   leaf_area_index,               &
                                   canopy_height,                 &
@@ -81,7 +81,7 @@ contains
 
     implicit none
 
-    integer(kind=i_def), intent(in) :: surface
+    integer(kind=i_def), intent(in) :: surface_scheme
 
     ! Arguments
     integer(kind=i_def), intent(in) :: nlayers
@@ -105,7 +105,7 @@ contains
       tile_temperature(map_tile(1)+i-1) = surf_tile_temps(i)
     end do
 
-    if (surface == surface_jules) then
+    if (surface_scheme == surface_jules) then
 
       ! Set from a namelist variable when no ancil read
       do i = 1, npft
