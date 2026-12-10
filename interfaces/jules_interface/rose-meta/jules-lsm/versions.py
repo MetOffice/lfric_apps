@@ -31,3 +31,16 @@ class vnXX_txxx(MacroUpgrade):
         # Add settings
         return config, self.reports
 """
+
+class vn33_t1001(MacroUpgrade):
+    # Upgrade macro for 1001 by mcdalvi
+
+    BEFORE_TAG = "vn3.3"
+    AFTER_TAG = "vn3.3_t1001"
+
+    def upgrade(self, config, meta_config=None):
+        # Add settings
+        # Empty macro to pick up trigger changes
+        # for bvoc_emiss in jules-lfric metadata
+
+        return config, self.reports
