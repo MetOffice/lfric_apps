@@ -240,7 +240,6 @@ contains
 
     integer(i_def) :: geometry(2)
     integer(i_def) :: topology(2)
-    integer(i_def) :: coord_system
     real(r_def)    :: scaled_radius
 
     character(str_def) :: stored_twod_names(2)

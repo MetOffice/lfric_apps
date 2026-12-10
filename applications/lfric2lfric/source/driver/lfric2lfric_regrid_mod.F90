@@ -93,11 +93,10 @@ contains
     type(function_space_type), pointer :: fs_w3_src, fs_w3_dst
     type(function_space_type), pointer :: fs_wth_src, fs_wth_dst
     type(mesh_type),           pointer :: mesh_dst
+
     character(len=str_def)   :: mesh_names(2)
     integer(kind=i_def)      :: element_order_h
     integer(kind=i_def)      :: element_order_v
-    integer(kind=i_def)      :: geometry
-    integer(kind=i_def)      :: topology
 
     character(len=str_def)   :: field_name
 
