@@ -3,6 +3,9 @@
 ! For further details please refer to the file COPYRIGHT.txt
 ! which you should have received as part of this distribution.
 !-----------------------------------------------------------------------
+! Some of the content of this file has been produced with the assistance of
+! OU Atmospheric Research and Space Exploration Claude Team for Scientists (Opus 5.5).
+!-----------------------------------------------------------------------------
 !> @brief Test suite to verify calculation of Witch-of-Agnesi mountain orography
 !>        profile in spherical coordinates.
 !-------------------------------------------------------------------------------
@@ -100,6 +103,9 @@ contains
 
     ! Set planet parameters
     call feign_planet_config( gravity        = 10.0_r_def,     &
+                              cp_law_ref=1000.0_r_def,         &
+                              cp_law_t0=460.0_r_def,           &
+                              cp_law_exponent=0.35_r_def,      &
                               omega          = 8.0E-5_r_def,   &
                               rd             = 300.0_r_def,    &
                               cp             = 1000.0_r_def,   &

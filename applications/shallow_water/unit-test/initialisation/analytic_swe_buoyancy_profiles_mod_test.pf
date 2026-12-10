@@ -3,6 +3,9 @@
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
 !-----------------------------------------------------------------------------
+! Some of the content of this file has been produced with the assistance of
+! OU Atmospheric Research and Space Exploration Claude Team for Scientists (Opus 5.5).
+!-----------------------------------------------------------------------------
 
 !> Test the analytic buoyancy routine
 !>
@@ -57,6 +60,9 @@ contains
                                  eta_values=(/0.5_r_def/) )
 
     call feign_planet_config( gravity=10.0_r_def,      &
+                              cp_law_ref=1000.0_r_def,    &
+                              cp_law_t0=460.0_r_def,      &
+                              cp_law_exponent=0.35_r_def, &
                               omega=8.0E-5_r_def,      &
                               rd=300.0_r_def,          &
                               cp=1000.0_r_def,         &
