@@ -91,7 +91,7 @@ contains
     ! Divergence operator
     type(operator_type), pointer :: im3_div => null()
 
-    logical(l_def) :: horizontal_transport_predictor
+    logical(kind=l_def) :: horizontal_transport_predictor
 
     horizontal_transport_predictor = config%formulation%horizontal_transport_predictor()
 
