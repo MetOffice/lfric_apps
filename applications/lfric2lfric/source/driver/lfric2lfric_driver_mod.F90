@@ -22,6 +22,8 @@ module lfric2lfric_driver_mod
                                       log_level_info
   use model_clock_mod,          only: model_clock_type
   use sci_checksum_alg_mod,     only: checksum_alg
+  use gungho_init_fields_mod,   only: combine_complex_prognostics,      &
+                                      split_complex_prognostics
   use xios,                     only: xios_date, xios_get_current_date, &
                                       xios_date_convert_to_string
 
@@ -138,6 +140,9 @@ contains
     if (mode == mode_ics) then
       call read_state(source_fields, prefix='restart_')
 
+      ! h_u & v_u to u
+      call combine_complex_prognostics(source_fields)
+
       if (horizontal_change) then
         call lfric2lfric_regrid(modeldb, oasis_clock, source_fields,   &
                                 interm_fields, regrid_method)
@@ -146,6 +151,9 @@ contains
         call lfric2lfric_vert(modeldb, interm_fields, target_fields)
       end if
 
+      ! u to h_u & v_u
+      call split_complex_prognostics(source_fields)
+      
       ! Write output
       call modeldb%io_contexts%get_io_context(context_dst, io_context)
       call io_context%set_current()

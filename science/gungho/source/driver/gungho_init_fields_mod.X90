@@ -161,7 +161,8 @@ module gungho_init_fields_mod
   integer(i_def) :: prognostic_init_choice, ancil_choice
 
   public create_model_data, create_physics_model_data, finalise_model_data, &
-         initialise_model_data, output_model_data
+       initialise_model_data, output_model_data, combine_complex_prognostics, &
+       split_complex_prognostics
 
 contains
   !> @brief Split single prognostic field into components
