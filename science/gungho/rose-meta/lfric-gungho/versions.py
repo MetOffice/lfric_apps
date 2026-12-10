@@ -33,10 +33,10 @@ class vnXX_txxx(MacroUpgrade):
 """
 
 class vn33_tXXX(MacroUpgrade):
-    """Upgrade macro for ticket #XXX by Thomas Melvin."""
+    """Upgrade macro for ticket #1002 by Thomas Melvin."""
 
     BEFORE_TAG = "vn3.3"
-    AFTER_TAG = "vn3.3_tXXX"
+    AFTER_TAG = "vn3.3_t1002"
 
     def upgrade(self, config, meta_config=None):
         # Commands From: rose-meta/lfric-gungho
@@ -50,5 +50,5 @@ class vn33_tXXX(MacroUpgrade):
             section = ["namelist:mixed_solver", "si_tolerance"]
             value = self.get_setting_value(config, section)
             self.change_setting_value(config, section, "value"+","+"value"+","+"value")
-            
+
         return config, self.reports
