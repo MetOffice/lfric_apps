@@ -573,7 +573,7 @@ contains
     !========================================================================
 
     ! 3D fields, need checkpointing
-    call processor%apply(config, make_spec('precfrac', main%microphysics,              &
+    call processor%apply(config, make_spec('precfrac', main%microphysics,      &
         adv_coll=if_adv(l_mcr_precfrac, adv%all_pos), ckp=l_mcr_precfrac,      &
         empty = (.not. l_mcr_precfrac) ))
 
