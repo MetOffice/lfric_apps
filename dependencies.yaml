@@ -30,12 +30,12 @@ lfric_apps:
     ref:
 
 lfric_core:
-    source: git@github.com:MetOffice/lfric_core.git
-    ref: e022767eabec752d82cbcb75b23a2c58af59fbfa
+    source: git@github.com:mo-marqh/lfric_core.git
+    ref: core-main-xios3adopt-rebase-follow
 
 moci:
     source: git@github.com:MetOffice/moci.git
-    ref: 2026.11.2
+    ref: 6ada65f0e354e232742fc06f13a09662ab027fc5
 
 SimSys_Scripts:
     source: git@github.com:MetOffice/SimSys_Scripts.git
