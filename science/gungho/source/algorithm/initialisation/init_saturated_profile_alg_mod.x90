@@ -113,7 +113,7 @@ subroutine init_saturated_profile_alg( config, theta, mr, exner, rho, moist_dyn 
   integer(kind=i_def), parameter :: max_theta_iterations = 3
   integer(kind=i_def), parameter :: max_inner_iterations = 2
 
-  logical(l_def) :: theta_moist_source
+  logical(kind=l_def) :: theta_moist_source
 
   theta_moist_source = config%formulation%theta_moist_source()
 
