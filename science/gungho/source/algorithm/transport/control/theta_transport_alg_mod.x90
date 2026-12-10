@@ -129,7 +129,7 @@ contains
     type(r_tran_field_type)                  :: div_u_rtran
     type(field_type)                         :: div_u
 
-    logical(l_def) :: theta_moist_source
+    logical(kind=l_def) :: theta_moist_source
 
     type(config_type), pointer :: config
 
