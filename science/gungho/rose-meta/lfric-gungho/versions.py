@@ -32,7 +32,7 @@ class vnXX_txxx(MacroUpgrade):
         return config, self.reports
 """
 
-class vn33_tXXX(MacroUpgrade):
+class vn33_t1002(MacroUpgrade):
     """Upgrade macro for ticket #1002 by Thomas Melvin."""
 
     BEFORE_TAG = "vn3.3"
