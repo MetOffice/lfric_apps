@@ -258,7 +258,7 @@ contains
               coarse=coarse_nudging,                                           &
               coarse_mesh_name=nudging_mesh_name                               &
       ))
-      call processor%apply(config, make_spec(                                          &
+      call processor%apply(config, make_spec(                                  &
               'v_in_w3_nudging_ref', main%derived, W3,                         &
               coarse=coarse_nudging,                                           &
               coarse_mesh_name=nudging_mesh_name                               &
