@@ -165,7 +165,7 @@ contains
     type(r_tran_field_type) :: dep_wind_np1
     integer(tik)            :: id
 
-    integer(i_def) :: horizontal_method
+    integer(kind=i_def) :: horizontal_method
 
     horizontal_method = config%departure_points%horizontal_method()
 
