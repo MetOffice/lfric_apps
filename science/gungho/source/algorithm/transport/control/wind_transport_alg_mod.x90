@@ -44,8 +44,6 @@ module wind_transport_alg_mod
   use operator_mod,                   only: operator_type
   use timing_mod,                     only: start_timing, stop_timing, &
                                             tik, LPROF
-  use transport_config_mod,           only: broken_w2_projection, &
-                                            native_w2_wind_transport
   use transport_constants_mod,        only: get_element_order_h_transport, &
                                             get_element_order_v_transport
   use transport_controller_mod,       only: transport_controller_type
@@ -135,6 +133,8 @@ contains
 
     integer(i_def) :: coord_system
     real(r_def)    :: scaled_radius
+    logical(l_def) :: broken_w2_projection
+    logical(l_def) :: native_w2_wind_transport
 
     if ( LPROF ) call start_timing( id, 'transport.wind' )
 
@@ -143,8 +143,11 @@ contains
     coord_system  = config%finite_element%coord_system()
     scaled_radius = config%planet%scaled_radius()
 
-    k_h = get_element_order_h_transport()
-    k_v = get_element_order_v_transport()
+    broken_w2_projection = config%transport%broken_w2_projection()
+    native_w2_wind_transport = config%transport%native_w2_wind_transport()
+
+    k_h = get_element_order_h_transport(config)
+    k_v = get_element_order_v_transport(config)
 
     ! ------------------------------------------------------------------------ !
     ! Semi-implicit formulation

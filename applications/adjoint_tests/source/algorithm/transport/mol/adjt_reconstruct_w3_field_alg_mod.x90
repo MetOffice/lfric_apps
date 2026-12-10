@@ -21,7 +21,7 @@ module adjt_reconstruct_w3_field_alg_mod
                                                   element_order_v
   use fs_continuity_mod,                   only : W3
   use function_space_collection_mod,       only : function_space_collection
-  use transport_metadata_collection_mod,   only : transport_metadata_collection
+  use transport_metadata_collection_mod,   only : get_transport_metadata
   use transport_metadata_mod,              only : transport_metadata_type
 
   ! Object types
@@ -86,7 +86,7 @@ module adjt_reconstruct_w3_field_alg_mod
     real(kind=r_def)            :: machine_tol
     real(kind=r_def)            :: relative_diff
 
-    transport_metadata => transport_metadata_collection%get_transport_metadata('density')
+    transport_metadata => get_transport_metadata(config, 'density')
 
     ! Initialising fields
     vector_space_w3_md_ptr => function_space_collection%get_fs(                &

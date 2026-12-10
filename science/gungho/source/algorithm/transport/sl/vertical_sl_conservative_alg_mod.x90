@@ -53,15 +53,12 @@ module vertical_sl_conservative_alg_mod
                                              get_inverse_mass_matrix_r_tran
 
   ! Configuration modules
-  use transport_config_mod,            only: slice_order,                      &
-                                             slice_order_linear,               &
+  use transport_config_mod,            only: slice_order_linear,               &
                                              slice_order_parabola,             &
                                              slice_order_cubic,                &
-                                             vertical_sl_order,                &
                                              vertical_sl_order_quintic,        &
                                              vertical_sl_order_linear,         &
-                                             vertical_sl_order_cubic_hermite,  &
-                                             dry_field_name
+                                             vertical_sl_order_cubic_hermite
 
   implicit none
 
@@ -122,9 +119,15 @@ contains
 
     type(config_type), pointer :: config
 
+    ! Configuration options retrieved from the config object
+    integer(kind=i_def) :: slice_order
+    integer(kind=i_def) :: vertical_sl_order
+
     if ( LPROF ) call start_timing( id, 'transport.slice_vertical' )
 
     config => transport_controller%get_config()
+    slice_order = config%transport%slice_order()
+    vertical_sl_order = config%transport%vertical_sl_order()
 
     if ( slice_order /= slice_order_linear  .and. &
          slice_order /= slice_order_cubic   .and. &

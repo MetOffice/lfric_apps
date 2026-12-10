@@ -23,7 +23,6 @@ module atlt_mol_advective_alg_mod
                                                   element_order_v
   use fs_continuity_mod,                   only : W2, W3
   use function_space_collection_mod,       only : function_space_collection
-  use transport_metadata_collection_mod,   only : transport_metadata_collection
   use transport_metadata_mod,              only : transport_metadata_type
   use transport_enumerated_types_mod,      only : direction_3d
   use inner_from_controller_rdef_alg_mod,  only : wind_pc_dir_prod_rdef,      &

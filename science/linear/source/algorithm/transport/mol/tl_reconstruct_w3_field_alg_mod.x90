@@ -30,12 +30,8 @@ module tl_reconstruct_w3_field_alg_mod
                           only: tl_poly1d_vert_w3_reconstruction_kernel_type, &
                                 tl_poly1d_vert_w3_reconstruction_init,        &
                                 tl_poly1d_vert_w3_reconstruction_final
-  use transport_config_mod,           only: operators,            &
-                                            fv_horizontal_order,  &
-                                            fv_vertical_order,    &
-                                            operators_fv,         &
-                                            operators_fem,        &
-                                            oned_reconstruction
+  use transport_config_mod,           only: operators_fv,         &
+                                            operators_fem
   use log_mod,                        only: log_event,         &
                                             LOG_LEVEL_ERROR
   use transport_enumerated_types_mod, only: direction_v,               &
@@ -97,7 +93,7 @@ contains
 
     mesh => field_new%get_mesh()
 
-    select case(operators)
+    select case(config%transport%operators())
 
       case default
         call log_event( "Gungho: Unrecognized option for operator.", LOG_LEVEL_ERROR )
@@ -185,6 +181,9 @@ contains
     logical(kind=l_def)          :: logspace
     logical(kind=l_def)          :: reversible
     integer(kind=i_def)          :: monotonicity
+    integer(kind=i_def)          :: fv_vertical_order
+
+    fv_vertical_order = config%transport%fv_vertical_order()
 
     reversible = ( transport_metadata%get_reversible() .and. final_rk_stage )
     logspace = transport_metadata%get_log_space()

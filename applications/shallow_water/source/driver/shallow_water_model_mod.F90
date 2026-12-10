@@ -358,7 +358,7 @@ module shallow_water_model_mod
     call checksum_alg( program_name, wind, 'wind', geopot, 'geopot', q, 'q' )
 
     ! Finalise transport
-    call swe_timestep_alg_final()
+    call swe_timestep_alg_final(modeldb%config)
 
   end subroutine finalise_model
 

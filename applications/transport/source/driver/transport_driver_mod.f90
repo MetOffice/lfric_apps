@@ -413,7 +413,7 @@ contains
     end if
 
     ! Set transport metadata for primal mesh
-    call transport_prerun_setup( num_base_meshes )
+    call transport_prerun_setup( modeldb%config, num_base_meshes )
 
     ! Initialise prognostic variables
     call transport_init_fields_alg( modeldb%config,             &

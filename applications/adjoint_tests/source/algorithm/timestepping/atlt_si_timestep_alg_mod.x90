@@ -328,7 +328,7 @@ contains
       call log_event( log_scratch_space, LOG_LEVEL_ERROR )
     end if
 
-    call tl_semi_implicit_alg_final()
+    call tl_semi_implicit_alg_final(modeldb%config)
     call atl_si_timestep%finalise()
 
     if ( LPROF ) call stop_timing( id, 'atlt_si_timestep_alg' )

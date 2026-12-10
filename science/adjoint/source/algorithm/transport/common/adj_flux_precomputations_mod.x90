@@ -22,8 +22,7 @@ module adj_flux_precomputations_mod
   use split_transport_utils_mod,    only : get_direction_w2_fs,               &
                                            get_num_split_steps,               &
                                            use_shifted_mesh
-  use transport_config_mod,         only : panel_edge_treatment,              &
-                                           panel_edge_treatment_extended_mesh
+  use transport_config_mod,         only : panel_edge_treatment_extended_mesh
   use transport_constants_mod,      only : get_detj_at_w3_r_tran
   use extrusion_mod,                only : PRIME_EXTRUSION
 
@@ -69,7 +68,9 @@ module adj_flux_precomputations_mod
 
     type(config_type), pointer :: config
 
-    if (use_shifted_mesh()) then
+    config => flux_pc%get_config()
+
+    if (use_shifted_mesh(config)) then
       call log_event("adj_flux_pc_init: shifted mesh computations not yet implemented.", LOG_LEVEL_ERROR)
 
     else
@@ -81,13 +82,13 @@ module adj_flux_precomputations_mod
       call log_event("adj_flux_pc_init: adjoint of optional flux computations not yet implemented.", LOG_LEVEL_ERROR)
     end if
 
-    if ( panel_edge_treatment == panel_edge_treatment_extended_mesh ) then
+    if ( config%transport%panel_edge_treatment() ==                            &
+         panel_edge_treatment_extended_mesh ) then
       call log_event("adj_flux_pc_init: adjoint of extended mesh computations not yet implemented.", LOG_LEVEL_ERROR)
     else
 
       mesh_id = flux_pc%get_mesh_id_from_idx( 1_i_def )
 
-      config => flux_pc%get_config()
       mesh => mesh_collection%get_mesh(mesh_id)
 
       fpc_ref_field => flux_pc%get_ref_field( mesh_id, 1_i_def )

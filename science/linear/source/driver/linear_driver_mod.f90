@@ -307,7 +307,7 @@ contains
     ! Model configuration finalisation
     call finalise_model( modeldb )
 
-    call finalise_linear_model( )
+    call finalise_linear_model( modeldb%config )
 
     ! Destroy the fields stored in model_data
     call finalise_model_data( modeldb )

@@ -27,8 +27,6 @@ module atl_end_transport_step_alg_mod
   use r_tran_field_mod,               only: r_tran_field_type
   use r_tran_operator_mod,            only: r_tran_operator_type
   use split_transport_utils_mod,      only: get_num_split_steps
-  use transport_config_mod,           only: cheap_update, &
-                                            dry_field_name
   use transport_constants_mod,        only: get_directional_im3_div_r_tran
   use transport_counter_mod,          only: transport_counter_type
   use transport_enumerated_types_mod, only: direction_3d, &
@@ -143,7 +141,8 @@ contains
     mesh    => field_np1%get_mesh()
     mesh_id =  mesh%get_id()
     enforce_min_value = transport_metadata%get_enforce_min_value()
-    is_dry_field = ( trim( transport_metadata%get_name() ) == trim(dry_field_name))
+    is_dry_field = ( trim( transport_metadata%get_name() ) ==                  &
+                     trim(config%transport%dry_field_name()) )
 
     ! Determine whether this is the final split step
     step = transport_counter%get_split_step_of_substep_counter()
@@ -159,7 +158,7 @@ contains
     ! if this is the underlying reference field
     if ( is_dry_field ) then
 
-      if ( final_split_step .and. cheap_update ) then
+      if ( final_split_step .and. config%transport%cheap_update() ) then
         call log_event('Cheap update not implemented for A.T.L. model', LOG_LEVEL_ERROR)
       end if
 

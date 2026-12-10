@@ -35,9 +35,7 @@ module substep_transport_alg_mod
   ! Configuration modules
   use departure_points_config_mod,       only: horizontal_limit, &
                                                horizontal_limit_cap
-  use transport_config_mod,              only: dep_pt_stencil_extent,  &
-                                               substep_transport,      &
-                                               substep_transport_off,  &
+  use transport_config_mod,              only: substep_transport_off,  &
                                                substep_transport_two,  &
                                                substep_transport_four, &
                                                substep_transport_adaptive
@@ -110,6 +108,13 @@ contains
     type(mesh_type),           pointer :: mesh
     type(r_tran_field_type),   pointer :: detj_at_w3
 
+    ! Configuration options retrieved from the config object
+    integer(kind=i_def) :: substep_transport
+    integer(kind=i_def) :: dep_pt_stencil_extent
+
+    substep_transport     = config%transport%substep_transport()
+    dep_pt_stencil_extent = config%transport%dep_pt_stencil_extent()
+
     ! Select substep_transport option
 
     select case ( substep_transport )
@@ -148,7 +153,7 @@ contains
       steps_lipschitz = 1_i_def
 
       ! Compute horizontal departure points using Eulerian time-averaged method
-      if (check_any_splitting_hvh()) then
+      if (check_any_splitting_hvh(config)) then
         dep_dt = half_dt
       else
         dep_dt = dt
@@ -180,7 +185,7 @@ contains
       call lipschitz_computation_alg(config, lipschitz_x, lipschitz_y, &
                                      lipschitz_z, wind, dt)
 
-      if (check_any_splitting_vhv()) then
+      if (check_any_splitting_vhv(config)) then
         ! Calculate VHV Lipschitz numbers
         call invoke( a_times_X(lipschitz_z2, 0.5_r_tran,     &
                                lipschitz_z),                 &

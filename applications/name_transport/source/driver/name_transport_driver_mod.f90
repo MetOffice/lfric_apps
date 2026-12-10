@@ -332,7 +332,7 @@ contains
     mesh => mesh_collection%get_mesh(prime_mesh_name)
 
     ! Set transport metadata for primal mesh
-    call name_transport_prerun_setup( num_base_meshes )
+    call name_transport_prerun_setup( modeldb%config, num_base_meshes )
 
     ! Initialise prognostic variables
     call name_transport_init_fields_alg( modeldb%config, mesh, wind, density, tracer_con )

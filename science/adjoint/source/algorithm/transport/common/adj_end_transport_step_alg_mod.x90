@@ -20,7 +20,6 @@ module adj_end_transport_step_alg_mod
   use r_tran_field_mod,               only: r_tran_field_type
   use timing_mod,                     only: start_timing, stop_timing, &
                                             tik, LPROF
-  use transport_config_mod,           only: dry_field_name
   use transport_enumerated_types_mod, only: direction_3d, &
                                             direction_h,  &
                                             direction_v,  &

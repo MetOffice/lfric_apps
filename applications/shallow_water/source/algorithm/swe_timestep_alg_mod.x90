@@ -37,7 +37,6 @@ module swe_timestep_alg_mod
   use timestepping_config_mod,        only: alpha,            &
                                             outer_iterations, &
                                             inner_iterations_si
-  use transport_config_mod,           only: cheap_update
 
   ! Derived Types
   use derived_config_mod,             only: bundle_size
@@ -196,7 +195,7 @@ contains
     state_inc  = state
 
     ! Initialise advection stepper
-    call swe_transport_control_alg_init(mesh)
+    call swe_transport_control_alg_init(config)
 
     if ( time_scheme == time_scheme_semi_implicit ) then
 
@@ -352,9 +351,12 @@ contains
   !=============================================================================!
   !> @brief   Tidy up shallow water equations algorithm module.
   !> @details Deallocate memory from solvers and preconditioners.
-  subroutine swe_timestep_alg_final()
+  !> @param[in] config   Application namelist configuration object
+  subroutine swe_timestep_alg_final(config)
 
     implicit none
+
+    type(config_type), intent(in) :: config
 
     ! Deallocate mixed preconditioner object
     if (allocated(swe_mixed_preconditioner)) then
@@ -373,7 +375,7 @@ contains
        deallocate(swe_geopot_solver)
     end if
     ! Finialise advection alg
-    call swe_transport_control_alg_final()
+    call swe_transport_control_alg_final(config)
 
   end subroutine swe_timestep_alg_final
 
@@ -503,7 +505,7 @@ contains
       call invoke( setval_X(wind_prev, state%vector(isw_u)) )
 
       ! Update adv_fields if cheap transport update is used
-      if ( cheap_update .AND. (outer < outer_iterations) ) then
+      if ( config%transport%cheap_update() .AND. (outer < outer_iterations) ) then
         ! Use transported fields from current iteration in next
         ! iteration transport step
         call mass_matrix_solver_alg( config, wind_fv_inc, rhs_adv%vector(isw_u) )

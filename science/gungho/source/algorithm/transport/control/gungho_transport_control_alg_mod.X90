@@ -29,15 +29,14 @@ module gungho_transport_control_alg_mod
   use multires_coupling_config_mod,      only: coarse_aerosol_transport,       &
                                                aerosol_mesh_name
   use r_tran_field_mod,                  only: r_tran_field_type
-  use transport_config_mod,              only: transport_ageofair,             &
-                                               consistent_metric,              &
-                                               si_outer_transport,             &
-                                               si_outer_transport_advective,   &
+  use transport_config_mod,              only: si_outer_transport_advective,   &
                                                si_outer_transport_horizontal_sl
   use transport_controller_mod,          only: transport_controller_type
   use transport_metadata_mod,            only: transport_metadata_type
-  use transport_metadata_collection_mod, only: transport_metadata_collection,  &
-                                               transport_metadata_collection_type
+  use transport_metadata_collection_mod, only:                                 &
+                                         init_transport_metadata_collection,   &
+                                               get_transport_metadata,         &
+                                               final_transport_metadata_collection
   use check_configuration_mod,           only: check_any_shifted,              &
                                                check_transport_name,           &
                                                check_any_eqn_consistent
@@ -57,33 +56,14 @@ contains
   !=============================================================================
   !> @brief Create all the initialisation structures required for transport in
   !!        the model.
-  !> @params[in] mesh   The mesh to initialise on
-  subroutine gungho_transport_control_alg_init( mesh )
-
-    use transport_config_mod,         only: profile_size,            &
-                                            field_names,             &
-                                            equation_form,           &
-                                            scheme,                  &
-                                            splitting,               &
-                                            horizontal_method,       &
-                                            vertical_method,         &
-                                            enforce_min_value,       &
-                                            min_value,               &
-                                            log_space,               &
-                                            reversible,              &
-                                            horizontal_monotone,     &
-                                            vertical_monotone,       &
-                                            vertical_monotone_order, &
-                                            special_edges_monotone,  &
-                                            ffsl_splitting,          &
-                                            ffsl_vertical_order
+  !> @params[in] config  Application namelist configuration object
+  !> @params[in] mesh    The mesh to initialise on
+  subroutine gungho_transport_control_alg_init( config, mesh )
 
     implicit none
 
-    type(mesh_type), intent(in) :: mesh
-
-    integer(kind=i_def)           :: i
-    type(transport_metadata_type) :: transport_metadata
+    type(config_type), intent(in) :: config
+    type(mesh_type),   intent(in) :: mesh
 
     integer(kind=i_def), allocatable :: local_mesh_ids(:)
     type(mesh_type),         pointer :: aerosol_mesh
@@ -94,37 +74,8 @@ contains
         '-bit real numbers'
     call log_event( log_scratch_space, LOG_LEVEL_ALWAYS )
 
-    ! Set up linked list of metadatas
-    transport_metadata_collection = transport_metadata_collection_type()
-
-    ! Set up profiles using namelist entries
-    do i=1, profile_size
-
-      write(log_scratch_space,'(3A)') 'Setting up ',trim(field_names(i)),' transport metadata'
-      call log_event(log_scratch_space, LOG_LEVEL_DEBUG)
-
-      ! Set hardwired defaults based upon which field is being advected
-
-      transport_metadata = transport_metadata_type( field_names(i),             &
-                                                    equation_form(i),           &
-                                                    splitting(i),               &
-                                                    scheme(i),                  &
-                                                    horizontal_method(i),       &
-                                                    vertical_method(i),         &
-                                                    horizontal_monotone(i),     &
-                                                    vertical_monotone(i),       &
-                                                    vertical_monotone_order(i), &
-                                                    special_edges_monotone(i),  &
-                                                    enforce_min_value(i),       &
-                                                    real(min_value(i), r_tran), &
-                                                    log_space(i),               &
-                                                    reversible(i),              &
-                                                    ffsl_splitting(i),          &
-                                                    ffsl_vertical_order(i) )
-
-      call transport_metadata_collection%set_transport_metadata(transport_metadata)
-
-    end do
+    ! Set up the collection of metadatas for this config
+    call init_transport_metadata_collection(config)
 
     local_mesh => mesh%get_local_mesh()
     if ( use_multires_coupling .and. coarse_aerosol_transport ) then
@@ -258,6 +209,10 @@ contains
     logical(kind=l_def)                    :: cheap_update_step
     logical(kind=l_def)                    :: safe_ref
 
+    ! Configuration options retrieved from the config object
+    logical(kind=l_def)                    :: consistent_metric
+    integer(kind=i_def)                    :: si_outer_transport
+
     ! Temporary fields or pointers
     type(field_type)                       :: fields_np1(bundle_size)
     type(field_type)                       :: wind_for_adv
@@ -283,6 +238,10 @@ contains
     integer(tik)                             :: id_cont
 
     if ( LPROF ) call start_timing( id_cont, 'dynamics.transport' )
+
+    consistent_metric  = config%transport%consistent_metric()
+    si_outer_transport = config%transport%si_outer_transport()
+
     ! ======================================================================== !
     ! Pre-transport initialisation tasks
     ! ======================================================================== !
@@ -358,8 +317,7 @@ contains
     ! ------------------------------------------------------------------------ !
     ! Transport dry density
     call log_event( "Transporting density...", LOG_LEVEL_DEBUG)
-    transport_metadata =>                                                      &
-        transport_metadata_collection%get_transport_metadata('density')
+    transport_metadata => get_transport_metadata(config, 'density')
 
     call transport_field(                                                      &
             fields_np1(igh_d), advected_fields(igh_d),                         &
@@ -393,15 +351,14 @@ contains
     end if
 
     ! Check negative reference fields at this point
-    if (check_any_eqn_consistent()) then
+    if (check_any_eqn_consistent(config)) then
       safe_ref = transport_controller%check_reference_field(fail_on_neg=.true.)
     end if
 
     ! ------------------------------------------------------------------------ !
     ! Transport wind field
     call log_event( "Transporting wind...", LOG_LEVEL_DEBUG)
-    transport_metadata =>                                                      &
-        transport_metadata_collection%get_transport_metadata('wind')
+    transport_metadata => get_transport_metadata(config, 'wind')
 
     call wind_transport_alg(                                                   &
             advection_inc(igh_u), advected_fields(igh_u),                      &
@@ -426,8 +383,7 @@ contains
       call log_event(                                                          &
               "Transporting moisture mixing ratio fields...", LOG_LEVEL_DEBUG  &
       )
-      transport_metadata =>                                                    &
-          transport_metadata_collection%get_transport_metadata('moisture')
+      transport_metadata => get_transport_metadata(config, 'moisture')
 
       call moist_mr_transport_alg(                                             &
               mr_out, mr_in, nummr_to_transport,                               &
@@ -440,8 +396,7 @@ contains
     ! (must be after moisture but before last_outer tracers due to cheap update)
     ! Note: the theta increment is pointwise
     call log_event( "Transporting potential temperature...", LOG_LEVEL_DEBUG)
-    transport_metadata =>                                                      &
-        transport_metadata_collection%get_transport_metadata('potential_temperature')
+    transport_metadata => get_transport_metadata(config, 'potential_temperature')
 
     call theta_transport_alg(                                                  &
             fields_np1(igh_t), advection_inc(igh_t), advected_fields(igh_t),   &
@@ -478,12 +433,11 @@ contains
       end if
 
       if (present(gen_tracer_all_outer)                                        &
-          .and. check_transport_name('gen_tracer') ) then
+          .and. check_transport_name(config, 'gen_tracer') ) then
         call log_event(                                                        &
                  "Transporting general tracers (all)...", LOG_LEVEL_DEBUG      &
         )
-        transport_metadata =>                                                  &
-            transport_metadata_collection%get_transport_metadata('gen_tracer')
+        transport_metadata => get_transport_metadata(config, 'gen_tracer')
 
         call tracer_collection_transport_alg(                                  &
                 gen_tracer_all_outer, gen_tracer_all_outer_after_slow,         &
@@ -491,12 +445,11 @@ contains
         )
       end if
       if (present(pos_tracer_all_outer)                                        &
-          .and. check_transport_name('pos_tracer') ) then
+          .and. check_transport_name(config, 'pos_tracer') ) then
         call log_event(                                                        &
                 "Transporting positive tracers (all)...", LOG_LEVEL_DEBUG      &
         )
-        transport_metadata =>                                                  &
-            transport_metadata_collection%get_transport_metadata('pos_tracer')
+        transport_metadata => get_transport_metadata(config, 'pos_tracer')
 
         call tracer_collection_transport_alg(                                  &
                 pos_tracer_all_outer, pos_tracer_all_outer_after_slow,         &
@@ -572,14 +525,13 @@ contains
       ! ---------------------------------------------------------------------- !
       ! General tracers
       if (present(gen_tracer_last_outer)                                       &
-          .and. check_transport_name('gen_tracer') ) then
+          .and. check_transport_name(config, 'gen_tracer') ) then
         call log_event(                                                        &
                 "Transporting general tracers (last)...", LOG_LEVEL_DEBUG      &
         )
 
         ! Get the transport metadata for last outer general tracers
-        transport_metadata =>                                                  &
-            transport_metadata_collection%get_transport_metadata('gen_tracer')
+        transport_metadata => get_transport_metadata(config, 'gen_tracer')
 
         call tracer_collection_transport_alg(                                  &
                 gen_tracer_last_outer, gen_tracer_last_outer_after_slow,       &
@@ -590,14 +542,13 @@ contains
       ! ---------------------------------------------------------------------- !
       ! Positive tracers
       if (present(pos_tracer_last_outer)                                       &
-          .and. check_transport_name('pos_tracer') ) then
+          .and. check_transport_name(config, 'pos_tracer') ) then
         call log_event(                                                        &
                 "Transporting positive tracers (last)...", LOG_LEVEL_DEBUG     &
         )
 
         ! Get the transport metadata for last outer positive tracers
-        transport_metadata =>                                                  &
-            transport_metadata_collection%get_transport_metadata('pos_tracer')
+        transport_metadata => get_transport_metadata(config, 'pos_tracer')
 
         if (use_multires_coupling .and. coarse_aerosol_transport) then
           call coarse_collection_transport_alg(                                &
@@ -654,13 +605,14 @@ contains
 
   !=============================================================================
   !> @brief Calls finalising routines for gungho transport.
-  subroutine gungho_transport_control_alg_final()
-
-    use split_transport_utils_mod,        only: finalise_split_transport_utils
+  !> @param[in] config  Application namelist configuration object
+  subroutine gungho_transport_control_alg_final(config)
 
     implicit none
 
-    call finalise_split_transport_utils()
+    type(config_type), intent(in) :: config
+
+    call final_transport_metadata_collection(config)
 
   end subroutine gungho_transport_control_alg_final
 

@@ -31,8 +31,7 @@ module tl_rk_alg_timestep_mod
                                                 get_dx_at_w2,         &
                                                 get_face_selector_ew, &
                                                 get_face_selector_ns
-  use transport_config_mod,               only: operators, &
-                                                operators_fv
+  use transport_config_mod,               only: operators_fv
   use mixing_config_mod,                  only: viscosity, viscosity_mu
   use model_clock_mod,                    only: model_clock_type
   use planet_config_mod,                  only: cp
@@ -80,7 +79,8 @@ module tl_rk_alg_timestep_mod
   ! Algorithm
   use sci_mass_matrix_solver_alg_mod,     only: mass_matrix_solver_alg
   use gungho_transport_control_alg_mod,   only: gungho_transport_control_alg, &
-                                                gungho_transport_control_alg_init
+                                                gungho_transport_control_alg_init, &
+                                                gungho_transport_control_alg_final
   use compute_vorticity_alg_mod,          only: compute_vorticity_alg
 
   ! Field indices
@@ -115,6 +115,7 @@ contains
 
   !> @details Initialisation procedure for the tangent linear rk timestepping
   !>          algorithm. Initialises various internal fields.
+  !> @param[in]    config   Application namelist configuration object
   !> @param[in]    mesh     Mesh object on which the model runs
   !> @param[in]    u        Change in wind field
   !> @param[in]    rho      Change in density
@@ -124,11 +125,13 @@ contains
   !> @param[in]    ls_rho   Linearisation state in density
   !> @param[in]    ls_theta Linearisation state potential temperature
   !> @param[in]    ls_exner Linearisation state exner pressure
-  subroutine tl_rk_alg_init(mesh, u, rho, theta, exner, &
+  subroutine tl_rk_alg_init(config, mesh, u, rho, theta, exner, &
                             ls_u, ls_rho, ls_theta, ls_exner)
     use fs_continuity_mod,             only: W1, W2
     use function_space_collection_mod, only: function_space_collection
     implicit none
+
+    type(config_type), intent(in) :: config
 
     ! Mesh
     type(mesh_type), intent(in), pointer :: mesh
@@ -195,7 +198,7 @@ contains
                                          vorticity_fs) )
     end do
 
-    call gungho_transport_control_alg_init( mesh )
+    call gungho_transport_control_alg_init( config, mesh )
 
     call log_event( "TL: initialised timestepping algorithm", LOG_LEVEL_INFO )
 
@@ -269,8 +272,12 @@ contains
                         exner_big_halo
     integer(tik)     :: id
 
+    ! Configuration option retrieved from the config object
+    integer(kind=i_def) :: operators
+
     if ( LPROF ) call start_timing( id, 'tl_runge_kutta_timestep' )
 
+    operators = config%transport%operators()
     cast_dt = real(model_clock%get_seconds_per_step(), r_def)
 
     qr => get_qr_fe(config)
@@ -539,9 +546,14 @@ contains
 
   !=============================================================================
   !>@details Finalises allocatable arrays in module scope
-  subroutine tl_rk_alg_final()
+  !> @param[in] config  Application namelist configuration object
+  subroutine tl_rk_alg_final(config)
 
     implicit none
+
+    type(config_type), intent(in) :: config
+
+    call gungho_transport_control_alg_final(config)
 
     if (allocated(ls_state))       deallocate(ls_state)
     if (allocated(ls_state_n))     deallocate(ls_state_n)

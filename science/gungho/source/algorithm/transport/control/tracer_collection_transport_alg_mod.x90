@@ -237,8 +237,8 @@ contains
         coarse_mesh => mesh_collection%get_mesh(aerosol_mesh_name)
         coarse_fs => function_space_collection%get_fs(                         &
             coarse_mesh,                                                       &
-            get_element_order_h_transport(),                                   &
-            get_element_order_v_transport(),                                   &
+            get_element_order_h_transport(transport_controller%get_config()),  &
+            get_element_order_v_transport(transport_controller%get_config()),  &
             single_field_in%which_function_space()                             &
         )
         call coarse_field_in%initialise(coarse_fs)

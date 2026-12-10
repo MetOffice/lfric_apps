@@ -44,17 +44,16 @@ module swe_transport_control_alg_mod
                                                momentum_form_vector_invariant
   use timing_mod,                        only: start_timing, stop_timing, &
                                                tik, LPROF
-  use transport_config_mod,              only: cheap_update
   use transport_controller_mod,          only: transport_controller_type
   use transport_metadata_mod,            only: transport_metadata_type
-  use transport_metadata_collection_mod, only: transport_metadata_collection_type
+  use transport_metadata_collection_mod, only: init_transport_metadata_collection, &
+                                               final_transport_metadata_collection, &
+                                               get_transport_metadata
   use vorticity_advection_kernel_mod,    only: vorticity_advection_kernel_type
 
   implicit none
 
   private
-
-  type(transport_metadata_collection_type) :: transport_metadata_collection
 
   ! Contained suroutines
   public :: swe_transport_control_alg_init
@@ -67,64 +66,14 @@ contains
   !=============================================================================
   !> @brief Create all the initialisation structures required for transport in
   !!        the shallow water model.
-  !> @params[in] mesh_id   The ID of the mesh to initialise on
-  subroutine swe_transport_control_alg_init(mesh)
-
-    use transport_config_mod,         only: profile_size,            &
-                                            field_names,             &
-                                            equation_form,           &
-                                            scheme,                  &
-                                            splitting,               &
-                                            horizontal_method,       &
-                                            vertical_method,         &
-                                            enforce_min_value,       &
-                                            min_value,               &
-                                            log_space,               &
-                                            reversible,              &
-                                            horizontal_monotone,     &
-                                            vertical_monotone,       &
-                                            vertical_monotone_order, &
-                                            special_edges_monotone,  &
-                                            ffsl_splitting,          &
-                                            ffsl_vertical_order
+  !> @param[in] config   Application namelist configuration object
+  subroutine swe_transport_control_alg_init(config)
 
     implicit none
 
-    type(mesh_type), intent(in) :: mesh
+    type(config_type), intent(in) :: config
 
-    integer(kind=i_def) :: i
-
-    type(transport_metadata_type) :: transport_metadata
-
-    ! Set up metadata field collection
-    transport_metadata_collection = transport_metadata_collection_type()
-
-    ! Set up profiles using namelist entries
-    do i = 1, profile_size
-
-      write(log_scratch_space,'(3A)') 'Setting up ',trim(field_names(i)),' transport metadata'
-      call log_event(log_scratch_space, LOG_LEVEL_INFO)
-
-      transport_metadata = transport_metadata_type( field_names(i),             &
-                                                    equation_form(i),           &
-                                                    splitting(i),               &
-                                                    scheme(i),                  &
-                                                    horizontal_method(i),       &
-                                                    vertical_method(i),         &
-                                                    horizontal_monotone(i),     &
-                                                    vertical_monotone(i),       &
-                                                    vertical_monotone_order(i), &
-                                                    special_edges_monotone(i),  &
-                                                    enforce_min_value(i),       &
-                                                    min_value(i),               &
-                                                    log_space(i),               &
-                                                    reversible(i),              &
-                                                    ffsl_splitting(i),          &
-                                                    ffsl_vertical_order(i) )
-
-      call transport_metadata_collection%set_transport_metadata(transport_metadata)
-
-    end do
+    call init_transport_metadata_collection(config)
 
   end subroutine swe_transport_control_alg_init
 
@@ -228,10 +177,10 @@ contains
 
     ! Determine aspects relating to cheap update steps -------------------------
     ! Check whether it is a cheap update step
-    cheap_update_step = (cheap_update .and. outer > 1)
+    cheap_update_step = (config%transport%cheap_update() .and. outer > 1)
 
     call wind_for_adv%initialise( wind_n%get_function_space() )
-    if (cheap_update .AND. outer > 2 .AND. present(wind_prev) ) then
+    if (config%transport%cheap_update() .AND. outer > 2 .AND. present(wind_prev) ) then
       ! Use previous wind in the advecting wind calculation
       call invoke( setval_X(wind_for_adv, wind_prev) )
     else
@@ -259,7 +208,7 @@ contains
     ! ------------------------------------------------------------------------ !
     ! Transport geopotential
     call log_event( "Transporting geopotential...", LOG_LEVEL_INFO)
-    transport_metadata => transport_metadata_collection%get_transport_metadata('geopot')
+    transport_metadata => get_transport_metadata(config, 'geopot')
     call transport_field(                                                      &
             geopot_np1, geopot, transport_controller, transport_metadata       &
     )
@@ -274,7 +223,7 @@ contains
       call buoyancy_np1%initialise(vector_space = buoyancy%get_function_space())
 
       call log_event( "Transporting buoyancy...", LOG_LEVEL_INFO)
-      transport_metadata => transport_metadata_collection%get_transport_metadata('buoyancy')
+      transport_metadata => get_transport_metadata(config, 'buoyancy')
       call transport_field(                                                    &
               buoyancy_np1, buoyancy, transport_controller, transport_metadata &
       )
@@ -324,7 +273,7 @@ contains
 
       ! Calculate q*phi
       call invoke( X_times_Y(q_geopot,q,geopot) )
-      transport_metadata => transport_metadata_collection%get_transport_metadata('q')
+      transport_metadata => get_transport_metadata(config, 'q')
       call transport_field(                                                    &
               q_np1, q_geopot, transport_controller, transport_metadata        &
       )
@@ -345,7 +294,7 @@ contains
     case(momentum_form_momentum)
 
       call log_event( "Transporting wind...", LOG_LEVEL_INFO)
-      transport_metadata => transport_metadata_collection%get_transport_metadata('wind')
+      transport_metadata => get_transport_metadata(config, 'wind')
       call wind_transport_alg(                                                 &
               advection_inc%vector(isw_u), wind,                               &
               transport_controller, transport_metadata                         &
@@ -360,7 +309,7 @@ contains
     end select    ! momentum_form
 
     ! If cheap update we need to add the previous iteration state increments
-    if ( cheap_update .AND. outer > 1) then
+    if ( config%transport%cheap_update() .AND. outer > 1) then
       ! Add the previous iteration state increments for geopotential, u and buoyancy
       ! On the second outer iteration we have
       ! advection_inc = dt increment(field,(wind_np1-wind_n)/2)
@@ -449,7 +398,7 @@ contains
     ! ------------------------------------------------------------------------ !
     ! Transport tracer_const
     call log_event( "Transporting constant tracer...", LOG_LEVEL_INFO)
-    transport_metadata => transport_metadata_collection%get_transport_metadata('tracer_const')
+    transport_metadata => get_transport_metadata(config, 'tracer_const')
     ! Form of transport equation
     select case ( transport_metadata%get_equation_form() )
     case ( equation_form_conservative )
@@ -476,7 +425,7 @@ contains
     ! ------------------------------------------------------------------------ !
     ! Transport tracer_pv
     call log_event( "Transporting tracer PV...", LOG_LEVEL_INFO)
-    transport_metadata => transport_metadata_collection%get_transport_metadata('tracer_pv')
+    transport_metadata => get_transport_metadata(config, 'tracer_pv')
     ! Form of transport equation
     select case ( transport_metadata%get_equation_form() )
     case ( equation_form_conservative )
@@ -503,7 +452,7 @@ contains
     ! ------------------------------------------------------------------------ !
     ! Transport tracer_step
     call log_event( "Transporting step function tracer...", LOG_LEVEL_INFO)
-    transport_metadata => transport_metadata_collection%get_transport_metadata('tracer_step')
+    transport_metadata => get_transport_metadata(config, 'tracer_step')
     ! Form of transport equation
     select case ( transport_metadata%get_equation_form() )
     case ( equation_form_conservative )
@@ -536,13 +485,14 @@ contains
 
   !=============================================================================
   !> @brief Calls finalising routines for shallow water transport.
-  subroutine swe_transport_control_alg_final()
-
-    use split_transport_utils_mod,        only: finalise_split_transport_utils
+  !> @param[in] config   Application namelist configuration object
+  subroutine swe_transport_control_alg_final(config)
 
     implicit none
 
-    call finalise_split_transport_utils()
+    type(config_type), intent(in) :: config
+
+    call final_transport_metadata_collection(config)
 
   end subroutine swe_transport_control_alg_final
 

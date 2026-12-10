@@ -6,6 +6,7 @@
 !> @brief Initialises and finalises the linear model numerical schemes.
 module linear_model_mod
 
+  use config_mod,                 only : config_type
   use constants_mod,              only : i_def
   use field_array_mod,            only : field_array_type
   use field_mod,                  only : field_type
@@ -102,7 +103,7 @@ contains
       case( method_rk )             ! RK
         ! Initialise and output initial conditions for first timestep
 
-        call tl_rk_alg_init(mesh, u, rho, theta, exner, &
+        call tl_rk_alg_init(modeldb%config, mesh, u, rho, theta, exner, &
                             ls_u, ls_rho, ls_theta, ls_exner)
 
       case default
@@ -113,12 +114,15 @@ contains
   end subroutine initialise_linear_model
 
   !> @brief Finalises the remaining infrastructure and constants used by the linear model
-  subroutine finalise_linear_model
+  !> @param[in] config  Application namelist configuration object
+  subroutine finalise_linear_model(config)
 
     implicit none
 
-    if ( method == method_rk )            call tl_rk_alg_final()
-    if ( method == method_semi_implicit ) call tl_semi_implicit_alg_final()
+    type(config_type), intent(in) :: config
+
+    if ( method == method_rk )            call tl_rk_alg_final(config)
+    if ( method == method_semi_implicit ) call tl_semi_implicit_alg_final(config)
 
   end subroutine finalise_linear_model
 

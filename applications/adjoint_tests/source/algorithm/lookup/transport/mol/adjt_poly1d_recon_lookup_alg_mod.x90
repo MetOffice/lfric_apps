@@ -13,7 +13,6 @@ module adjt_poly1d_recon_lookup_alg_mod
   use function_space_collection_mod,        only : function_space_collection
   use finite_element_config_mod,            only : element_order_h, &
                                                    element_order_v
-  use transport_config_mod,                 only : fv_horizontal_order
   use transport_constants_mod,              only : get_hori_wt_mol_coeffs
   use r_tran_field_mod,                     only : r_tran_field_type
   use mesh_mod,                             only : mesh_type
@@ -88,9 +87,13 @@ module adjt_poly1d_recon_lookup_alg_mod
     real(kind=r_tran)                   :: machine_tol
     real(kind=r_tran)                   :: relative_diff
 
+    ! Configuration option retrieved from the config object
+    integer(kind=i_def)                 :: fv_horizontal_order
+
     nullify(coeff, lookup_poly1d, lookup_poly1d_field, num_sets_poly1d_field, &
             vector_space_wtheta_ptr, vector_space_wt_md_ptr)
 
+    fv_horizontal_order = config%transport%fv_horizontal_order()
     stencil_size = fv_horizontal_order + 1
     ndata = 4*stencil_size
     coeff => get_hori_wt_mol_coeffs(config, mesh)

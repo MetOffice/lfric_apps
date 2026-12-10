@@ -356,7 +356,7 @@ module tl_test_timesteps_alg_mod
           call moist_dyn_factors_alg( ls_moist_dyn, ls_mr )
         endif
 
-        call finalise_linear_model()
+        call finalise_linear_model( modeldb%config )
         call initialise_linear_model( mesh,  &
                                       modeldb )
 
@@ -365,7 +365,7 @@ module tl_test_timesteps_alg_mod
                           modeldb,    &
                           model_clock )
 
-        call finalise_linear_model()
+        call finalise_linear_model( modeldb%config )
 
 
         call invoke( setval_X( p_u, u ),         &

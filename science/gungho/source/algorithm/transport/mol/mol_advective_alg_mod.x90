@@ -29,7 +29,6 @@ module mol_advective_alg_mod
   ! Configuration
   use base_mesh_config_mod,           only: topology
   use boundaries_config_mod,          only: limited_area, transport_boundary_depth
-  use transport_config_mod,           only: runge_kutta_method
 
   implicit none
 
@@ -112,7 +111,8 @@ contains
     call field%copy_field_properties(field_np1)
     call invoke( setval_X(field_np1, field) )
 
-    call get_rk_transport_weights(nstage, rk_weights, runge_kutta_method)
+    call get_rk_transport_weights(nstage, rk_weights,                          &
+                                  config%transport%runge_kutta_method())
     allocate( rk_field(nstage) )
 
     do stage = 1, nstage

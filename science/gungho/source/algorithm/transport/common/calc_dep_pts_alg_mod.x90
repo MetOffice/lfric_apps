@@ -54,9 +54,7 @@ module calc_dep_pts_alg_mod
                                                vertical_limit_boundary,        &
                                                vertical_limit_exponential,     &
                                                vertical_sorting
-  use transport_config_mod,              only: dep_pt_stencil_extent,   &
-                                               calculate_detj,          &
-                                               calculate_detj_averaged, &
+  use transport_config_mod,              only: calculate_detj_averaged,        &
                                                calculate_detj_upwind
 
   ! Other algorithms
@@ -161,10 +159,13 @@ contains
     ! Internal variables
     real(kind=r_tran)       :: max_hori_dep, min_hori_dep
     logical(kind=l_def)     :: cap_dep_points
+    integer(kind=i_def)     :: dep_pt_stencil_extent
     type(r_tran_field_type) :: wind_adv
     type(r_tran_field_type) :: dep_wind
     type(r_tran_field_type) :: dep_wind_np1
     integer(tik)            :: id
+
+    dep_pt_stencil_extent = config%transport%dep_pt_stencil_extent()
 
     ! Get function space, mesh, and Det(J) at W3
     w2_fs  => wind_n%get_function_space()
@@ -612,6 +613,11 @@ contains
     ! Element orders
     integer( kind=i_def ) :: element_order_h
     integer( kind=i_def ) :: element_order_v
+
+    ! Configuration option retrieved from the config object
+    integer( kind=i_def ) :: calculate_detj
+
+    calculate_detj = config%transport%calculate_detj()
 
     ! Get mesh
     mesh =>  advecting_wind%get_mesh()

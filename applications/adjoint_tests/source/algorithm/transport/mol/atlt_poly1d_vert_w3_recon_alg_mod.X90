@@ -19,10 +19,9 @@ module atlt_poly1d_vert_w3_recon_alg_mod
                                                 LOG_LEVEL_DEBUG, &
                                                 LOG_LEVEL_INFO,  &
                                                 log_scratch_space
-  use transport_config_mod,              only : fv_vertical_order
   use transport_constants_mod,           only : get_vert_w3_mol_coeffs, &
                                                 get_reversible_vert_w3_mol_coeffs
-  use transport_metadata_collection_mod, only : transport_metadata_collection
+  use transport_metadata_collection_mod, only : get_transport_metadata
   use transport_metadata_mod,            only : transport_metadata_type
 
   implicit none
@@ -92,8 +91,10 @@ module atlt_poly1d_vert_w3_recon_alg_mod
     integer(kind=i_def)                    :: mesh_id
     integer(kind=i_def)                    :: nlayers
     logical(kind=l_def)                    :: reversible
+    integer(kind=i_def)                    :: fv_vertical_order
 
-    transport_metadata => transport_metadata_collection%get_transport_metadata('density')
+    transport_metadata => get_transport_metadata(config, 'density')
+    fv_vertical_order = config%transport%fv_vertical_order()
     reversible = ( transport_metadata%get_reversible() )
     logspace = transport_metadata%get_log_space()
     mesh_id = mesh%get_id()

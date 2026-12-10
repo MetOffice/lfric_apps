@@ -341,7 +341,7 @@ contains
     call finalise_model( modeldb )
 
     ! Linear model configuration finalisation
-    call finalise_linear_model()
+    call finalise_linear_model( modeldb%config )
     call finalise_adjoint_model(atl_si_timestep)
 
     ! Destroy the fields stored in the modeldb model_data

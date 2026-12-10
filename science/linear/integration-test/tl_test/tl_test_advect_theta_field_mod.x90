@@ -35,7 +35,7 @@ module tl_test_advect_theta_field_mod
   use tl_transport_field_mod,         only: tl_transport_field
   use transport_metadata_mod,         only: transport_metadata_type
   use transport_metadata_collection_mod, &
-                                      only: transport_metadata_collection
+                                      only: get_transport_metadata
   use tl_test_convergence_rate_check, only: convergence_rate_check
 
   implicit none
@@ -140,12 +140,12 @@ module tl_test_advect_theta_field_mod
       function_space_collection%get_fs(mesh, element_order_h, element_order_v, Wtheta) )
 
     ! Init stuff
-    call gungho_transport_control_alg_init(mesh)
+    call gungho_transport_control_alg_init(modeldb%config, mesh)
     call tl_transport_controller%initialise( modeldb%config, modeldb%clock,    &
                                              stepper_siqn, n_rho,              &
                                              ls_rho, n_u, n_u, ls_u, ls_u )
 
-    transport_metadata => transport_metadata_collection%get_transport_metadata('potential_temperature')
+    transport_metadata => get_transport_metadata(modeldb%config, 'potential_temperature')
 
     ! Taylor Remainder Convergence Test
     call invoke( assign_field_random_kernel_type( random_u, 1.0_r_def ),     &

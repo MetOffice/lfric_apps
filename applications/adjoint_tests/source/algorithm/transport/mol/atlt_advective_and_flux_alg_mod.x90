@@ -23,7 +23,7 @@ module atlt_advective_and_flux_alg_mod
                                                   element_order_v
   use fs_continuity_mod,                   only : W2, W3
   use function_space_collection_mod,       only : function_space_collection
-  use transport_metadata_collection_mod,   only : transport_metadata_collection
+  use transport_metadata_collection_mod,   only : get_transport_metadata
   use transport_metadata_mod,              only : transport_metadata_type
   use transport_enumerated_types_mod,      only : direction_3d
 
@@ -108,7 +108,7 @@ module atlt_advective_and_flux_alg_mod
     real(kind=r_def)            :: relative_diff
 
     direction = direction_3d
-    transport_metadata => transport_metadata_collection%get_transport_metadata('density')
+    transport_metadata => get_transport_metadata(config, 'density')
     final_rk_stage = .true.
 
     ! Determining time constants

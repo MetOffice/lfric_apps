@@ -39,7 +39,6 @@ module tl_si_timestep_alg_mod
   use timestepping_config_mod,     only: alpha,                                &
                                          outer_iterations, inner_iterations_si,&
                                          spinup_alpha
-  use transport_config_mod,        only: use_density_predictor
   use derived_config_mod,          only: bundle_size
   use boundaries_config_mod,       only: limited_area
   use sci_fem_constants_mod,       only: get_mass_matrix_fe,       &
@@ -75,7 +74,8 @@ module tl_si_timestep_alg_mod
   use tl_rhs_alg_mod,              only: tl_rhs_alg
   use gungho_transport_control_alg_mod, &
                                    only: gungho_transport_control_alg_init, &
-                                         gungho_transport_control_alg
+                                         gungho_transport_control_alg,      &
+                                         gungho_transport_control_alg_final
 
   use tl_transport_control_alg_mod, &
                                    only: tl_transport_control_alg
@@ -346,7 +346,7 @@ contains
     !--------------------------------------------------------------------
     if (full_init) then
       call create_si_operators( config, mesh, clock, stepper_siqn )
-      call gungho_transport_control_alg_init( mesh )
+      call gungho_transport_control_alg_init( config, mesh )
       call semi_implicit_solver_alg_init( config, state, stepper_siqn )
     end if
 
@@ -754,7 +754,7 @@ contains
       call mass_matrix_solver_alg( modeldb%config,        &
                                    advected_state(igh_u), &
                                    rhs_n(igh_u) )
-      if ( use_density_predictor ) then
+      if ( modeldb%config%transport%use_density_predictor() ) then
         call log_event('T.L. si timestep: transport with density predictor not yet implemented', &
                        LOG_LEVEL_ERROR)
       end if
@@ -1008,10 +1008,14 @@ contains
 
   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
   !> @brief Release all claimed resources once completed.
-  subroutine tl_semi_implicit_alg_final()
+  !> @param[in] config  Application namelist configuration object
+  subroutine tl_semi_implicit_alg_final(config)
 
     implicit none
 
+    type(config_type), intent(in) :: config
+
+    call gungho_transport_control_alg_final(config)
     call semi_implicit_solver_alg_final()
 
     call final_si_operators()

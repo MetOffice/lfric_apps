@@ -23,7 +23,7 @@ module atlt_wt_advective_update_alg_mod
                                                   LOG_LEVEL_INFO,  &
                                                   LOG_LEVEL_DEBUG, &
                                                   log_scratch_space
-  use transport_metadata_collection_mod,   only : transport_metadata_collection
+  use transport_metadata_collection_mod,   only : get_transport_metadata
   use transport_metadata_mod,              only : transport_metadata_type
   use transport_enumerated_types_mod,      only : direction_3d
   use transport_enumerated_types_mod,      only : direction_3d, &
@@ -110,7 +110,7 @@ module atlt_wt_advective_update_alg_mod
     end if
 
     direction = direction_3d
-    transport_metadata => transport_metadata_collection%get_transport_metadata('density')
+    transport_metadata => get_transport_metadata(config, 'density')
     final_rk_stage = .false.
 
     ! Initialising fields
@@ -274,7 +274,7 @@ module atlt_wt_advective_update_alg_mod
     real(kind=r_def)            :: machine_tol
     real(kind=r_def)            :: relative_diff
 
-    transport_metadata => transport_metadata_collection%get_transport_metadata('density')
+    transport_metadata => get_transport_metadata(config, 'density')
 
     vector_space_w2h_ptr => function_space_collection%get_fs(                &
         mesh, element_order_h, element_order_v, W2h                          &
@@ -403,7 +403,7 @@ module atlt_wt_advective_update_alg_mod
     real(kind=r_def)            :: relative_diff
 
     final_rk_stage = .false.
-    transport_metadata => transport_metadata_collection%get_transport_metadata('density')
+    transport_metadata => get_transport_metadata(config, 'density')
 
     vector_space_w2v_ptr => function_space_collection%get_fs(                &
         mesh, element_order_h, element_order_v, W2v                          &

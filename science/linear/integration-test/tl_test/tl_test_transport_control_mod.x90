@@ -159,7 +159,7 @@ module tl_test_transport_control_mod
                  setval_X(ls_state(igh_p), ls_exner ), &
                  setval_X(ls_advected_u, ls_u ) )
 
-    call gungho_transport_control_alg_init( mesh )
+    call gungho_transport_control_alg_init( modeldb%config, mesh )
 
     ! Perturbation
     call prognostic_fields%get_field('u', u)

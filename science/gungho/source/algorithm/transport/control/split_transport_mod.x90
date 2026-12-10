@@ -296,13 +296,15 @@ contains
     ! Information may need storing for later
     select case ( transport_metadata%get_equation_form() )
     case ( equation_form_conservative )
-      call calculate_null_flux(flux, field_np1, direction)
+      call calculate_null_flux(transport_controller%get_config(), flux,        &
+                               field_np1, direction)
       call end_of_conservative_step_alg(                                       &
               field_np1, field_n, flux, flux_precomputations,                  &
               transport_counter, transport_metadata                            &
       )
     case ( equation_form_consistent )
-      call calculate_null_flux(flux, field_np1, direction)
+      call calculate_null_flux(transport_controller%get_config(), flux,        &
+                               field_np1, direction)
       call end_of_consistent_step_alg(                                         &
               field_np1, field_n, flux, flux_precomputations,                  &
               transport_counter, transport_metadata                            &
@@ -319,12 +321,14 @@ contains
   !> @details The Null Transport option still needs to store a flux containing
   !!          zero values. This small routine sets up this flux and ensures that
   !!          it is of the correct direction.
+  !> @param[in]     config     Application namelist configuration object
   !> @param[in,out] flux       The zero mass flux to be computed
   !> @param[in]     field_np1  Field at the end of this step. Used to extract
   !!                           the appropriate mesh for the transport.
   !> @
-  subroutine calculate_null_flux(flux, field_np1, direction)
+  subroutine calculate_null_flux(config, flux, field_np1, direction)
 
+    use config_mod,                    only: config_type
     use extrusion_mod,                 only: SHIFTED
     use mesh_mod,                      only: mesh_type
     use mesh_collection_mod,           only: mesh_collection
@@ -337,6 +341,7 @@ contains
     implicit none
 
     ! Arguments
+    type(config_type),       intent(in)    :: config
     type(r_tran_field_type), intent(inout) :: flux
     type(r_tran_field_type), intent(in)    :: field_np1
     integer(kind=i_def),     intent(in)    :: direction
@@ -360,8 +365,8 @@ contains
       call log_event('Direction for flux is not recognised', LOG_LEVEL_ERROR)
     end select
 
-    k_h = get_element_order_h_transport()
-    k_v = get_element_order_v_transport()
+    k_h = get_element_order_h_transport(config)
+    k_v = get_element_order_v_transport(config)
 
     ! For transport of Wtheta variable, need shifted mesh
     prime_extrusion_mesh => field_np1%get_mesh()

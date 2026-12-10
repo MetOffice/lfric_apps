@@ -60,9 +60,7 @@ module horizontal_sl_advective_alg_mod
                                               transport_overwrite_freq_all
   use departure_points_config_mod,      only: share_stencil_extent
   use transport_config_mod,             only:                                  &
-                                          panel_edge_treatment,                &
-                                          panel_edge_treatment_extended_mesh,  &
-                                          ffsl_unity_3d
+                                          panel_edge_treatment_extended_mesh
    use fs_continuity_mod,               only: W2H
 
   implicit none
@@ -138,12 +136,19 @@ module horizontal_sl_advective_alg_mod
 
     type(config_type), pointer :: config
 
+    ! Configuration options retrieved from the config object
+    integer(kind=i_def) :: panel_edge_treatment
+    logical(kind=l_def) :: ffsl_unity_3d
+
     if ( LPROF ) call start_timing( id, 'transport.sl_horizontal' )
 
     ! Get mesh ID and panel ID
     config  => transport_controller%get_config()
     mesh    => field_n%get_mesh()
     mesh_id =  mesh%get_id()
+
+    panel_edge_treatment = config%transport%panel_edge_treatment()
+    ffsl_unity_3d = config%transport%ffsl_unity_3d()
 
 
     is_cubed_sphere = (                                                  &

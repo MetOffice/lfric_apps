@@ -7,6 +7,7 @@
 module adj_wind_precomputations_alg_mod
 
   use adj_split_w2_field_kernel_mod,  only : adj_split_w2_field_kernel_type
+  use config_mod,                     only : config_type
   use constants_mod,                  only : i_def, r_tran
   use integer_field_mod,              only : integer_field_type
   use log_mod,                        only : log_event, LOG_LEVEL_ERROR
@@ -63,12 +64,15 @@ module adj_wind_precomputations_alg_mod
     type(r_tran_field_type),                 pointer :: wind_pc_3d
     type(integer_field_type),                pointer :: face_selector_ew
     type(integer_field_type),                pointer :: face_selector_ns
+    type(config_type),                       pointer :: config
 
     ! ------------------------------------------------------------------------ !
     ! Set mesh IDs and indices
     ! ------------------------------------------------------------------------ !
 
-    if (use_shifted_mesh()) then
+    config => wind_pc%get_config()
+
+    if (use_shifted_mesh(config)) then
       call log_event("adj_wind_pc_init: shifted mesh computations not yet implemented.", LOG_LEVEL_ERROR)
 
     else

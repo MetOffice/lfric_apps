@@ -37,12 +37,7 @@ module reconstruct_w3_field_alg_mod
   use poly2d_reconstruction_kernel_mod, &
                                       only: poly2d_reconstruction_kernel_type
   use remap_on_extended_mesh_alg_mod, only: remap_on_extended_mesh
-  use transport_config_mod,           only: operators,                         &
-                                            fv_horizontal_order,               &
-                                            fv_vertical_order,                 &
-                                            operators_fv,                      &
-                                            oned_reconstruction,               &
-                                            panel_edge_treatment,              &
+  use transport_config_mod,           only: operators_fv,                      &
                                             panel_edge_treatment_none
   use transport_constants_mod,        only: get_element_order_h_transport, &
                                             get_element_order_v_transport
@@ -112,8 +107,8 @@ contains
 
     mesh => field_new%get_mesh()
 
-    k_h = get_element_order_h_transport()
-    k_v = get_element_order_v_transport()
+    k_h = get_element_order_h_transport(config)
+    k_v = get_element_order_v_transport(config)
 
     select case ( direction )
       case ( direction_3d )
@@ -184,7 +179,16 @@ contains
     integer(kind=i_def) :: remap_depth
     integer(tik)        :: id
 
+    ! Configuration options retrieved from the config object
+    integer(kind=i_def) :: fv_horizontal_order
+    integer(kind=i_def) :: panel_edge_treatment
+    logical(kind=l_def) :: oned_reconstruction
+
     if ( LPROF ) call start_timing( id, 'mol.w3_hori_recon' )
+
+    fv_horizontal_order = config%transport%fv_horizontal_order()
+    panel_edge_treatment = config%transport%panel_edge_treatment()
+    oned_reconstruction = config%transport%oned_reconstruction()
 
     mesh => field_new%get_mesh()
     mesh_id = mesh%get_id()
@@ -280,7 +284,12 @@ contains
     integer(kind=i_def)              :: monotonicity
     integer(tik)                     :: id
 
+    ! Configuration option retrieved from the config object
+    integer(kind=i_def)              :: fv_vertical_order
+
     if ( LPROF ) call start_timing( id, 'mol.w3_vert_recon' )
+
+    fv_vertical_order = config%transport%fv_vertical_order()
 
     reversible = ( transport_metadata%get_reversible() .and. final_rk_stage )
     logspace = transport_metadata%get_log_space()

@@ -62,7 +62,8 @@ module tr_bdf2_timestep_alg_mod
   use fast_physics_alg_mod,       only: fast_physics
   use gungho_transport_control_alg_mod,                                        &
                                   only: gungho_transport_control_alg_init,     &
-                                        gungho_transport_control_alg
+                                        gungho_transport_control_alg,          &
+                                        gungho_transport_control_alg_final
   use lam_rhs_alg_mod,            only: calc_rhs_lbc,                          &
                                         apply_mask_rhs
 
@@ -564,7 +565,7 @@ contains
     end if
 
     if (use_wavedynamics) then
-      call gungho_transport_control_alg_init(mesh)
+      call gungho_transport_control_alg_init(config, mesh)
 
       ! Construct semi-implicit solver
       call semi_implicit_solver_alg_init(self%config, self%state, stepper_tr)
@@ -1514,7 +1515,7 @@ contains
 
     if (transport_ageofair) then
       call pos_tracer_last_outer%get_field('ageofair', ageofair)
-      call ageofair_update(ageofair, model_clock)
+      call ageofair_update(self%config, ageofair, model_clock)
     end if
 
     !---------------------------------------------------------------------------
@@ -1630,6 +1631,7 @@ contains
 
     class(tr_bdf2_timestep_type), intent(inout) :: self
 
+    call gungho_transport_control_alg_final(self%config)
     call semi_implicit_solver_alg_final()
     call final_si_operators()
 

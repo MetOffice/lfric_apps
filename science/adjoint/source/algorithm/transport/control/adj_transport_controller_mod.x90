@@ -9,6 +9,7 @@ module adj_transport_controller_mod
 
   use adj_copy_field_mod,            only: adj_copy_field
   use adj_substep_transport_alg_mod, only: adj_substep_transport_alg
+  use config_mod,                    only: config_type
   use constants_mod,                 only: i_def, r_tran, l_def
   use dycore_constants_mod,          only: stepper_siqn, stepper_tr, &
                                            stepper_bdf2, stepper_rk, gamma
@@ -61,10 +62,7 @@ module adj_transport_controller_mod
                                                wind_n_rdef,          &
                                                wind_np1_rdef )
 
-    use transport_config_mod,           only: ffsl_unity_3d,                   &
-                                              adjust_vhv_wind,                 &
-                                              substep_transport,               &
-                                              substep_transport_two,           &
+    use transport_config_mod,           only: substep_transport_two,           &
                                               substep_transport_four
 
     implicit none
@@ -85,6 +83,17 @@ module adj_transport_controller_mod
     logical(kind=l_def)                             :: cheap_update_step
     type(r_tran_field_type),                pointer :: wind_n_rtran
     type(r_tran_field_type),                pointer :: wind_np1_rtran
+
+    ! Configuration options retrieved from the config object
+    type(config_type),                      pointer :: config
+    logical(kind=l_def)                             :: ffsl_unity_3d
+    logical(kind=l_def)                             :: adjust_vhv_wind
+    integer(kind=i_def)                             :: substep_transport
+
+    config => transport_controller%get_config()
+    ffsl_unity_3d = config%transport%ffsl_unity_3d()
+    adjust_vhv_wind = config%transport%adjust_vhv_wind()
+    substep_transport = config%transport%substep_transport()
 
     ! Determine time increment for this step, based on the stepper
     select case (stepper)
@@ -121,7 +130,8 @@ module adj_transport_controller_mod
     ! with the error guarding above. Currently this routine should do nothing
     ! to the active fields and only produce an error if the wrong configuration is used.
     transporting_wind => transport_controller%get_transporting_wind()
-    call adj_substep_transport_alg( num_substeps,      &
+    call adj_substep_transport_alg( config,            &
+                                    num_substeps,      &
                                     transporting_wind, &
                                     dt_rtran )
 

@@ -7,11 +7,15 @@
 !> @brief Contains utility routines relating to split transport schemes
 module split_transport_utils_mod
 
+  use config_mod,                     only: config_type
   use constants_mod,                  only: i_def, l_def, r_tran, str_def
   use log_mod,                        only: log_event,                         &
                                             log_scratch_space,                 &
                                             LOG_LEVEL_ERROR
   use fs_continuity_mod,              only: W2, W2H, W2V
+  use transport_metadata_collection_mod,                                       &
+                                      only: transport_metadata_collection_type,&
+                                            get_transport_metadata_collection
   use transport_enumerated_types_mod, only: direction_h,                       &
                                             direction_v,                       &
                                             direction_3d,                      &
@@ -28,17 +32,9 @@ module split_transport_utils_mod
 
   private
 
-  ! Index of the configuration relating to the designated *dry* reference field
-  ! TODO: in future this could be stored in modeldb
-  integer(kind=i_def), allocatable :: dry_config_index
-
-  ! List of indices of the unique split step fractions
-  ! TODO: in future this could be stored in modeldb
-  integer(kind=i_def), allocatable :: fraction_idxs(:)
-
-  ! Whether the shifted mesh is needed for transport of Wtheta variables
-  ! TODO: in future this could be stored in modeldb
-  logical(kind=l_def), allocatable :: need_shifted_mesh
+  ! The index of the designated dry reference field, the list of unique split
+  ! step fractions and whether the shifted mesh is needed are all stored in the
+  ! transport metadata collection belonging to the config object
 
   public :: get_dry_config
   public :: get_fraction_idx
@@ -54,8 +50,7 @@ module split_transport_utils_mod
   public :: get_next_step_hori
   public :: get_first_hori_step
 
-  public :: finalise_split_transport_utils
-
+  private :: get_fraction_idxs
   private :: compute_fraction_idxs
   private :: splitting_error_message
 
@@ -65,61 +60,41 @@ contains
 ! CONFIGURATION UTILITIES
 ! ============================================================================ !
   !> @brief Finds the configuration index of the designated dry reference field
-  !> @result dry_config_out  The configuration index of the dry reference field
-  ! TODO: in future this should take modeldb as an argument
-  function get_dry_config() result(dry_config_out)
-
-    use transport_config_mod, only: field_names, profile_size, dry_field_name
+  !> @param[in] config           Application namelist configuration object
+  !> @result    dry_config_out   The config index of the dry reference field
+  function get_dry_config(config) result(dry_config_out)
 
     implicit none
 
-    ! Internal arguments
-    integer(kind=i_def) :: config, dry_config_out
-    logical(kind=l_def) :: found_dry_config
+    type(config_type), intent(in) :: config
 
-    if (.not. allocated(dry_config_index)) then
-      found_dry_config = .false.
-      allocate(dry_config_index)
-      ! Need to find dry config
-      do config = 1, profile_size
-        if ( trim(field_names(config)) == trim(dry_field_name) ) then
-          found_dry_config = .true.
-          dry_config_index = config
-          exit
-        end if
-      end do
+    integer(kind=i_def) :: dry_config_out
+    type(transport_metadata_collection_type), pointer :: collection
 
-      if (.not. found_dry_config) then
-        write(log_scratch_space, '(2A)') &
-          'transport_utils: Cannot find config for ', trim(dry_field_name)
-        call log_event(log_scratch_space, LOG_LEVEL_ERROR)
-      end if
-    end if
-
-    ! Return index of dry config
-    dry_config_out = dry_config_index
+    collection => get_transport_metadata_collection(config)
+    dry_config_out = collection%get_dry_config_index()
 
   end function get_dry_config
 
   !> @brief Finds the index for a particular splitting/step
+  !> @param[in] config     Application namelist configuration object
   !> @param[in] splitting  Enumerator for particular splitting
   !> @param[in] step       Index of the splitting step
   !> @result    idx        The index of the splitting
-  function get_fraction_idx(splitting, step) result(idx)
+  function get_fraction_idx(config, splitting, step) result(idx)
 
     implicit none
 
     ! Arguments
+    type(config_type),   intent(in) :: config
     integer(kind=i_def), intent(in) :: splitting
     integer(kind=i_def), intent(in) :: step
 
     ! Internal variables
-    integer(kind=i_def) :: i, idx, frac
+    integer(kind=i_def)              :: i, idx, frac
+    integer(kind=i_def), allocatable :: fraction_idxs(:)
 
-    ! Set up list of splitting indices if this is not already done
-    if (.not. allocated(fraction_idxs)) then
-      call compute_fraction_idxs()
-    end if
+    fraction_idxs = get_fraction_idxs(config)
 
     ! Get splitting fraction
     frac = get_splitting_fraction(splitting, step)
@@ -143,22 +118,22 @@ contains
   end function get_fraction_idx
 
   !> @brief Finds the split-step fraction given its unique index
+  !> @param[in] config     Application namelist configuration object
   !> @param[in] idx        The index of the fraction in the list
   !> @result    fraction   The denominator for this step
-  function get_fraction_from_idx(idx) result(frac)
+  function get_fraction_from_idx(config, idx) result(frac)
 
     implicit none
 
     ! Arguments
+    type(config_type),   intent(in) :: config
     integer(kind=i_def), intent(in) :: idx
 
     ! Internal variables
-    integer(kind=i_def) :: frac
+    integer(kind=i_def)              :: frac
+    integer(kind=i_def), allocatable :: fraction_idxs(:)
 
-    ! Set up list of splitting indices if this is not already done
-    if (.not. allocated(fraction_idxs)) then
-      call compute_fraction_idxs()
-    end if
+    fraction_idxs = get_fraction_idxs(config)
 
     ! Get splitting fraction
     frac = fraction_idxs(idx)
@@ -166,40 +141,34 @@ contains
   end function get_fraction_from_idx
 
   !> @brief Finds the maximum number of unique fractions for a split scheme
+  !> @param[in] config         Application namelist configuration object
   !> @result max_num_fraction  The maximum number of unique split step fractions
-  ! TODO: in future this should take modeldb as an argument
-  function get_max_num_fractions() result(max_num_fractions)
+  function get_max_num_fractions(config) result(max_num_fractions)
 
     implicit none
 
-    ! Internal arguments
-    integer(kind=i_def) :: max_num_fractions
+    ! Arguments
+    type(config_type), intent(in) :: config
 
-    ! Set up list of fraction indices if this is not already done
-    if (.not. allocated(fraction_idxs)) then
-      call compute_fraction_idxs()
-    end if
+    ! Internal variables
+    integer(kind=i_def)              :: max_num_fractions
+    integer(kind=i_def), allocatable :: fraction_idxs(:)
+
+    fraction_idxs = get_fraction_idxs(config)
 
     max_num_fractions = size(fraction_idxs)
 
   end function get_max_num_fractions
 
   !> @brief Finds whether this configuration needs a shifted mesh
-  !> @result any_shifted  Whether shifted mesh is needed
-  ! TODO: in future this should take modeldb as an argument
-  function use_shifted_mesh() result(any_shifted)
+  !> @param[in] config        Application namelist configuration object
+  !> @result    any_shifted   Whether shifted mesh is needed
+  function use_shifted_mesh(config) result(any_shifted)
 
     use extrusion_config_mod,           only: number_of_layers
     use formulation_config_mod,         only: moisture_formulation,            &
                                               moisture_formulation_dry
     use io_config_mod,                  only: write_conservation_diag
-    use transport_config_mod,           only: profile_size,                    &
-                                              field_names,                     &
-                                              dry_field_name,                  &
-                                              equation_form,                   &
-                                              scheme,                          &
-                                              horizontal_method,               &
-                                              vertical_method
     use transport_enumerated_types_mod, only: equation_form_advective,         &
                                               equation_form_conservative,      &
                                               equation_form_consistent,        &
@@ -209,13 +178,38 @@ contains
 
     implicit none
 
-    ! Internal arguments
+    ! Arguments
+    type(config_type), intent(in) :: config
+
+    ! Internal variables
     integer(kind=i_def) :: i
     logical(kind=l_def) :: any_shifted
+    logical(kind=l_def) :: stored
+    logical(kind=l_def) :: need_shifted_mesh
 
-    if (.not. allocated(need_shifted_mesh)) then
+    type(transport_metadata_collection_type), pointer :: collection
 
-      allocate(need_shifted_mesh)
+    integer(kind=i_def)                 :: profile_size
+    character(len=str_def)              :: dry_field_name
+    character(len=str_def), allocatable :: field_names(:)
+    integer(kind=i_def),    allocatable :: equation_form(:)
+    integer(kind=i_def),    allocatable :: scheme(:)
+    integer(kind=i_def),    allocatable :: horizontal_method(:)
+    integer(kind=i_def),    allocatable :: vertical_method(:)
+
+    collection => get_transport_metadata_collection(config)
+    need_shifted_mesh = collection%get_need_shifted_mesh(stored)
+
+    if (.not. stored) then
+
+      profile_size      = config%transport%profile_size()
+      dry_field_name    = config%transport%dry_field_name()
+      field_names       = config%transport%field_names()
+      equation_form     = config%transport%equation_form()
+      scheme            = config%transport%scheme()
+      horizontal_method = config%transport%horizontal_method()
+      vertical_method   = config%transport%vertical_method()
+
       need_shifted_mesh = .false.
 
       ! Need a shifted mesh if:
@@ -262,6 +256,8 @@ contains
            .and. number_of_layers == 1) then
         need_shifted_mesh = .false.
       end if
+
+      call collection%set_need_shifted_mesh(need_shifted_mesh)
     end if
 
     ! Return whether shifted mesh is needed
@@ -556,21 +552,50 @@ contains
 
   end function get_first_hori_step
 
-  !> @brief Private routine to set up the list of splitting indices. This lists
-  !!        the unique splitting fractions for vertical/horizontal directions
-  !> TODO: in future this should take modeldb as an argument
-  subroutine compute_fraction_idxs()
-
-    use transport_config_mod, only: profile_size, splitting
+  !> @brief Private function returning the list of splitting indices stored in
+  !!        the collection of the config, computing it if not already done
+  !> @param[in] config  Application namelist configuration object
+  function get_fraction_idxs(config) result(fraction_idxs)
 
     implicit none
 
+    type(config_type), intent(in) :: config
+
+    integer(kind=i_def), allocatable :: fraction_idxs(:)
+    type(transport_metadata_collection_type), pointer :: collection
+
+    collection => get_transport_metadata_collection(config)
+    call collection%get_fraction_idxs(fraction_idxs)
+
+    if (.not. allocated(fraction_idxs)) then
+      call compute_fraction_idxs(config, fraction_idxs)
+      call collection%set_fraction_idxs(fraction_idxs)
+    end if
+
+  end function get_fraction_idxs
+
+  !> @brief Private routine to set up the list of splitting indices. This lists
+  !!        the unique splitting fractions for vertical/horizontal directions
+  !> @param[in]  config         Application namelist configuration object
+  !> @param[out] fraction_idxs  The list of unique splitting fractions
+  subroutine compute_fraction_idxs(config, fraction_idxs)
+
+    implicit none
+
+    type(config_type),                intent(in)  :: config
+    integer(kind=i_def), allocatable, intent(out) :: fraction_idxs(:)
+
     ! Internal arguments
     integer(kind=i_def), allocatable :: tmp_fraction_idxs(:)
+    integer(kind=i_def), allocatable :: splitting(:)
+    integer(kind=i_def) :: profile_size
     integer(kind=i_def) :: i, j, k, frac, num_unique
     integer(kind=i_def) :: max_num_unique_steps
     integer(kind=i_def) :: num_steps
     logical(kind=l_def) :: found_fraction
+
+    profile_size = config%transport%profile_size()
+    splitting = config%transport%splitting()
 
     ! Determine maximum possible number of unique steps ------------------------
     ! Most cautious value is that each step for each variable is unique
@@ -677,17 +702,5 @@ contains
     call log_event(log_scratch_space, LOG_LEVEL_ERROR)
 
   end subroutine splitting_error_message
-
-
-  !> @brief Finalises this module, resetting the dry config variable
-  subroutine finalise_split_transport_utils()
-
-    implicit none
-
-    if (allocated(dry_config_index)) deallocate(dry_config_index)
-    if (allocated(need_shifted_mesh)) deallocate(need_shifted_mesh)
-    if (allocated(fraction_idxs)) deallocate(fraction_idxs)
-
-  end subroutine finalise_split_transport_utils
 
 end module split_transport_utils_mod

@@ -251,8 +251,8 @@ module tl_test_rk_alg_mod
 
       ! Evolve the perturbation fields with the linear timestep. This
       ! gives p_x=L(gamma r_x)
-      call tl_rk_alg_final()
-      call tl_rk_alg_init(mesh, p_u, p_rho, p_theta, p_exner, &
+      call tl_rk_alg_final(modeldb%config)
+      call tl_rk_alg_init(modeldb%config, mesh, p_u, p_rho, p_theta, p_exner, &
                           ls_u, ls_rho, ls_theta, ls_exner)
 
       call tl_rk_alg_step( modeldb%config, p_u, p_rho, p_theta,      &
@@ -260,7 +260,7 @@ module tl_test_rk_alg_mod
                            ls_theta, ls_moist_dyn, ls_exner, ls_mr,  &
                            modeldb%clock )
 
-      call tl_rk_alg_final()
+      call tl_rk_alg_final(modeldb%config)
 
       ! Analyse the results: calculate the differences diff_x = x -
       ! b_x - p_x = N(ls_x + gamma_x) - N(ls_x) - L(gamma r_x)

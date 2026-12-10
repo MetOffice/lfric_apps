@@ -349,19 +349,21 @@ contains
   end function get_substep_counter
 
   !> @brief Returns whether to apply the first-order "cheap" transport update
+  !> @param[in] config  Application namelist configuration object
   !> @return Whether the "cheap update" is going to be applied this step, by
   !!         computing the wind using the difference in transporting winds from
   !!         the previous time steps, instead of the whole transporting wind
-  function apply_cheap_update(self) result(cheap_update_flag)
+  function apply_cheap_update(self, config) result(cheap_update_flag)
 
-    use transport_config_mod,    only: cheap_update
+    use config_mod, only: config_type
 
     implicit none
 
     class(transport_counter_type), target, intent(in) :: self
+    type(config_type),                     intent(in) :: config
     logical(kind=l_def)                               :: cheap_update_flag
 
-    cheap_update_flag = (cheap_update .and. self%outer > 1 )
+    cheap_update_flag = (config%transport%cheap_update() .and. self%outer > 1 )
 
   end function apply_cheap_update
 

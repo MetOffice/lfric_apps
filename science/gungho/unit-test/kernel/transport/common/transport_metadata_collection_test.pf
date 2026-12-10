@@ -23,8 +23,7 @@ module transport_metadata_collection_test
                                              special_edges_monotone_none,    &
                                              ffsl_splitting_swift
   use transport_metadata_collection_mod, &
-                                      only : transport_metadata_collection_type, &
-                                             transport_metadata_collection
+                                      only : transport_metadata_collection_type
   use transport_metadata_mod,         only : transport_metadata_type
   use funit
 
@@ -32,6 +31,8 @@ module transport_metadata_collection_test
 
   private
   public :: test_all
+
+  type(transport_metadata_collection_type) :: transport_metadata_collection
 
   @TestCase
   type, extends(TestCase), public :: transport_metadata_collection_test_type

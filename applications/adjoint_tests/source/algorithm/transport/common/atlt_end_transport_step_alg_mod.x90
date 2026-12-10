@@ -31,7 +31,6 @@ module atlt_end_transport_step_alg_mod
   use split_transport_utils_mod,           only : get_num_split_steps, &
                                                   get_direction_w2_fs
   use setup_test_alg_mod,                  only : setup_test_tl_transport_controller
-  use transport_metadata_collection_mod,   only : transport_metadata_collection
   use transport_metadata_mod,              only : transport_metadata_type
   use inner_from_controller_rtran_alg_mod, only : flux_pc_ref_flux_prod_rtran,     &
                                                   flux_pc_ref_flux_inp_prod_rtran, &
