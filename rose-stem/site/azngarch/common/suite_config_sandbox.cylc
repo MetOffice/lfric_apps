@@ -119,6 +119,9 @@
             --cpus-per-task=1
             --time=0:20:0
 
+    [[SANDBOX_TECH]]
+        inherit = SANDBOX_TECH_BASE
+
     [[SANDBOX_PLOT]]
         inherit = SANDBOX_TECH_BASE
 
