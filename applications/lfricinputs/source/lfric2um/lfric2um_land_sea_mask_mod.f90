@@ -14,6 +14,7 @@ use, intrinsic :: iso_fortran_env, only: int64, real64
 use log_mod, only: log_event,         &
                    log_scratch_space, &
                    LOG_LEVEL_INFO,    &
+                   LOG_LEVEL_DEBUG,   &
                    LOG_LEVEL_ERROR
 
 implicit none
@@ -122,15 +123,16 @@ end select
 end subroutine lfric2um_apply_land_sea_mask
 
 !> @brief Add the UM land-sea mask (stash 30), derived from the land
-!>        fraction, to the output file and set the number of land points
-!>        in the integer constants to match
+!>        fraction, and the land fraction itself (stash 505) to the output
+!>        file and set the number of land points in the integer constants
+!>        to match
 !> @param[in,out] um_file UM output file
 subroutine lfric2um_write_land_sea_mask(um_file)
 
 ! lfricinputs modules
 use lfricinp_add_um_field_to_file_mod, only: lfricinp_add_um_field_to_file
 use lfricinp_check_shumlib_status_mod, only: shumlib
-use lfricinp_stashmaster_mod,          only: stashcode_lsm
+use lfricinp_stashmaster_mod,          only: stashcode_lsm, stashcode_land_frac
 use lfricinp_um_grid_mod,              only: um_grid
 use lfricinp_um_parameters_mod,        only: ih_land_points
 
@@ -147,10 +149,13 @@ integer(kind=int64), parameter :: lbtim = 0_int64
 integer(kind=int64), parameter :: lbproc = 0_int64
 integer(kind=int64) :: i_field, num_land_points
 
-! If there is no land fraction, there is no mask to write
-if (.not. allocated(um_land_fraction)) return
-
-call log_event('Adding UM land-sea mask to output file', LOG_LEVEL_INFO)
+! If there is no land fraction, there are no masks to write
+if (.not. allocated(um_land_fraction)) then
+  call log_event(                                                           &
+    'No land-fraction field exists, so cannot output the mask or fraction', &
+    LOG_LEVEL_DEBUG)
+  return
+endif
 
 call lfricinp_add_um_field_to_file(um_file, stashcode_lsm, level, um_grid, &
                                    lbtim, lbproc)
@@ -169,9 +174,20 @@ num_land_points = count(um_land_fraction > 0.0_real64, kind=int64)
 call shumlib(routinename//'::write_field', um_file%write_field(i_field))
 call shumlib(routinename//'::unload_field', um_file%unload_field(i_field))
 
+call lfricinp_add_um_field_to_file(um_file, stashcode_land_frac, level, &
+                                   um_grid, lbtim, lbproc)
+i_field = um_file%num_fields
+um_file%fields(i_field)%rdata = um_land_fraction
+
+call shumlib(routinename//'::write_field', um_file%write_field(i_field))
+call shumlib(routinename//'::unload_field', um_file%unload_field(i_field))
+
 call shumlib(routinename//'::set_integer_constants_by_index',   &
              um_file%set_integer_constants_by_index(ih_land_points, &
                                                     num_land_points))
+
+call log_event('Land-sea mask and land fraction added to the output file', &
+               LOG_LEVEL_DEBUG)
 
 end subroutine lfric2um_write_land_sea_mask
 

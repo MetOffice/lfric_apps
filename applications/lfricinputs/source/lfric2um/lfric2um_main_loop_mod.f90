@@ -297,7 +297,8 @@ end do  ! end loop over field stashcodes
 
 if (local_rank == 0) then ! Only write UM file with rank 0
   !---------------------------------------------------------------------------
-  ! Add the UM land-sea mask, if a land fraction was provided
+  ! Add the UM land-sea mask and land fraction, if a land fraction was
+  ! provided
   !---------------------------------------------------------------------------
   call lfric2um_write_land_sea_mask(um_output_file)
 
