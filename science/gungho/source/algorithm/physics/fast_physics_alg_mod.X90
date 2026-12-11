@@ -278,7 +278,7 @@ contains
                         surface_fields, soil_fields, snow_fields,           &
                         microphysics_fields, aerosol_fields, outer, clock)
         call invoke(inc_X_plus_Y(theta_latest, dtheta), &
-                    inc_X_plus_Y(u_latest, du))
+                    inc_X_plus_Y(u_latest, du) )
       end if
     end if
 
