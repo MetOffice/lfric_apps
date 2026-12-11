@@ -135,6 +135,7 @@ contains
 !> @param[in]     cfl_wth             Liquid cloud fraction
 !> @param[in]     cff_wth             Ice cloud fraction
 !> @param[in]     bcf_wth             Bulk cloud fraction
+!> @param[in]     sigma_ml            Liquid-cloud fractional standard deviation
 !> @param[in,out] nl_mphys            CASIM cloud-droplet number concentration
 !> @param[in,out] nr_mphys            CASIM rain-drop number concentration
 !> @param[in,out] ni_mphys            CASIM cloud-ice number concentration
