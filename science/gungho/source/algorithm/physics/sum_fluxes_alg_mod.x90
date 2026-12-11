@@ -20,6 +20,7 @@ contains
                              convection_fields, microphysics_fields )
 
     use constants_mod,              only: r_def
+    use planet_config_mod,          only: cp
     use driver_water_constants_mod, only: Lc => latent_heat_h2o_condensation, &
                                           Lf => latent_heat_h2o_fusion
     use field_mod,                  only: field_type
@@ -68,7 +69,7 @@ contains
     call ls_rain%copy_field_properties(heat_flux_surf)
 
     call invoke( multi_extract_kernel_type(heat_flux_surf, heat_flux_bl, 1, 1), &
-                 inc_X_plus_Y(accumulated_fluxes, heat_flux_surf),              &
+                 inc_X_plus_bY(accumulated_fluxes, cp, heat_flux_surf),         &
                  inc_X_plus_Y(accumulated_fluxes, sw_direct_toa_rts),           &
                  inc_X_minus_Y(accumulated_fluxes, sw_up_toa_rts),              &
                  inc_X_minus_Y(accumulated_fluxes, lw_up_toa_rts),              &
