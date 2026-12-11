@@ -179,7 +179,7 @@ contains
     use fog_fr_mod,           only : fog_fr
     use mphys_constants_mod,  only : mprog_min
     use nlsizes_namelist_mod, only : row_length, rows
-    use planet_config_mod,    only : p_zero, kappa, gravity, cp
+    use planet_config_mod,    only : p_zero, kappa, gravity
     use planet_constants_mod, only : vkman, c_virtual
     use vis_precip_mod,       only : vis_precip
     use visbty_constants_mod, only : n_vis_thresh, vis_thresh
@@ -266,7 +266,7 @@ contains
 
     if ( .not. associated(wind_gust, empty_real_data) .or.                   &
          .not. associated(scale_dep_wind_gust, empty_real_data) ) then
-      ftl_surf = heat_flux_bl(map_w3(1)) / cp
+      ftl_surf = heat_flux_bl(map_w3(1))
       fqw_surf = moist_flux_bl(map_w3(1))
       wstar3_imp = zh(map_2d(1)) * gravity * ( ftl_surf/t1p5m(map_2d(1)) +   &
                                                fqw_surf*c_virtual ) /        &

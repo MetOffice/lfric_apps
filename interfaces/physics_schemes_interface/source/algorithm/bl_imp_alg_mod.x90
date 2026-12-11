@@ -32,6 +32,7 @@ module bl_imp_alg_mod
   use log_mod,                       only: log_event, LOG_LEVEL_DEBUG
   use mesh_mod,                      only: mesh_type
   use physics_mappings_alg_mod,      only: map_physics_winds
+  use planet_config_mod,             only: cp
   use blayer_config_mod,             only: fric_heating
   use derived_config_mod,            only: l_esm_couple
   use esm_couple_config_mod,         only: l_esm_couple_test
@@ -445,15 +446,14 @@ contains
                                            ustar_implicit, zh) )
     end if
 
-    if (outer == outer_iterations) then
-      call invoke(setval_X(heat_flux_bl,ftl), &
-                  setval_X(moist_flux_bl,fqw) )
-    end if
-
     if ( LPROF ) call stop_timing( id, 'bl.implicit' )
 
-    ! Calculate and output fields on last iteration only
-    if (use_xios_io .and. outer == outer_iterations) then
+    if (outer == outer_iterations) then
+      ! Extra calculations only on last model outer iteration...
+
+      ! Copy local work arrays for heat and moisture fluxes to output arrays
+      call invoke(setval_X(heat_flux_bl,ftl), &
+                  setval_X(moist_flux_bl,fqw) )
 
       ! Calculate zonal and meridional wind stresses.
       ! Always set taux_ssi and tauy_ssi in coupled models regardless of
@@ -482,8 +482,8 @@ contains
                     inc_X_powreal_a(wspd10m, 0.5_r_def) )
       end if
 
-      ! Output the BL diagnostics
-      if (write_diag) then
+      if (use_xios_io .and. write_diag) then
+        ! Output the BL diagnostics
         if (diag_step) then
           call output_diags_for_bl_imp(zh, du_bl, wspd10m, u10m, v10m,         &
                                    wind10m_neut_w2,                            &
@@ -498,10 +498,15 @@ contains
                                    dmv_bl, dmcl_bl, dmci_bl, dbcf_bl,          &
                                    dacf_bl, dcfl_bl, dcff_bl)
         end if
+      end if  ! (use_xios_io .and. write_diag)
 
-      end if  ! write_diag
+      ! The BL heat-flux has been multiplied by cp to convert to W m-2
+      ! inside the BL implicit solver code.  Now that we have output
+      ! the heat-flux diagnostic in those units, divide by cp again
+      ! to convert back to K kg m-2 s-1, for use in other physics schemes
+      call invoke(inc_X_divideby_a(heat_flux_bl, cp))
 
-    end if ! use_xios_io and outer_iterations
+    end if ! (outer == outer_iterations)
 
     nullify( mesh )
 

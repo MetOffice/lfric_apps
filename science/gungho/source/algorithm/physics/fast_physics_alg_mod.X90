@@ -210,7 +210,6 @@ contains
     type( field_type ), pointer :: du_stph => null()
     type( field_type ), pointer :: dtheta_stph => null()
     type( field_type ), pointer :: dmv_stph => null()
-    type( field_type ), pointer :: heat_flux_bl
 
     type( field_type), pointer :: cca => null()
     type( field_type), pointer :: ccw => null()
@@ -278,14 +277,8 @@ contains
                         turbulence_fields, convection_fields, cloud_fields, &
                         surface_fields, soil_fields, snow_fields,           &
                         microphysics_fields, aerosol_fields, outer, clock)
-
-        ! Increment latest theta and winds
-        ! Convert heat flux back from W m-2 to K kg m-2 s-1 (convection assumes
-        ! it has the latter units, but bl_imp converts it to W m-2)
-        call turbulence_fields%get_field('heat_flux_bl', heat_flux_bl)
         call invoke(inc_X_plus_Y(theta_latest, dtheta), &
-                    inc_X_plus_Y(u_latest, du),         &
-                    inc_X_divideby_a(heat_flux_bl, cp))
+                    inc_X_plus_Y(u_latest, du))
       end if
     end if
 
@@ -389,9 +382,6 @@ contains
                         microphysics_fields, aerosol_fields, outer, clock)
         call invoke(inc_X_plus_Y(theta_latest, dtheta), &
                     inc_X_plus_Y(u_latest, du) )
-      else if (blayer_placement == blayer_placement_b4conv) then
-        ! Convert heat-flux back to W m-2 for JULES and diagnostics
-        call invoke(inc_a_times_X(cp, heat_flux_bl))
       end if
     !--------------------------------------------------------------------
     ! Jules surface and sub-surface (snow and hydrology)
