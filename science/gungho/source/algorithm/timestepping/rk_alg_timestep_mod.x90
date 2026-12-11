@@ -2,6 +2,8 @@
 ! Copyright (c) 2017,  Met Office, on behalf of HMSO and Queen's Printer
 ! For further details please refer to the file LICENCE.original which you
 ! should have received as part of this distribution.
+! Some content in this file was generated or refactored with assistance from
+! Met Office GitHub Copilot Enterprise [Claude Sonnet] (5.5); PR #1004.
 !-----------------------------------------------------------------------------
 
 !> @brief A Runge-Kutta time-discretisation of the non-linear 3D equations,
@@ -35,8 +37,7 @@ module rk_alg_timestep_mod
                                                 get_dx_at_w2,         &
                                                 get_face_selector_ew, &
                                                 get_face_selector_ns
-  use transport_config_mod,               only: operators, &
-                                                operators_fv
+  use transport_config_mod,               only: operators_fv
   use mixing_config_mod,                  only: viscosity, viscosity_mu
   use planet_config_mod,                  only: cp
 
@@ -287,7 +288,7 @@ contains
       function_space_collection%get_fs(mesh, element_order_h, element_order_v, &
                                        vorticity_fs) )
 
-    call gungho_transport_control_alg_init(mesh)
+    call gungho_transport_control_alg_init(config, mesh)
 
     nullify(mesh)
 
@@ -431,7 +432,7 @@ contains
       end do
 
       ! Invert mass matrices
-      if ( operators == operators_fv) then
+      if ( self%config%transport%operators() == operators_fv) then
         ! Equation is in pointwise form already so dont need to do any mass
         ! matrix inversions
         call invoke( setval_X(self%inc(igh_t), self%rhs(igh_t)) )
@@ -498,6 +499,8 @@ contains
     implicit none
 
     class(rk_timestep_type), intent(inout) :: self
+
+    call gungho_transport_control_alg_final(self%config)
 
     if (allocated(self%state))          deallocate(self%state)
     if (allocated(self%state_n))        deallocate(self%state_n)

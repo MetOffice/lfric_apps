@@ -5,6 +5,7 @@
 !-----------------------------------------------------------------------------
 ! Some content in this file was generated or refactored with assistance from
 ! - Met Office Claude Code via AI Foundry (Opus 5); #709
+! - Met Office GitHub Copilot Enterprise [Claude Sonnet] (5.5); PR #1004.
 !-----------------------------------------------------------------------------
 
 !> @brief A two time-level iterative time-discretisation of the nonlinear
@@ -64,8 +65,6 @@ module semi_implicit_timestep_alg_mod
   use timestepping_config_mod,    only: alpha,                                 &
                                         outer_iterations, inner_iterations_si, &
                                         spinup_alpha
-  use transport_config_mod,       only: cheap_update, &
-                                        transport_ageofair
   use derived_config_mod,         only: bundle_size
   use boundaries_config_mod,      only: limited_area, blend_frequency, &
                                         blend_frequency_inner, &
@@ -98,7 +97,8 @@ module semi_implicit_timestep_alg_mod
   use rhs_alg_mod,                only: rhs_alg
   use gungho_transport_control_alg_mod, &
                                   only: gungho_transport_control_alg_init, &
-                                        gungho_transport_control_alg
+                                        gungho_transport_control_alg,      &
+                                        gungho_transport_control_alg_final
 
   use si_operators_alg_mod,       only: create_si_operators,           &
                                         compute_si_operators_common,   &
@@ -570,7 +570,7 @@ contains
     end if
 
     if (use_wavedynamics) then
-      call gungho_transport_control_alg_init( mesh )
+      call gungho_transport_control_alg_init( config, mesh )
 
       ! Construct semi-implicit solver
       call semi_implicit_solver_alg_init( self%config, self%state, stepper_siqn )
@@ -753,6 +753,8 @@ contains
     logical(l_def)     :: l_mcr_precfrac
     logical(l_def)     :: microphysics_casim
     logical(l_def)     :: murk_lbc
+    logical(l_def)     :: cheap_update
+    logical(l_def)     :: transport_ageofair
     real(r_def)        :: tau_r
 
     integer(tik) :: id
@@ -761,6 +763,8 @@ contains
 
     lbc_option = 0
     cast_dt = real(model_clock%get_seconds_per_step(), r_def)
+    cheap_update = self%config%transport%cheap_update()
+    transport_ageofair = self%config%transport%transport_ageofair()
 
     if (limited_area .and. use_wavedynamics) then
 
@@ -1230,7 +1234,7 @@ contains
 
     if (transport_ageofair) then
       call pos_tracer_last_outer%get_field('ageofair', ageofair)
-      call ageofair_update(ageofair, model_clock)
+      call ageofair_update(self%config, ageofair, model_clock)
     end if
 
     !--------------------------------------------------------------------
@@ -1349,6 +1353,7 @@ contains
 
     class(semi_implicit_timestep_type), intent(inout) :: self
 
+    call gungho_transport_control_alg_final(self%config)
     call semi_implicit_solver_alg_final()
     call final_si_operators()
 

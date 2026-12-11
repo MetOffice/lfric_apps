@@ -2,6 +2,8 @@
 ! (c) Crown copyright 2019 Met Office. All rights reserved.
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
+! Some content in this file was generated or refactored with assistance from
+! Met Office GitHub Copilot Enterprise [Claude Sonnet] (5.5); PR #1004.
 !-----------------------------------------------------------------------------
 !> @brief Handles initialisation and finalisation of infrastructure, constants
 !>        and the gungho model simulations.
@@ -304,7 +306,7 @@ contains
 
     legacy = ( (config%base_mesh%geometry() == geometry_planar) .and. &
                (config%base_mesh%topology() == topology_periodic) )
-    call process_gungho_prognostics(persistor, legacy)
+    call process_gungho_prognostics(config, persistor, legacy)
     ! Add the temperature_correction_rate to the appropriate files
     if(checkpoint_write) then
       if ( encorr_usage /= encorr_usage_none ) then
@@ -713,7 +715,7 @@ contains
 
     ! 1.1b Meshes the require a shifted extrusion
     ! ---------------------------------------------------------
-    if ( check_any_shifted() ) then
+    if ( check_any_shifted(modeldb%config) ) then
       allocate(tmp_mesh_names(size(base_mesh_names)))
 
       mesh_ctr = 1
@@ -747,7 +749,7 @@ contains
 
     ! 1.1c Meshes that require a double-level extrusion
     ! ---------------------------------------------------------
-    if ( check_any_shifted() ) then
+    if ( check_any_shifted(modeldb%config) ) then
       allocate(tmp_mesh_names(size(base_mesh_names)))
 
       mesh_ctr = 1
@@ -771,7 +773,7 @@ contains
       end if
 
       ! Transfer mesh names from temporary array to an array of appropriate size
-      if ( check_any_wt_eqn_conservative() ) then
+      if ( check_any_wt_eqn_conservative(modeldb%config) ) then
         allocate(meshes_to_double(mesh_ctr))
         do i=1, mesh_ctr
           meshes_to_double(i) = tmp_mesh_names(i)

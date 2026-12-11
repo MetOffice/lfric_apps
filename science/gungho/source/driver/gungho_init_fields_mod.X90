@@ -2,6 +2,8 @@
 ! (C) Crown copyright 2019 Met Office. All rights reserved.
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
+! Some content in this file was generated or refactored with assistance from
+! Met Office GitHub Copilot Enterprise [Claude Sonnet] (5.5); PR #1004.
 !-----------------------------------------------------------------------------
 !> @brief Initialise, copy and finalise the data set.
 !>
@@ -94,7 +96,6 @@ module gungho_init_fields_mod
   use init_physics_prognostics_alg_mod,   only : init_physics_prognostics_alg
   use derived_config_mod,                 only : l_esm_couple
   use ageofair_alg_mod,                   only : init_ageofair
-  use transport_config_mod,               only : transport_ageofair
   use external_forcing_config_mod,        only : theta_forcing_nudging,        &
                                                  wind_forcing_nudging,         &
                                                  external_forcing_is_loaded
@@ -509,7 +510,8 @@ subroutine create_model_data( modeldb,           &
                             model_axes )
 
     ! Create gungho prognostics and auxiliary (diagnostic) fields
-    call create_gungho_prognostics( mesh,                             &
+    call create_gungho_prognostics( modeldb%config,                   &
+                                    mesh,                             &
                                     twod_mesh,                        &
                                     field_mapper,                     &
                                     modeldb%clock )
@@ -747,7 +749,7 @@ subroutine create_model_data( modeldb,           &
 
     end if
 
-    if ( transport_ageofair ) then
+    if ( modeldb%config%transport%transport_ageofair() ) then
       ! Age-of-air needs initialising to zero in case this is a new run
       ! If picking up from a checkpoint, this will be overwritten
       call pos_tracer_last_outer%get_field('ageofair', ageofair)

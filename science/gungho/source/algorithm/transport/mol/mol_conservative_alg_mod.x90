@@ -2,6 +2,8 @@
 ! (c) Crown copyright 2021 Met Office. All rights reserved.
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
+! Some content in this file was generated or refactored with assistance from
+! Met Office GitHub Copilot Enterprise [Claude Sonnet] (5.5); PR #1004.
 !-----------------------------------------------------------------------------
 !> @brief Contains MOL routine for conservative transport of fields.
 
@@ -41,10 +43,7 @@ module mol_conservative_alg_mod
   ! Configuration modules
   use base_mesh_config_mod,  only: topology
   use boundaries_config_mod, only: limited_area, transport_boundary_depth
-  use transport_config_mod,  only: runge_kutta_method, &
-                                   dry_field_name,     &
-                                   operators,          &
-                                   operators_fem
+  use transport_config_mod,  only: operators_fem
 
   implicit none
 
@@ -130,7 +129,8 @@ module mol_conservative_alg_mod
     enforce_min_value = transport_metadata%get_enforce_min_value()
     div => get_directional_im3_div_r_tran(config, mesh, direction)
 
-    call get_rk_transport_weights(nstage, rk_weights, runge_kutta_method)
+    call get_rk_transport_weights(nstage, rk_weights,                          &
+                                  config%transport%runge_kutta_method())
     allocate( rk_field(nstage) )
 
     do stage = 1,nstage
@@ -259,7 +259,8 @@ module mol_conservative_alg_mod
             flux_precomputations, transport_counter, transport_metadata        &
     )
 
-    if (trim(transport_metadata%get_name()) == trim(dry_field_name)) then
+    if (trim(transport_metadata%get_name()) ==                                 &
+        trim(config%transport%dry_field_name())) then
       ! Print number of substeps to log here
       select case (direction)
         case (direction_3d)

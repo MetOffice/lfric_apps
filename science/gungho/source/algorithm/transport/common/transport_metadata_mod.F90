@@ -2,6 +2,8 @@
 ! (c) Crown copyright 2021 Met Office. All rights reserved.
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
+! Some content in this file was generated or refactored with assistance from
+! Met Office GitHub Copilot Enterprise [Claude Sonnet] (5.5); PR #1004.
 !-----------------------------------------------------------------------------
 
 !> @brief Contains metadata for transport.
@@ -404,6 +406,7 @@ contains
   !> @details Updates the metadata options for this outer loop, for instance
   !!          if reverting to advective form or not applying monotonicity
   !> @param[in,out] self     The transport_metadata object
+  !> @param[in]     config   Application namelist configuration object
   !> @param[in]     outer    The iteration of the semi-implicit outer loop
   !> @param[in]     adaptive_splitting  Whether to use adaptive splitting. If
   !!                         true, sets the splitting to the splitting argument.
@@ -411,16 +414,15 @@ contains
   !> @param[in]     make_tracers_advective Whether to set the equation form to be
   !!                         advective when unable to compute departure points
   !!                         for consistent tracers
-  subroutine update_metadata(self, outer, adaptive_splitting, splitting,       &
-                             make_tracers_advective)
+  subroutine update_metadata(self, config, outer, adaptive_splitting,          &
+                             splitting, make_tracers_advective)
 
+    use config_mod,                 only: config_type
     use timestepping_config_mod,    only: outer_iterations
-    use transport_config_mod,       only: si_outer_transport,                  &
-                                          si_outer_transport_none,             &
+    use transport_config_mod,       only: si_outer_transport_none,             &
                                           si_outer_transport_no_mono,          &
                                           si_outer_transport_advective,        &
-                                          si_outer_transport_horizontal_sl,    &
-                                          dry_field_name
+                                          si_outer_transport_horizontal_sl
     use transport_enumerated_types_mod,                                        &
                                     only: equation_form_advective,             &
                                           equation_form_consistent,            &
@@ -433,10 +435,17 @@ contains
     implicit none
 
     class(transport_metadata_type), intent(inout) :: self
+    type(config_type),              intent(in)    :: config
     integer(kind=i_def),            intent(in)    :: outer
     logical(kind=l_def),            intent(in)    :: adaptive_splitting
     integer(kind=i_def),            intent(in)    :: splitting
     logical(kind=l_def),            intent(in)    :: make_tracers_advective
+
+    integer(kind=i_def)    :: si_outer_transport
+    character(len=str_def) :: dry_field_name
+
+    si_outer_transport = config%transport%si_outer_transport()
+    dry_field_name = config%transport%dry_field_name()
 
     if (si_outer_transport /= si_outer_transport_none                          &
         .and. outer < outer_iterations                                         &

@@ -2,6 +2,8 @@
 ! (C) Crown copyright 2021 Met Office. All rights reserved.
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
+! Some content in this file was generated or refactored with assistance from
+! Met Office GitHub Copilot Enterprise [Claude Sonnet] (5.5); PR #1004.
 !-----------------------------------------------------------------------------
 !>@brief   The tangent linear test for the semi-implicit timestepping
 !!         (Taylor remainder convergence).
@@ -348,7 +350,7 @@ module tl_test_semi_imp_alg_mod
       ! Evolve the perturbation fields with the linear timestep. This
       ! gives p_x=L(gamma r_x)
       call final_si_operators()
-      call tl_semi_implicit_alg_final()
+      call tl_semi_implicit_alg_final(modeldb%config)
       call tl_semi_implicit_alg_init(modeldb%config, mesh, modeldb%clock, &
                                      p_u, p_rho, p_theta, p_exner, p_mr, &
                                      ls_u, ls_rho, ls_theta, ls_exner, &
@@ -361,7 +363,7 @@ module tl_test_semi_imp_alg_mod
                                      derived_fields,                 &
                                      mesh, twod_mesh )
 
-      call tl_semi_implicit_alg_final()
+      call tl_semi_implicit_alg_final(modeldb%config)
 
       ! Analyse the results: calculate the differences diff_x = x -
       ! b_x - p_x = N(ls_x + gamma_x) - N(ls_x) - L(gamma r_x)

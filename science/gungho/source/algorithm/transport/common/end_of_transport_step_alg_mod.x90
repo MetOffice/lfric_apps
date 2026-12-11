@@ -2,6 +2,8 @@
 ! (C) Crown copyright 2023 Met Office. All rights reserved.
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
+! Some content in this file was generated or refactored with assistance from
+! Met Office GitHub Copilot Enterprise [Claude Sonnet] (5.5); PR #1004.
 !-----------------------------------------------------------------------------
 !> @brief Common routines for computing transport increments at the end of
 !!        the transport step.
@@ -20,7 +22,7 @@ module end_of_transport_step_alg_mod
   use conservative_neg_fix_kernel_mod, &
                                       only: conservative_neg_fix_kernel_type
   use config_mod,                     only: config_type
-  use constants_mod,                  only: i_def, r_tran, l_def, r_def
+  use constants_mod,                  only: i_def, r_tran, l_def, r_def, str_def
   use sci_enforce_lower_bound_kernel_mod, &
                                       only: enforce_lower_bound_kernel_type
   use extrusion_mod,                  only: SHIFTED
@@ -59,17 +61,9 @@ module end_of_transport_step_alg_mod
                                             get_dry_config
   use timing_mod,                     only: start_timing, stop_timing, &
                                             tik, LPROF
-  use transport_config_mod,           only: dry_field_name,                    &
-                                            min_val_abs_tol,                   &
-                                            min_val_max_iterations,            &
-                                            min_val_method,                    &
-                                            min_val_method_iterative,          &
+  use transport_config_mod,           only: min_val_method_iterative,          &
                                             min_val_method_clipping,           &
-                                            theta_dispersion_correction,       &
-                                            operators,                         &
-                                            operators_fem,                     &
-                                            cheap_update,                      &
-                                            horizontal_method
+                                            operators_fem
   use transport_constants_mod,        only: get_directional_im3_div_r_tran, &
                                             get_detj_at_w3_r_tran,          &
                                             get_element_order_h_transport,  &
@@ -233,7 +227,20 @@ contains
 
     type(config_type), pointer :: config
 
+    ! Configuration options retrieved from the config object
+    character(len=str_def) :: dry_field_name
+    integer(kind=i_def)    :: min_val_method
+    integer(kind=i_def)    :: min_val_max_iterations
+    integer(kind=i_def)    :: operators
+    real(kind=r_def)       :: min_val_abs_tol
+
     config => flux_precomputations%get_config()
+
+    dry_field_name = config%transport%dry_field_name()
+    min_val_method = config%transport%min_val_method()
+    min_val_max_iterations = config%transport%min_val_max_iterations()
+    operators = config%transport%operators()
+    min_val_abs_tol = config%transport%min_val_abs_tol()
 
     ! Extract transport runtime
     mesh => field_np1%get_mesh()
@@ -254,8 +261,8 @@ contains
     if ( final_split_step ) then
 
       ! Get transport element orders
-      k_h = get_element_order_h_transport()
-      k_v = get_element_order_v_transport()
+      k_h = get_element_order_h_transport(config)
+      k_v = get_element_order_v_transport(config)
 
       field_start => transport_counter%get_field_n()
       w2_fs => function_space_collection%get_fs(mesh, k_h, k_v, W2)
@@ -492,7 +499,18 @@ contains
 
     type(config_type), pointer :: config
 
+    ! Configuration options retrieved from the config object
+    integer(kind=i_def) :: min_val_method
+    integer(kind=i_def) :: min_val_max_iterations
+    logical(kind=l_def) :: theta_dispersion_correction
+    real(kind=r_def)    :: min_val_abs_tol
+
     config => flux_precomputations%get_config()
+
+    min_val_method = config%transport%min_val_method()
+    min_val_max_iterations = config%transport%min_val_max_iterations()
+    theta_dispersion_correction = config%transport%theta_dispersion_correction()
+    min_val_abs_tol = config%transport%min_val_abs_tol()
 
     ! Extract transport runtime
     prime_extrusion_mesh => field_np1%get_mesh()

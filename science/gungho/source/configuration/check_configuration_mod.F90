@@ -2,6 +2,8 @@
 ! (C) Crown copyright 2018 Met Office. All rights reserved.
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
+! Some content in this file was generated or refactored with assistance from
+! Met Office GitHub Copilot Enterprise [Claude Sonnet] (5.5); PR #1004.
 !-----------------------------------------------------------------------------
 
 module check_configuration_mod
@@ -11,47 +13,15 @@ module check_configuration_mod
 
   use mixing_config_mod,    only: viscosity,                                   &
                                   viscosity_mu
-  use transport_config_mod, only: operators,                                   &
-                                  operators_fv,                                &
+  use transport_config_mod, only: operators_fv,                                &
                                   operators_fem,                               &
-                                  fv_horizontal_order,                         &
-                                  fv_vertical_order,                           &
-                                  cheap_update,                                &
-                                  si_outer_transport,                          &
                                   si_outer_transport_none,                     &
-                                  profile_size,                                &
-                                  scheme,                                      &
-                                  splitting,                                   &
-                                  horizontal_method,                           &
-                                  vertical_method,                             &
-                                  reversible,                                  &
-                                  log_space,                                   &
-                                  max_vert_cfl_calc,                           &
                                   max_vert_cfl_calc_dep_point,                 &
-                                  equation_form,                               &
-                                  panel_edge_treatment,                        &
                                   panel_edge_treatment_extended_mesh,          &
                                   panel_edge_treatment_special_edges,          &
                                   panel_edge_treatment_remapping,              &
                                   panel_edge_treatment_none,                   &
-                                  panel_edge_high_order,                       &
-                                  dry_field_name,                              &
-                                  field_names,                                 &
-                                  use_density_predictor,                       &
-                                  enforce_min_value,                           &
-                                  horizontal_monotone,                         &
-                                  vertical_monotone,                           &
-                                  ffsl_splitting,                              &
-                                  ffsl_vertical_order,                         &
-                                  ffsl_inner_order,                            &
-                                  ffsl_outer_order,                            &
-                                  dep_pt_stencil_extent,                       &
-                                  substep_transport,                           &
-                                  substep_transport_off,                       &
-                                  adjust_vhv_wind,                             &
-                                  ffsl_unity_3d,                               &
-                                  wind_mono_top,                               &
-                                  native_w2_wind_transport
+                                  substep_transport_off
   use transport_enumerated_types_mod,                                          &
                             only: scheme_mol_3d,                               &
                                   scheme_ffsl_3d,                              &
@@ -172,6 +142,35 @@ contains
 
       logical(kind=l_def) :: any_scheme_mol, any_horz_dep_pts
       integer(kind=i_def) :: i, dry_field_splitting
+
+      ! Transport options retrieved from the config object
+      integer(kind=i_def)                 :: profile_size
+      integer(kind=i_def)                 :: operators
+      integer(kind=i_def)                 :: fv_horizontal_order
+      integer(kind=i_def)                 :: fv_vertical_order
+      integer(kind=i_def)                 :: ffsl_inner_order
+      integer(kind=i_def)                 :: ffsl_outer_order
+      integer(kind=i_def)                 :: panel_edge_treatment
+      integer(kind=i_def)                 :: si_outer_transport
+      integer(kind=i_def)                 :: substep_transport
+      logical(kind=l_def)                 :: cheap_update
+      logical(kind=l_def)                 :: ffsl_unity_3d
+      logical(kind=l_def)                 :: wind_mono_top
+      logical(kind=l_def)                 :: adjust_vhv_wind
+      logical(kind=l_def)                 :: native_w2_wind_transport
+      character(len=str_def)              :: dry_field_name
+      character(len=str_def), allocatable :: field_names(:)
+      integer(kind=i_def),    allocatable :: splitting(:)
+      integer(kind=i_def),    allocatable :: equation_form(:)
+      integer(kind=i_def),    allocatable :: scheme(:)
+      integer(kind=i_def),    allocatable :: horizontal_method(:)
+      integer(kind=i_def),    allocatable :: vertical_method(:)
+      integer(kind=i_def),    allocatable :: ffsl_vertical_order(:)
+      integer(kind=i_def),    allocatable :: ffsl_splitting(:)
+      integer(kind=i_def),    allocatable :: horizontal_monotone(:)
+      integer(kind=i_def),    allocatable :: vertical_monotone(:)
+      logical(kind=l_def),    allocatable :: reversible(:)
+      logical(kind=l_def),    allocatable :: enforce_min_value(:)
 
       call log_event( 'Checking gungho configuration...', LOG_LEVEL_INFO )
 
@@ -323,7 +322,36 @@ contains
 
 
       ! Check the transport namelist
-      any_scheme_mol = check_any_scheme_mol()
+      profile_size            = modeldb%config%transport%profile_size()
+      operators               = modeldb%config%transport%operators()
+      fv_horizontal_order     = modeldb%config%transport%fv_horizontal_order()
+      fv_vertical_order       = modeldb%config%transport%fv_vertical_order()
+      ffsl_inner_order        = modeldb%config%transport%ffsl_inner_order()
+      ffsl_outer_order        = modeldb%config%transport%ffsl_outer_order()
+      panel_edge_treatment    = modeldb%config%transport%panel_edge_treatment()
+      si_outer_transport      = modeldb%config%transport%si_outer_transport()
+      substep_transport       = modeldb%config%transport%substep_transport()
+      cheap_update            = modeldb%config%transport%cheap_update()
+      ffsl_unity_3d           = modeldb%config%transport%ffsl_unity_3d()
+      wind_mono_top           = modeldb%config%transport%wind_mono_top()
+      adjust_vhv_wind         = modeldb%config%transport%adjust_vhv_wind()
+      native_w2_wind_transport                                                 &
+        = modeldb%config%transport%native_w2_wind_transport()
+      dry_field_name          = modeldb%config%transport%dry_field_name()
+      field_names             = modeldb%config%transport%field_names()
+      splitting               = modeldb%config%transport%splitting()
+      equation_form           = modeldb%config%transport%equation_form()
+      scheme                  = modeldb%config%transport%scheme()
+      horizontal_method       = modeldb%config%transport%horizontal_method()
+      vertical_method         = modeldb%config%transport%vertical_method()
+      ffsl_vertical_order     = modeldb%config%transport%ffsl_vertical_order()
+      ffsl_splitting          = modeldb%config%transport%ffsl_splitting()
+      horizontal_monotone     = modeldb%config%transport%horizontal_monotone()
+      vertical_monotone       = modeldb%config%transport%vertical_monotone()
+      reversible              = modeldb%config%transport%reversible()
+      enforce_min_value       = modeldb%config%transport%enforce_min_value()
+
+      any_scheme_mol = check_any_scheme_mol(modeldb%config)
       if (any_scheme_mol) then
         ! Check that flux orders are even
         if ( mod(fv_horizontal_order,2_i_def) /= 0_i_def ) then
@@ -586,7 +614,7 @@ contains
       end do
 
       ! Check the departure points namelist
-      any_horz_dep_pts = check_horz_dep_pts()
+      any_horz_dep_pts = check_horz_dep_pts(modeldb%config)
       if ( any_horz_dep_pts ) then
         ! Warn that having no limit on horizontal departure points may lead to model
         ! failure, and that capping the departure distance will cap the advecting wind
@@ -779,7 +807,7 @@ contains
     ! Determine depth when using a semi-Lagrangian scheme
     ! ------------------------------------------------------------------------ !
 
-    any_horz_dep_pts = check_horz_dep_pts()
+    any_horz_dep_pts = check_horz_dep_pts(config)
 
     if (any_horz_dep_pts) then
       ! When an SL scheme is used, the halo depth should be large enough to
@@ -847,28 +875,42 @@ contains
   !> @details Loops through the transport schemes specified for different
   !>          variables and determines whether any are using the Method of Lines
   !>          scheme
+  !> @param[in] config  Application namelist configuration object
   !> @return  any_scheme_mol
-  function check_any_scheme_mol() result(any_scheme_mol)
+  function check_any_scheme_mol(config) result(any_scheme_mol)
 
     implicit none
 
+    type(config_type), intent(in) :: config
+
     logical(kind=l_def) :: any_scheme_mol
 
-    any_scheme_mol = (check_any_horizontal_method_mol() .or. &
-                      check_any_vertical_method_mol())
+    any_scheme_mol = (check_any_horizontal_method_mol(config) .or. &
+                      check_any_vertical_method_mol(config))
 
   end function check_any_scheme_mol
 
   !> @brief   Determine whether any transport scheme uses horizontal MoL
   !> @details Loops through the transport schemes specified for different
   !>          variables and determines whether any use horizontal MoL
+  !> @param[in] config  Application namelist configuration object
   !> @return  any_horizontal_mol
-  function check_any_horizontal_method_mol() result(any_horizontal_mol)
+  function check_any_horizontal_method_mol(config) result(any_horizontal_mol)
 
     implicit none
 
+    type(config_type), intent(in) :: config
+
     logical(kind=l_def) :: any_horizontal_mol
     integer(kind=i_def) :: i
+
+    integer(kind=i_def)              :: profile_size
+    integer(kind=i_def), allocatable :: scheme(:)
+    integer(kind=i_def), allocatable :: horizontal_method(:)
+
+    profile_size      = config%transport%profile_size()
+    scheme            = config%transport%scheme()
+    horizontal_method = config%transport%horizontal_method()
 
     any_horizontal_mol = .false.
 
@@ -886,13 +928,24 @@ contains
   !> @brief   Determine whether any transport scheme uses vertical MoL
   !> @details Loops through the transport schemes specified for different
   !>          variables and determines whether any use vertical MoL
+  !> @param[in] config  Application namelist configuration object
   !> @return  any_vertical_mol
-  function check_any_vertical_method_mol() result(any_vertical_mol)
+  function check_any_vertical_method_mol(config) result(any_vertical_mol)
 
     implicit none
 
+    type(config_type), intent(in) :: config
+
     logical(kind=l_def) :: any_vertical_mol
     integer(kind=i_def) :: i
+
+    integer(kind=i_def)              :: profile_size
+    integer(kind=i_def), allocatable :: scheme(:)
+    integer(kind=i_def), allocatable :: vertical_method(:)
+
+    profile_size    = config%transport%profile_size()
+    scheme          = config%transport%scheme()
+    vertical_method = config%transport%vertical_method()
 
     any_vertical_mol = .false.
 
@@ -911,13 +964,22 @@ contains
   !> @details Loops through the transport schemes specified for different
   !>          variables and determines whether any are using the split vertical-
   !>          horizontal scheme
+  !> @param[in] config  Application namelist configuration object
   !> @return  any_scheme_split
-  function check_any_scheme_split() result(any_scheme_split)
+  function check_any_scheme_split(config) result(any_scheme_split)
 
     implicit none
 
+    type(config_type), intent(in) :: config
+
     logical(kind=l_def) :: any_scheme_split
     integer(kind=i_def) :: i
+
+    integer(kind=i_def)              :: profile_size
+    integer(kind=i_def), allocatable :: scheme(:)
+
+    profile_size = config%transport%profile_size()
+    scheme       = config%transport%scheme()
 
     any_scheme_split = .false.
 
@@ -934,13 +996,26 @@ contains
   !> @details Loops through the transport schemes specified for different
   !>          variables and determines whether any are using the Flux-Form
   !>          Semi-Lagrangian scheme
+  !> @param[in] config  Application namelist configuration object
   !> @return  any_scheme_ffsl
-  function check_any_scheme_ffsl() result(any_scheme_ffsl)
+  function check_any_scheme_ffsl(config) result(any_scheme_ffsl)
 
     implicit none
 
+    type(config_type), intent(in) :: config
+
     logical(kind=l_def) :: any_scheme_ffsl
     integer(kind=i_def) :: i
+
+    integer(kind=i_def)              :: profile_size
+    integer(kind=i_def), allocatable :: scheme(:)
+    integer(kind=i_def), allocatable :: vertical_method(:)
+    integer(kind=i_def), allocatable :: horizontal_method(:)
+
+    profile_size      = config%transport%profile_size()
+    scheme            = config%transport%scheme()
+    vertical_method   = config%transport%vertical_method()
+    horizontal_method = config%transport%horizontal_method()
 
     any_scheme_ffsl = .false.
 
@@ -960,13 +1035,26 @@ contains
   !> @details Loops through the transport schemes specified for different
   !>          variables and determines whether any are using the split Flux-Form
   !>          Semi-Lagrangian scheme
+  !> @param[in] config  Application namelist configuration object
   !> @return  any_scheme_ffsl
-  function check_any_scheme_split_ffsl() result(any_scheme_ffsl)
+  function check_any_scheme_split_ffsl(config) result(any_scheme_ffsl)
 
     implicit none
 
+    type(config_type), intent(in) :: config
+
     logical(kind=l_def) :: any_scheme_ffsl
     integer(kind=i_def) :: i
+
+    integer(kind=i_def)              :: profile_size
+    integer(kind=i_def), allocatable :: scheme(:)
+    integer(kind=i_def), allocatable :: vertical_method(:)
+    integer(kind=i_def), allocatable :: horizontal_method(:)
+
+    profile_size      = config%transport%profile_size()
+    scheme            = config%transport%scheme()
+    vertical_method   = config%transport%vertical_method()
+    horizontal_method = config%transport%horizontal_method()
 
     any_scheme_ffsl = .false.
 
@@ -986,13 +1074,26 @@ contains
   !> @brief   Determine whether any of the vertical transport schemes are SLICE
   !> @details Loops through the transport schemes specified for different
   !>          variables and determines whether any are using SLICE
+  !> @param[in] config  Application namelist configuration object
   !> @return  any_scheme_slice
-  function check_any_scheme_slice() result(any_scheme_slice)
+  function check_any_scheme_slice(config) result(any_scheme_slice)
 
     implicit none
 
+    type(config_type), intent(in) :: config
+
     logical(kind=l_def) :: any_scheme_slice
     integer(kind=i_def) :: i
+
+    integer(kind=i_def)              :: profile_size
+    integer(kind=i_def), allocatable :: scheme(:)
+    integer(kind=i_def), allocatable :: vertical_method(:)
+    integer(kind=i_def), allocatable :: equation_form(:)
+
+    profile_size    = config%transport%profile_size()
+    scheme          = config%transport%scheme()
+    vertical_method = config%transport%vertical_method()
+    equation_form   = config%transport%equation_form()
 
     any_scheme_slice = .false.
 
@@ -1011,13 +1112,24 @@ contains
   !> @brief   Determine whether any of the horizontal transport schemes are SL
   !> @details Loops through the horizontal transport schemes specified for different
   !>          variables and determines whether any are using the semi-Lagrangian scheme.
+  !> @param[in] config  Application namelist configuration object
   !> @return  any_hori_scheme_sl
-  function check_any_hori_scheme_sl() result(any_hori_scheme_sl)
+  function check_any_hori_scheme_sl(config) result(any_hori_scheme_sl)
 
     implicit none
 
+    type(config_type), intent(in) :: config
+
     logical(kind=l_def) :: any_hori_scheme_sl
     integer(kind=i_def) :: i
+
+    integer(kind=i_def)              :: profile_size
+    integer(kind=i_def), allocatable :: scheme(:)
+    integer(kind=i_def), allocatable :: horizontal_method(:)
+
+    profile_size      = config%transport%profile_size()
+    scheme            = config%transport%scheme()
+    horizontal_method = config%transport%horizontal_method()
 
     any_hori_scheme_sl = .false.
 
@@ -1035,13 +1147,24 @@ contains
   !> @details Loops through the horizontal transport schemes specified for
   !!          different variables and determines whether any are using the
   !!          Flux-Form Semi-Lagrangian scheme.
+  !> @param[in] config  Application namelist configuration object
   !> @return  Logical for whether a horizontal scheme is FFSL
-  function check_any_hori_scheme_ffsl() result(any_hori_scheme_ffsl)
+  function check_any_hori_scheme_ffsl(config) result(any_hori_scheme_ffsl)
 
     implicit none
 
+    type(config_type), intent(in) :: config
+
     logical(kind=l_def) :: any_hori_scheme_ffsl
     integer(kind=i_def) :: i
+
+    integer(kind=i_def)              :: profile_size
+    integer(kind=i_def), allocatable :: scheme(:)
+    integer(kind=i_def), allocatable :: horizontal_method(:)
+
+    profile_size      = config%transport%profile_size()
+    scheme            = config%transport%scheme()
+    horizontal_method = config%transport%horizontal_method()
 
     any_hori_scheme_ffsl = .false.
 
@@ -1058,13 +1181,24 @@ contains
   !> @brief   Determine whether any of the vertical transport schemes are SL
   !> @details Loops through the vertical transport schemes specified for different
   !>          variables and determines whether any are using the semi-Lagrangian scheme.
+  !> @param[in] config  Application namelist configuration object
   !> @return  any_vert_scheme_sl
-  function check_any_vert_scheme_sl() result(any_vert_scheme_sl)
+  function check_any_vert_scheme_sl(config) result(any_vert_scheme_sl)
 
     implicit none
 
+    type(config_type), intent(in) :: config
+
     logical(kind=l_def) :: any_vert_scheme_sl
     integer(kind=i_def) :: i
+
+    integer(kind=i_def)              :: profile_size
+    integer(kind=i_def), allocatable :: scheme(:)
+    integer(kind=i_def), allocatable :: vertical_method(:)
+
+    profile_size    = config%transport%profile_size()
+    scheme          = config%transport%scheme()
+    vertical_method = config%transport%vertical_method()
 
     any_vert_scheme_sl = .false.
 
@@ -1081,13 +1215,26 @@ contains
   !> @brief   Determine whether any of the vertical transport schemes are reversible SL
   !> @details Loops through the vertical transport schemes specified for different
   !>          variables and determines whether any are using the reversible semi-Lagrangian scheme.
+  !> @param[in] config  Application namelist configuration object
   !> @return  any_reversible_sl
-  function check_any_reversible_sl() result(any_reversible_sl)
+  function check_any_reversible_sl(config) result(any_reversible_sl)
 
     implicit none
 
+    type(config_type), intent(in) :: config
+
     logical(kind=l_def) :: any_reversible_sl
     integer(kind=i_def) :: i
+
+    integer(kind=i_def)              :: profile_size
+    integer(kind=i_def), allocatable :: scheme(:)
+    integer(kind=i_def), allocatable :: vertical_method(:)
+    logical(kind=l_def), allocatable :: reversible(:)
+
+    profile_size    = config%transport%profile_size()
+    scheme          = config%transport%scheme()
+    vertical_method = config%transport%vertical_method()
+    reversible      = config%transport%reversible()
 
     any_reversible_sl = .false.
 
@@ -1107,13 +1254,24 @@ contains
   !> @details Loops through the transport splitting specified for different
   !!          variables and determines whether any are using the Strang
   !!          horizontal-vertical-horizontal splitting
+  !> @param[in] config  Application namelist configuration object
   !> @return  any_splitting_hvh
-  function check_any_splitting_hvh() result(any_splitting_hvh)
+  function check_any_splitting_hvh(config) result(any_splitting_hvh)
 
     implicit none
 
+    type(config_type), intent(in) :: config
+
     logical(kind=l_def) :: any_splitting_hvh
     integer(kind=i_def) :: i
+
+    integer(kind=i_def)              :: profile_size
+    integer(kind=i_def), allocatable :: scheme(:)
+    integer(kind=i_def), allocatable :: splitting(:)
+
+    profile_size = config%transport%profile_size()
+    scheme       = config%transport%scheme()
+    splitting    = config%transport%splitting()
 
     any_splitting_hvh = .false.
 
@@ -1132,13 +1290,24 @@ contains
   !> @details Loops through the transport splitting specified for different
   !!          variables and determines whether any are using the Strang
   !!          vertical-horizontal-vertical splitting
+  !> @param[in] config  Application namelist configuration object
   !> @return  any_splitting_vhv
-  function check_any_splitting_vhv() result(any_splitting_vhv)
+  function check_any_splitting_vhv(config) result(any_splitting_vhv)
 
     implicit none
 
+    type(config_type), intent(in) :: config
+
     logical(kind=l_def) :: any_splitting_vhv
     integer(kind=i_def) :: i
+
+    integer(kind=i_def)              :: profile_size
+    integer(kind=i_def), allocatable :: scheme(:)
+    integer(kind=i_def), allocatable :: splitting(:)
+
+    profile_size = config%transport%profile_size()
+    scheme       = config%transport%scheme()
+    splitting    = config%transport%splitting()
 
     any_splitting_vhv = .false.
 
@@ -1155,13 +1324,28 @@ contains
   !> @brief   Determine if SWIFT splitting is used for conservative tracers
   !> @details Loops through the transport schemes specified for different
   !>          variables and determines whether any are using SWIFT
+  !> @param[in] config  Application namelist configuration object
   !> @return  Logical for whether SWIFT splitting is being used
-  function check_any_consistent_swift() result(any_swift)
+  function check_any_consistent_swift(config) result(any_swift)
 
     implicit none
 
+    type(config_type), intent(in) :: config
+
     logical(kind=l_def) :: any_swift
     integer(kind=i_def) :: i
+
+    integer(kind=i_def)              :: profile_size
+    integer(kind=i_def), allocatable :: equation_form(:)
+    integer(kind=i_def), allocatable :: horizontal_method(:)
+    integer(kind=i_def), allocatable :: scheme(:)
+    integer(kind=i_def), allocatable :: ffsl_splitting(:)
+
+    profile_size      = config%transport%profile_size()
+    equation_form     = config%transport%equation_form()
+    horizontal_method = config%transport%horizontal_method()
+    scheme            = config%transport%scheme()
+    ffsl_splitting    = config%transport%ffsl_splitting()
 
     any_swift = .false.
 
@@ -1180,13 +1364,28 @@ contains
   !> @brief   Determine if SWIFT splitting is being used for advective fields
   !> @details Loops through the transport schemes specified for different
   !>          variables and determines whether any are using SWIFT
+  !> @param[in] config  Application namelist configuration object
   !> @return  Logical for whether SWIFT splitting is being used
-  function check_any_advective_swift() result(any_swift)
+  function check_any_advective_swift(config) result(any_swift)
 
     implicit none
 
+    type(config_type), intent(in) :: config
+
     logical(kind=l_def) :: any_swift
     integer(kind=i_def) :: i
+
+    integer(kind=i_def)              :: profile_size
+    integer(kind=i_def), allocatable :: equation_form(:)
+    integer(kind=i_def), allocatable :: horizontal_method(:)
+    integer(kind=i_def), allocatable :: scheme(:)
+    integer(kind=i_def), allocatable :: ffsl_splitting(:)
+
+    profile_size      = config%transport%profile_size()
+    equation_form     = config%transport%equation_form()
+    horizontal_method = config%transport%horizontal_method()
+    scheme            = config%transport%scheme()
+    ffsl_splitting    = config%transport%ffsl_splitting()
 
     any_swift = .false.
 
@@ -1206,13 +1405,28 @@ contains
   !> @brief   Determine whether consistent COSMIC splitting is being used
   !> @details Loops through the transport schemes specified for different
   !>          variables and determines whether any are using COSMIC splitting
+  !> @param[in] config  Application namelist configuration object
   !> @return  Logical for whether consistent COSMIC splitting is being used
-  function check_any_consistent_cosmic() result(any_cosmic)
+  function check_any_consistent_cosmic(config) result(any_cosmic)
 
     implicit none
 
+    type(config_type), intent(in) :: config
+
     logical(kind=l_def) :: any_cosmic
     integer(kind=i_def) :: i
+
+    integer(kind=i_def)              :: profile_size
+    integer(kind=i_def), allocatable :: equation_form(:)
+    integer(kind=i_def), allocatable :: horizontal_method(:)
+    integer(kind=i_def), allocatable :: scheme(:)
+    integer(kind=i_def), allocatable :: ffsl_splitting(:)
+
+    profile_size      = config%transport%profile_size()
+    equation_form     = config%transport%equation_form()
+    horizontal_method = config%transport%horizontal_method()
+    scheme            = config%transport%scheme()
+    ffsl_splitting    = config%transport%ffsl_splitting()
 
     any_cosmic = .false.
 
@@ -1231,8 +1445,9 @@ contains
   !> @brief   Determine whether any of the transport schemes need shifted mesh
   !> @details Loops through the transport schemes specified for different
   !>          variables and determines whether any need the shifted mesh
+  !> @param[in] config  Application namelist configuration object
   !> @return  any_shifted
-  function check_any_shifted() result(any_shifted)
+  function check_any_shifted(config) result(any_shifted)
 
     use formulation_config_mod, only: moisture_formulation, &
                                       moisture_formulation_dry
@@ -1240,8 +1455,26 @@ contains
 
     implicit none
 
+    type(config_type), intent(in) :: config
+
     logical(kind=l_def)      :: any_shifted
     integer(kind=i_def)      :: i
+
+    integer(kind=i_def)                 :: profile_size
+    character(len=str_def)              :: dry_field_name
+    character(len=str_def), allocatable :: field_names(:)
+    integer(kind=i_def),    allocatable :: equation_form(:)
+    integer(kind=i_def),    allocatable :: scheme(:)
+    integer(kind=i_def),    allocatable :: horizontal_method(:)
+    integer(kind=i_def),    allocatable :: vertical_method(:)
+
+    profile_size      = config%transport%profile_size()
+    dry_field_name    = config%transport%dry_field_name()
+    field_names       = config%transport%field_names()
+    equation_form     = config%transport%equation_form()
+    scheme            = config%transport%scheme()
+    horizontal_method = config%transport%horizontal_method()
+    vertical_method   = config%transport%vertical_method()
 
     any_shifted = .false.
 
@@ -1288,13 +1521,32 @@ contains
   !> @details Loops through the transport schemes specified for different
   !>          variables and determines whether the transporting wind is needed
   !!          on the shifted mesh
+  !> @param[in] config  Application namelist configuration object
   !> @return  wind_shifted
-  function check_wind_shifted() result(wind_shifted)
+  function check_wind_shifted(config) result(wind_shifted)
 
     implicit none
 
+    type(config_type), intent(in) :: config
+
     logical(kind=l_def)      :: wind_shifted
     integer(kind=i_def)      :: i
+
+    integer(kind=i_def)                 :: profile_size
+    character(len=str_def)              :: dry_field_name
+    character(len=str_def), allocatable :: field_names(:)
+    integer(kind=i_def),    allocatable :: equation_form(:)
+    integer(kind=i_def),    allocatable :: scheme(:)
+    integer(kind=i_def),    allocatable :: horizontal_method(:)
+    integer(kind=i_def),    allocatable :: vertical_method(:)
+
+    profile_size      = config%transport%profile_size()
+    dry_field_name    = config%transport%dry_field_name()
+    field_names       = config%transport%field_names()
+    equation_form     = config%transport%equation_form()
+    scheme            = config%transport%scheme()
+    horizontal_method = config%transport%horizontal_method()
+    vertical_method   = config%transport%vertical_method()
 
     wind_shifted = .false.
 
@@ -1323,13 +1575,22 @@ contains
   !> @brief   Determine whether any of the transport equations are consistent
   !> @details Loops through the transport equations specified for different
   !>          variables and determines whether any are using consistent form
+  !> @param[in] config  Application namelist configuration object
   !> @return  any_eqn_consistent
-  function check_any_eqn_consistent() result(any_eqn_consistent)
+  function check_any_eqn_consistent(config) result(any_eqn_consistent)
 
     implicit none
 
+    type(config_type), intent(in) :: config
+
     logical(kind=l_def) :: any_eqn_consistent
     integer(kind=i_def) :: i
+
+    integer(kind=i_def)              :: profile_size
+    integer(kind=i_def), allocatable :: equation_form(:)
+
+    profile_size  = config%transport%profile_size()
+    equation_form = config%transport%equation_form()
 
     any_eqn_consistent = .false.
 
@@ -1346,13 +1607,24 @@ contains
   !> @details Loops through the transport equations specified for different
   !!          variables and determines whether moisture transport is advective,
   !!          as opposed to the two conservative options.
+  !> @param[in] config  Application namelist configuration object
   !> @return  moisture_advective
-  function check_moisture_advective() result(moisture_advective)
+  function check_moisture_advective(config) result(moisture_advective)
 
     implicit none
 
+    type(config_type), intent(in) :: config
+
     logical(kind=l_def) :: moisture_advective
     integer(kind=i_def) :: i
+
+    integer(kind=i_def)                 :: profile_size
+    character(len=str_def), allocatable :: field_names(:)
+    integer(kind=i_def),    allocatable :: equation_form(:)
+
+    profile_size  = config%transport%profile_size()
+    field_names   = config%transport%field_names()
+    equation_form = config%transport%equation_form()
 
     moisture_advective = .false.
 
@@ -1369,13 +1641,26 @@ contains
   !> @brief   Determine whether any of the Wtheta transport eqns are conservative
   !> @details Loops through the transport equations specified for different
   !!          variables and determines whether any are using conservative form
+  !> @param[in] config  Application namelist configuration object
   !> @return  any_wt_eqn_conservative
-  function check_any_wt_eqn_conservative() result(any_wt_eqn_conservative)
+  function check_any_wt_eqn_conservative(config) result(any_wt_eqn_conservative)
 
     implicit none
 
+    type(config_type), intent(in) :: config
+
     logical(kind=l_def) :: any_wt_eqn_conservative
     integer(kind=i_def) :: i
+
+    integer(kind=i_def)                 :: profile_size
+    character(len=str_def)              :: dry_field_name
+    character(len=str_def), allocatable :: field_names(:)
+    integer(kind=i_def),    allocatable :: equation_form(:)
+
+    profile_size   = config%transport%profile_size()
+    dry_field_name = config%transport%dry_field_name()
+    field_names    = config%transport%field_names()
+    equation_form  = config%transport%equation_form()
 
     any_wt_eqn_conservative = .false.
 
@@ -1393,13 +1678,24 @@ contains
   !> @details Loops through the transport schemes specified for different
   !>          variables and determines whether any are using a scheme that
   !>          requires horizontal departure points to be computed
+  !> @param[in] config  Application namelist configuration object
   !> @return  any_horz_dep_pts
-  function check_horz_dep_pts() result(any_horz_dep_pts)
+  function check_horz_dep_pts(config) result(any_horz_dep_pts)
 
     implicit none
 
+    type(config_type), intent(in) :: config
+
     logical(kind=l_def) :: any_horz_dep_pts
     integer(kind=i_def) :: i
+
+    integer(kind=i_def)              :: profile_size
+    integer(kind=i_def), allocatable :: scheme(:)
+    integer(kind=i_def), allocatable :: horizontal_method(:)
+
+    profile_size      = config%transport%profile_size()
+    scheme            = config%transport%scheme()
+    horizontal_method = config%transport%horizontal_method()
 
     any_horz_dep_pts = .false.
 
@@ -1420,13 +1716,26 @@ contains
   !> @details Loops through the transport schemes specified for different
   !>          variables and determines whether any are using a scheme that
   !>          requires vertical departure points to be computed
+  !> @param[in] config  Application namelist configuration object
   !> @return  any_vert_dep_pts
-  function check_vert_dep_pts() result(any_vert_dep_pts)
+  function check_vert_dep_pts(config) result(any_vert_dep_pts)
 
     implicit none
 
+    type(config_type), intent(in) :: config
+
     logical(kind=l_def) :: any_vert_dep_pts
     integer(kind=i_def) :: i
+
+    integer(kind=i_def)              :: profile_size
+    integer(kind=i_def)              :: max_vert_cfl_calc
+    integer(kind=i_def), allocatable :: scheme(:)
+    integer(kind=i_def), allocatable :: vertical_method(:)
+
+    profile_size      = config%transport%profile_size()
+    max_vert_cfl_calc = config%transport%max_vert_cfl_calc()
+    scheme            = config%transport%scheme()
+    vertical_method   = config%transport%vertical_method()
 
     any_vert_dep_pts = .false.
 
@@ -1447,15 +1756,24 @@ contains
   !> @details   Loops through the transport names and returns true if
   !>            input name is present.
   !>
-  !> @param[in] name       The transport_metadata name
+  !> @param[in] config  Application namelist configuration object
+  !> @param[in] name    The transport_metadata name
   !> @return    name_exists
-  function check_transport_name(name) result(name_exists)
+  function check_transport_name(config, name) result(name_exists)
 
     implicit none
 
-    character(*), intent(in) :: name
+    type(config_type), intent(in) :: config
+    character(*),      intent(in) :: name
+
     logical(kind=l_def) :: name_exists
     integer(kind=i_def) :: i
+
+    integer(kind=i_def)                 :: profile_size
+    character(len=str_def), allocatable :: field_names(:)
+
+    profile_size = config%transport%profile_size()
+    field_names  = config%transport%field_names()
 
     name_exists = .false.
 

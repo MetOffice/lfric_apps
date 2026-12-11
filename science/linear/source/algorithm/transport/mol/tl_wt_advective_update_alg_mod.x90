@@ -2,6 +2,8 @@
 ! (c) Crown copyright 2021 Met Office. All rights reserved.
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
+! Some content in this file was generated or refactored with assistance from
+! Met Office GitHub Copilot Enterprise [Claude Sonnet] (5.5); PR #1004.
 !-----------------------------------------------------------------------------
 
 !> @brief Tangent linear for the advective update A of a variable f by a wind U
@@ -29,12 +31,8 @@ module tl_wt_advective_update_alg_mod
   use function_space_mod,                 only: function_space_type
   use function_space_collection_mod,      only: function_space_collection
   use mesh_mod,                           only: mesh_type
-  use transport_config_mod,               only: operators,                     &
-                                                fv_horizontal_order,           &
-                                                fv_vertical_order,             &
-                                                operators_fv,                  &
-                                                operators_fem,                 &
-                                                consistent_metric
+  use transport_config_mod,               only: operators_fv,                  &
+                                                operators_fem
   use log_mod,                            only: log_event,                     &
                                                 LOG_LEVEL_ERROR
   use tl_poly1d_vert_adv_kernel_mod,      only: tl_poly1d_vert_adv_kernel_type
@@ -111,7 +109,7 @@ contains
     call invoke( setval_c(u_grad_f, 0.0_r_def), &
                  setval_c(u_grad_ls_f, 0.0_r_def) )
 
-    select case( operators )
+    select case( config%transport%operators() )
 
     case default
       call log_event( "Gungho: Unrecognised option for wtheta reconstruction.", LOG_LEVEL_ERROR )
@@ -149,7 +147,7 @@ contains
         ! Combine gradient terms
         call invoke( inc_X_plus_Y(u_grad_f, u_grad_ls_f) )
 
-        if ( consistent_metric ) then
+        if ( config%transport%consistent_metric() ) then
           call log_event( "TL: consistent metric not implemented", LOG_LEVEL_ERROR )
         end if
 
@@ -222,6 +220,9 @@ contains
     logical(kind=l_def)          :: logspace
     logical(kind=l_def)          :: reversible
     integer(kind=i_def)          :: monotonicity
+    integer(kind=i_def)          :: fv_vertical_order
+
+    fv_vertical_order = config%transport%fv_vertical_order()
 
     reversible = ( transport_metadata%get_reversible() .and. final_rk_stage )
     logspace = transport_metadata%get_log_space()

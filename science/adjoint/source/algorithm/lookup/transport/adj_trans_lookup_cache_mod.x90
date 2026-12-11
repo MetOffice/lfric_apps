@@ -2,6 +2,8 @@
 ! (C) Crown copyright Met Office. All rights reserved.
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
+! Some content in this file was generated or refactored with assistance from
+! Met Office GitHub Copilot Enterprise [Claude Sonnet] (5.5); PR #1004.
 !-----------------------------------------------------------------------------
 
 !> @brief Module containing the cached lookup table object.
@@ -80,7 +82,6 @@ module adj_trans_lookup_cache_mod
     use operator_mod,                        only: operator_type
     use r_tran_field_mod,                    only: r_tran_field_type
     use sci_fem_constants_mod,               only: get_inverse_mass_matrix_fe
-    use transport_config_mod,                only: fv_horizontal_order
     use transport_constants_mod,             only: get_hori_wt_mol_coeffs
 
 
@@ -123,6 +124,9 @@ module adj_trans_lookup_cache_mod
     type(function_space_type),                pointer :: vector_space_w3_md_ptr
     type(function_space_type),                pointer :: vector_space_w2_ptr
 
+    ! Configuration option retrieved from the config object
+    integer(kind=i_def)                               :: fv_horizontal_order
+
     nullify(coeff,                   &
             m3_inv,                  &
             vector_space_fs_ptr,     &
@@ -133,6 +137,8 @@ module adj_trans_lookup_cache_mod
             vector_space_w2h_ptr,    &
             vector_space_w3_ptr,     &
             vector_space_w3_md_ptr)
+
+    fv_horizontal_order = config%transport%fv_horizontal_order()
 
     ! =========================================================================
     ! Creating lookup_poly1d

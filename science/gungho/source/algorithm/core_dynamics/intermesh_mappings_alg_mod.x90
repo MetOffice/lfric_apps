@@ -2,6 +2,8 @@
 ! (c) Crown copyright 2023 Met Office. All rights reserved.
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
+! Some content in this file was generated or refactored with assistance from
+! Met Office GitHub Copilot Enterprise [Claude Sonnet] (5.5); PR #1004.
 !-----------------------------------------------------------------------------
 
 !> @brief Base algorithm that contains the various intermesh mappings used
@@ -759,7 +761,7 @@ contains
     ! Common recovery for both approaches
     call prolong_scalar_simple(recovered_field_fine, source_field, recovery_order)
 
-    moisture_advective = check_moisture_advective()
+    moisture_advective = check_moisture_advective(config)
     if ( moisture_advective ) then
       ! Prolongation using Wtheta routines
       call prolong_scalar_simple(inject_field, source_field, recovery_order_constant)
@@ -915,7 +917,7 @@ contains
     if ( target_ncells == source_ncells ) then
       call invoke( setval_X(target_mr, source_mr))
     else
-      moisture_advective = check_moisture_advective()
+      moisture_advective = check_moisture_advective(config)
       if ( .not. moisture_advective ) then
         ! Pre-mapping calculations
         call obtain_shifted_rho(config, target_rho_sh_w3, target_rho)
@@ -1041,7 +1043,7 @@ contains
       call copy_bundle(source_mr_np1, target_mr_np1, bundle_size)
 
     else
-      moisture_advective = check_moisture_advective()
+      moisture_advective = check_moisture_advective(config)
       if ( .not. moisture_advective ) then
         ! Pre-mapping calculations
         call obtain_shifted_rho(config, target_rho_sh_w3, target_rho)

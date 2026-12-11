@@ -2,6 +2,8 @@
 ! (c) Crown copyright Met Office. All rights reserved.
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
+! Some content in this file was generated or refactored with assistance from
+! Met Office GitHub Copilot Enterprise [Claude Sonnet] (5.5); PR #1004.
 !-----------------------------------------------------------------------------
 !> @brief An algorithm for performing 1D vertical semi-Lagrangian advective TL transport.
 !> @details The algorithm performs a 1D vertical semi-Lagrangian advective
@@ -12,6 +14,7 @@
 module tl_vertical_sl_advective_alg_mod
 
   ! Constants and types
+  use config_mod,                       only: config_type
   use constants_mod,                    only: r_tran, i_def, l_def
   use integer_field_mod,                only: integer_field_type
   use log_mod,                          only: log_event, LOG_LEVEL_ERROR
@@ -32,8 +35,7 @@ module tl_vertical_sl_advective_alg_mod
   use tl_vertical_cubic_sl_kernel_mod,  only: tl_vertical_cubic_sl_kernel_type
 
   ! Configs
-  use transport_config_mod,             only: vertical_sl_order,               &
-                                              vertical_sl_order_cubic,         &
+  use transport_config_mod,             only: vertical_sl_order_cubic,         &
                                               vertical_sl_order_cubic_hermite
 
   implicit none
@@ -88,11 +90,17 @@ contains
     type(integer_field_type), pointer :: interp_indices(:)
     type(r_tran_field_type),  pointer :: dep_dist_pert
 
+    ! Configuration option retrieved from the config object
+    type(config_type), pointer :: config
+    integer(kind=i_def)        :: vertical_sl_order
+
     if ( LPROF ) call start_timing( id, 'transport.tl_sl_vertical' )
 
     ! Get transport objects
     ls_transport_controller   => tl_transport_controller%get_ls_wind_pert_rho_controller()
     pert_transport_controller => tl_transport_controller%get_pert_wind_ls_rho_controller()
+    config => pert_transport_controller%get_config()
+    vertical_sl_order = config%transport%vertical_sl_order()
     ls_wind_precomputations   => ls_transport_controller%get_wind_precomputations()
     pert_wind_precomputations => pert_transport_controller%get_wind_precomputations()
     transport_counter  => pert_transport_controller%get_transport_counter()

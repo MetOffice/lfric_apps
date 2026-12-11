@@ -2,6 +2,8 @@
 ! (c) Crown copyright 2021 Met Office. All rights reserved.
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
+! Some content in this file was generated or refactored with assistance from
+! Met Office GitHub Copilot Enterprise [Claude Sonnet] (5.5); PR #1004.
 !-----------------------------------------------------------------------------
 !> @brief An algorithm for performing 1D vertical semi-Lagrangian advective transport.
 !> @details The algorithm performs a 1D vertical semi-Lagrangian advective
@@ -11,6 +13,7 @@
 module vertical_sl_advective_alg_mod
 
   ! Constants and types
+  use config_mod,                      only: config_type
   use constants_mod,                   only: r_tran, i_def, l_def
   use fs_continuity_mod,               only: W3, Wtheta
   use integer_field_mod,               only: integer_field_type
@@ -38,8 +41,7 @@ module vertical_sl_advective_alg_mod
   use vertical_quintic_sl_kernel_mod,  only: vertical_quintic_sl_kernel_type
 
   ! Configs
-  use transport_config_mod,            only: vertical_sl_order,                &
-                                             vertical_sl_order_cubic,          &
+  use transport_config_mod,            only: vertical_sl_order_cubic,          &
                                              vertical_sl_order_quintic,        &
                                              vertical_sl_order_cubic_hermite,  &
                                              vertical_sl_order_linear
@@ -86,12 +88,19 @@ contains
     logical(kind=l_def)                      :: log_space
     integer(tik)                             :: id
 
+    ! Configuration option retrieved from the config object
+    type(config_type),               pointer :: config
+    integer(kind=i_def)                      :: vertical_sl_order
+
     ! Interpolation coefficients
     type(r_tran_field_type),  pointer :: linear_coeffs(:)
     type(r_tran_field_type),  pointer :: interp_coeffs(:)
     type(integer_field_type), pointer :: interp_indices(:)
 
     if ( LPROF ) call start_timing( id, 'transport.sl_vertical' )
+
+    config => transport_controller%get_config()
+    vertical_sl_order = config%transport%vertical_sl_order()
 
     if ( vertical_sl_order /= vertical_sl_order_cubic           .and. &
          vertical_sl_order /= vertical_sl_order_cubic_hermite   .and. &

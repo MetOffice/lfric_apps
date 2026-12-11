@@ -2,6 +2,8 @@
 ! (C) Crown copyright 2021 Met Office. All rights reserved.
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
+! Some content in this file was generated or refactored with assistance from
+! Met Office GitHub Copilot Enterprise [Claude Sonnet] (5.5); PR #1004.
 !-----------------------------------------------------------------------------
 !> @brief Contains routine for tangent linear transport of the wind field.
 
@@ -32,7 +34,6 @@ module tl_wind_transport_alg_mod
   use operator_mod,                   only: operator_type
   use timing_mod,                     only: start_timing, stop_timing, &
                                             tik, LPROF
-  use transport_config_mod,           only: broken_w2_projection
   use tl_transport_controller_mod,    only: tl_transport_controller_type
   use tl_transport_field_mod,         only: tl_transport_field
   use transport_enumerated_types_mod, only: equation_form_advective
@@ -191,7 +192,7 @@ contains
         ! -------------------------------------------------------------------- !
 
         ! Either Galerkin project in W2broken
-        if (broken_w2_projection) then
+        if (config%transport%broken_w2_projection()) then
           ! Galerkin projection into W2broken, then restore continuity
           call rhs_u_broken%initialise( w2b_fs )
           call u_w2b_inc%initialise( w2b_fs )

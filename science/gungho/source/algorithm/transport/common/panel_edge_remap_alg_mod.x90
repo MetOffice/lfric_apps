@@ -2,6 +2,8 @@
 ! (c) Crown copyright 2025 Met Office. All rights reserved.
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
+! Some content in this file was generated or refactored with assistance from
+! Met Office GitHub Copilot Enterprise [Claude Sonnet] (5.5); PR #1004.
 !-----------------------------------------------------------------------------
 
 !> @brief Remap a field on the cubed-sphere at panel edges, so that the field
@@ -9,14 +11,13 @@
 !!        panels.
 module panel_edge_remap_alg_mod
 
+  use config_mod,                    only: config_type
   use constants_mod,                 only: i_def, l_def, r_tran
   use r_tran_field_mod,              only: r_tran_field_type
   use integer_field_mod,             only: integer_field_type
   use mesh_mod,                      only: mesh_type
   use timing_mod,                    only: start_timing, stop_timing, tik, LPROF
   use function_space_mod,            only: function_space_type
-  use transport_config_mod,          only: ffsl_inner_order, ffsl_outer_order, &
-                                           panel_edge_high_order
   use transport_constants_mod,       only: get_panel_edge_indices_x,           &
                                            get_panel_edge_indices_y,           &
                                            get_panel_edge_weights_x,           &
@@ -37,6 +38,7 @@ module panel_edge_remap_alg_mod
 contains
 
   !> @brief Remap a field near the panel edges of the cubed-sphere
+  !> @param[in]     config            Application namelist configuration object
   !> @param[in,out] remapped_in_x     Field remapped in local x direction
   !> @param[in,out] remapped_in_y     Field remapped in local y direction
   !> @param[in]     field_for_x       Original field to be remapped in x
@@ -49,12 +51,13 @@ contains
   !!                                  when remapping
   !> @param[in]     minvalue          The minimum value to use when enforcing
   !!                                  a minimum value
-  subroutine panel_edge_remap_alg(remapped_in_x, remapped_in_y,                &
+  subroutine panel_edge_remap_alg(config, remapped_in_x, remapped_in_y,        &
                                   field_for_x, field_for_y, ffsl_depth,        &
                                   monotone, enforce_minvalue, minvalue)
 
     implicit none
 
+    type(config_type),        intent(in)    :: config
     type(r_tran_field_type),  intent(inout) :: remapped_in_x
     type(r_tran_field_type),  intent(inout) :: remapped_in_y
     type(r_tran_field_type),  intent(inout) :: field_for_x
@@ -81,14 +84,23 @@ contains
     integer(kind=i_def)              :: field_read_depth, remap_depth
     integer(kind=tik)                :: id
 
+    ! Configuration options retrieved from the config object
+    integer(kind=i_def) :: ffsl_inner_order
+    integer(kind=i_def) :: ffsl_outer_order
+    logical(kind=l_def) :: panel_edge_high_order
+
     if ( LPROF ) call start_timing( id, 'transport.panel_edge_remap' )
+
+    ffsl_inner_order = config%transport%ffsl_inner_order()
+    ffsl_outer_order = config%transport%ffsl_outer_order()
+    panel_edge_high_order = config%transport%panel_edge_high_order()
 
     mesh => field_for_x%get_mesh()
     mesh_id = mesh%get_id()
-    panel_edge_weights_x => get_panel_edge_weights_x(mesh_id)
-    panel_edge_weights_y => get_panel_edge_weights_y(mesh_id)
-    panel_edge_indices_x => get_panel_edge_indices_x(mesh_id)
-    panel_edge_indices_y => get_panel_edge_indices_y(mesh_id)
+    panel_edge_weights_x => get_panel_edge_weights_x(config, mesh_id)
+    panel_edge_weights_y => get_panel_edge_weights_y(config, mesh_id)
+    panel_edge_indices_x => get_panel_edge_indices_x(config, mesh_id)
+    panel_edge_indices_y => get_panel_edge_indices_y(config, mesh_id)
     panel_edge_dist => get_panel_edge_dist(mesh_id)
     halo_mask_x => get_halo_mask_x(mesh_id)
     halo_mask_y => get_halo_mask_y(mesh_id)
