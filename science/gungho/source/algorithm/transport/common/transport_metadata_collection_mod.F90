@@ -76,6 +76,11 @@ module transport_metadata_collection_mod
   end interface
 
   !-----------------------------------------------------------------------------
+  ! Registry of the transport metadata collections, one per config name
+  !-----------------------------------------------------------------------------
+  type(linked_list_type) :: registry_of_collections
+
+  !-----------------------------------------------------------------------------
   ! Entry of the registry: a collection paired with the name of a config
   !-----------------------------------------------------------------------------
   type, extends(linked_list_data_type) :: transport_registry_entry_type
@@ -83,8 +88,6 @@ module transport_metadata_collection_mod
     type(transport_metadata_collection_type), pointer :: collection => null()
   end type transport_registry_entry_type
 
-  ! Registry of the transport metadata collections, one per config name
-  type(linked_list_type) :: registry
 
   public :: init_transport_metadata_collection
   public :: get_transport_metadata_collection
@@ -107,7 +110,7 @@ contains
 
     type(config_type), intent(in) :: config
 
-    type(transport_registry_entry_type)               :: entry
+    type(transport_registry_entry_type)               :: registry_entry
     type(transport_metadata_type)                     :: transport_metadata
     type(transport_metadata_collection_type), pointer :: collection
     type(linked_list_item_type),              pointer :: item
@@ -143,11 +146,12 @@ contains
     else
       allocate(collection)
       collection = transport_metadata_collection_type()
-      entry%config_name = trim(config%name())
-      entry%collection => collection
-      call registry%insert_item(entry)
+      registry_entry%config_name = trim(config%name())
+      registry_entry%collection => collection
+      call registry_of_collections%insert_item(registry_entry)
     end if
 
+    ! Extract transport metadata from the config
     profile_size            = config%transport%profile_size()
     field_names             = config%transport%field_names()
     equation_form           = config%transport%equation_form()
@@ -166,9 +170,11 @@ contains
     ffsl_splitting          = config%transport%ffsl_splitting()
     ffsl_vertical_order     = config%transport%ffsl_vertical_order()
 
+    ! Set the field names for the transport_metadata_collection
     call collection%set_field_names(field_names(1:profile_size),               &
                                     config%transport%dry_field_name())
 
+    ! Loop over each field in the profile and set up its transport metadata
     do i = 1, profile_size
 
       write(log_scratch_space,'(3A)') 'Setting up ', trim(field_names(i)),     &
@@ -263,7 +269,7 @@ contains
         call payload%collection%clear()
         deallocate(payload%collection)
       end select
-      call registry%remove_item(item)
+      call registry_of_collections%remove_item(item)
     end if
 
   end subroutine final_transport_metadata_collection
@@ -280,7 +286,7 @@ contains
     type(linked_list_item_type), pointer :: loop
 
     nullify(found)
-    loop => registry%get_head()
+    loop => registry_of_collections%get_head()
 
     do while (associated(loop))
       select type(payload => loop%payload)

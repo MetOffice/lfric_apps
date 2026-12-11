@@ -2,6 +2,8 @@
 ! (c) Crown copyright 2022 Met Office. All rights reserved.
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
+! Some content in this file was generated or refactored with assistance from
+! Met Office GitHub Copilot Enterprise [Claude Sonnet] (5.5); PR #1004.
 !-----------------------------------------------------------------------------
 
 !> Test the transport metadata collection object
@@ -23,14 +25,21 @@ module transport_metadata_collection_test
                                              special_edges_monotone_none,    &
                                              ffsl_splitting_swift
   use transport_metadata_collection_mod, &
-                                      only : transport_metadata_collection_type
+                                      only : transport_metadata_collection_type,&
+                                             init_transport_metadata_collection,&
+                                             get_transport_metadata_collection, &
+                                             get_transport_metadata,            &
+                                             final_transport_metadata_collection
   use transport_metadata_mod,         only : transport_metadata_type
+  use config_mod,                     only : config_type
+  use namelist_item_mod,              only : namelist_item_type
+  use transport_nml_mod,              only : transport_nml_type
   use funit
 
   implicit none
 
   private
-  public :: test_all
+  public :: test_all, test_registry_of_collections
 
   type(transport_metadata_collection_type) :: transport_metadata_collection
 
@@ -44,6 +53,7 @@ module transport_metadata_collection_test
     procedure setUp
     procedure tearDown
     procedure test_all
+    procedure test_registry_of_collections
   end type transport_metadata_collection_test_type
 
 contains
@@ -70,6 +80,63 @@ contains
     call transport_metadata_collection%clear()
 
   end subroutine tearDown
+
+  !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+  ! Sets up a config object whose transport namelist has two fields, 'do'
+  ! and 're', with the given splitting, scheme and dry field
+  ! Used for testing multiple transport metadata collections
+  subroutine make_config(config, config_name, splitting, scheme, dry_field)
+
+    implicit none
+
+    type(config_type),      intent(inout) :: config
+    character(*),           intent(in)    :: config_name
+    integer(kind=i_def),    intent(in)    :: splitting(2)
+    integer(kind=i_def),    intent(in)    :: scheme(2)
+    character(*),           intent(in)    :: dry_field
+
+    type(transport_nml_type) :: nml
+    type(namelist_item_type) :: section(18)
+
+    call config%initialise(config_name)
+
+    ! Populate "section" with different transport entries
+    call section(1)%initialise('profile_size', 2_i_def)
+    call section(2)%initialise('field_names',                                  &
+                               [character(len=str_def) :: 'do', 're'])
+    call section(3)%initialise('dry_field_name', dry_field)
+    call section(4)%initialise('equation_form',                                &
+                               [equation_form_advective,                       &
+                                equation_form_conservative])
+    call section(5)%initialise('splitting', splitting)
+    call section(6)%initialise('scheme', scheme)
+    call section(7)%initialise('horizontal_method',                            &
+                               [split_method_mol, split_method_mol])
+    call section(8)%initialise('vertical_method',                              &
+                               [split_method_mol, split_method_mol])
+    call section(9)%initialise('horizontal_monotone',                          &
+                               [monotone_none, monotone_none])
+    call section(10)%initialise('vertical_monotone',                           &
+                                [monotone_none, monotone_none])
+    call section(11)%initialise('vertical_monotone_order',                     &
+                                [vertical_monotone_order_linear,               &
+                                 vertical_monotone_order_linear])
+    call section(12)%initialise('special_edges_monotone',                      &
+                                [special_edges_monotone_none,                  &
+                                 special_edges_monotone_none])
+    call section(13)%initialise('enforce_min_value', [.false., .false.])
+    call section(14)%initialise('min_value', [0.0_r_def, 0.0_r_def])
+    call section(15)%initialise('log_space', [.false., .false.])
+    call section(16)%initialise('reversible', [.true., .true.])
+    call section(17)%initialise('ffsl_splitting',                              &
+                                [ffsl_splitting_swift, ffsl_splitting_swift])
+    call section(18)%initialise('ffsl_vertical_order', [2_i_def, 2_i_def])
+
+    call nml%initialise('transport', section)
+    call config%add_namelist(nml)
+
+  end subroutine make_config
 
   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
@@ -187,5 +254,113 @@ contains
     @assertEqual(logspace, metadata_ptr%get_log_space())
 
   end subroutine test_all
+
+  !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+  ! Tests the registry of transport metadata collections
+  ! Sets upf two collections with separate configs. Do the two metadata
+  ! collections remain separate?
+  @test
+  subroutine test_registry_of_collections( this )
+
+    implicit none
+
+    class(transport_metadata_collection_test_type), intent(inout) :: this
+
+    type(config_type) :: config_a
+    type(config_type) :: config_b
+    type(transport_metadata_collection_type), pointer :: collection_a
+    type(transport_metadata_collection_type), pointer :: collection_b
+    type(transport_metadata_type),            pointer :: metadata
+    integer(kind=i_def), allocatable :: fraction_idxs(:)
+    logical(kind=l_def)              :: stored
+    logical(kind=l_def)              :: need_shifted_mesh
+
+    ! Two separate configs, with their own names
+    call make_config(config_a, 'config_a',                                     &
+                     [splitting_none, splitting_strang_vhv],                   &
+                     [scheme_mol_3d, scheme_split], 'do')
+    call make_config(config_b, 'config_b',                                     &
+                     [splitting_strang_hvh, splitting_none],                   &
+                     [scheme_split, scheme_mol_3d], 're')
+
+    call init_transport_metadata_collection(config_a)
+    call init_transport_metadata_collection(config_b)
+
+    ! Populate both collections by getting them
+    collection_a => get_transport_metadata_collection(config_a)
+    collection_b => get_transport_metadata_collection(config_b)
+    call collection_a%set_fraction_idxs([1_i_def])
+    call collection_a%set_need_shifted_mesh(.true.)
+    call collection_b%set_fraction_idxs([2_i_def, 3_i_def])
+    call collection_b%set_need_shifted_mesh(.false.)
+
+    ! Each config sees its own options for the same field name
+    metadata => get_transport_metadata(config_a, 'do')
+    @assertEqual(splitting_none, metadata%get_splitting())
+    metadata => get_transport_metadata(config_b, 'do')
+    @assertEqual(splitting_strang_hvh, metadata%get_splitting())
+    @assertEqual(1, collection_a%get_dry_config_index())
+    @assertEqual(2, collection_b%get_dry_config_index())
+
+    ! Finalise A: B must be untouched
+    call final_transport_metadata_collection(config_a)
+    call check_config_b(config_b)
+
+    ! Reinitialise A from scratch: is B still untouched?
+    call init_transport_metadata_collection(config_a)
+    collection_a => get_transport_metadata_collection(config_a)
+    metadata => get_transport_metadata(config_a, 're')
+    @assertEqual(splitting_strang_vhv, metadata%get_splitting())
+    call collection_a%get_fraction_idxs(fraction_idxs)
+    @assertFalse(allocated(fraction_idxs))
+    need_shifted_mesh = collection_a%get_need_shifted_mesh(stored)
+    @assertFalse(stored)
+    call check_config_b(config_b)
+
+    ! Reinitialise A without finalising before: is B still untouched?
+    call init_transport_metadata_collection(config_a)
+    call check_config_b(config_b)
+
+    ! Finalising B must not affect A
+    call final_transport_metadata_collection(config_b)
+    metadata => get_transport_metadata(config_a, 'do')
+    @assertEqual(splitting_none, metadata%get_splitting())
+
+    call final_transport_metadata_collection(config_a)
+    call config_a%clear()
+    call config_b%clear()
+
+  end subroutine test_registry_of_collections
+
+  ! Checks the metadata and caches of 'config_b' as set up by
+  ! test_registry_of_collections
+  subroutine check_config_b(config_b)
+
+    implicit none
+
+    type(config_type), intent(in) :: config_b
+
+    type(transport_metadata_collection_type), pointer :: collection_b
+    type(transport_metadata_type),            pointer :: metadata
+    integer(kind=i_def), allocatable :: fraction_idxs(:)
+    logical(kind=l_def)              :: stored
+    logical(kind=l_def)              :: need_shifted_mesh
+
+    collection_b => get_transport_metadata_collection(config_b)
+    metadata => get_transport_metadata(config_b, 'do')
+    @assertEqual(splitting_strang_hvh, metadata%get_splitting())
+    @assertEqual(scheme_split, metadata%get_scheme())
+    metadata => get_transport_metadata(config_b, 're')
+    @assertEqual(splitting_none, metadata%get_splitting())
+    @assertEqual(scheme_mol_3d, metadata%get_scheme())
+    @assertEqual(2, collection_b%get_dry_config_index())
+    call collection_b%get_fraction_idxs(fraction_idxs)
+    @assertEqual([2_i_def, 3_i_def], fraction_idxs)
+    need_shifted_mesh = collection_b%get_need_shifted_mesh(stored)
+    @assertTrue(stored)
+    @assertFalse(need_shifted_mesh)
+
+  end subroutine check_config_b
 
 end module transport_metadata_collection_test
