@@ -20,9 +20,11 @@ Requesting checkpoint restart
 Set ``checkpoint_write=.true.`` in the ``io`` namelist of the model
 configuration to turn on checkpoint writing. The times when checkpoint files
 will be written are defined by the ``checkpoint_times`` list. The
-``checkpoint_times`` must be real values in seconds corresponding to an integer
-number of timesteps in the model run (e.g. if ``dt=0.5`` the
-``checkpoint_times`` can include ``0.5`` and ``1.0`` etc. but **not** ``0.3``).
+``checkpoint_times`` must be real values in seconds, ideally corresponding to an
+integer number of timesteps in the model run. Values that do not correspond
+exactly to a timestep are rounded down to the nearest timestep. Negative numbers
+or a request for checkpoint at timestep zero will trigger an error.
+
 Setting ``end_of_run_checkpoint=.true.`` will write a checkpoint file at the end
 of the run. Only one checkpoint file will be written at the end of a run even if
 both the final timestep is included in the ``checkpoint_times`` list and the

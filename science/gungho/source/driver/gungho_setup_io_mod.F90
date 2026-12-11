@@ -859,6 +859,14 @@ module gungho_setup_io_mod
           ! Convert checkpoint time in seconds to timestep number
           time_point = modeldb%clock%steps_from_seconds( all_checkpoint_times(i) )
 
+          if( time_point == 0 ) then
+             write(log_scratch_space,'(A,F10.3,A)')'Checkpoint time of ',       &
+                            all_checkpoint_times(i),                            &
+                            ' seconds rounds to timestep 0 which is not allowed'
+            call log_event( log_scratch_space, log_level_error )
+          end if
+
+
           if( log10(real(time_point)) >= 10.0_r_def )then
             write(log_scratch_space, '(A,I0)') &
               "Timestep number too big to fit in checkpoint filename: ", time_point
