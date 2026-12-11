@@ -42,16 +42,26 @@ class vn33_t1002(MacroUpgrade):
         solver_value = self.get_setting_value(
             config, ["namelist:mixed_solver", "si_method"]
         )
-        if solver_value == "'block_gcr'":
-            section = ["namelist:mixed_solver", "mixed_solver_a_tol"]
-            value = self.get_setting_value(config, section)
-            self.change_setting_value(
-                config, section, value + "," + value + "," + value
+        if solver_value == "'block_gcr'" or solver_value == "'chebyshev'" :
+            w_value = self.get_setting_value(
+                config, ["namelist:mixed_solver", "split_w"]
             )
-            section = ["namelist:mixed_solver", "si_tolerance"]
-            value = self.get_setting_value(config, section)
+            a_section = ["namelist:mixed_solver", "mixed_solver_a_tol"]
+            a_value = self.get_setting_value(config, a_section)
+            r_section = ["namelist:mixed_solver", "si_tolerance"]
+            r_value = self.get_setting_value(config, r_section)
+            if w_value == ".true.":
+                new_a_value = a_value + "," + a_value + "," + a_value
+                new_r_value = r_value + "," + r_value + "," + r_value
+            else:
+                new_a_value = a_value + "," + a_value
+                new_r_value = r_value + "," + r_value
+
             self.change_setting_value(
-                config, section, value + "," + value + "," + value
+                config, a_section, new_a_value
+            )
+            self.change_setting_value(
+                config, r_section, new_r_value
             )
 
         return config, self.reports
