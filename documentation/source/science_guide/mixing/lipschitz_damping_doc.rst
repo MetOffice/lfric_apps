@@ -34,9 +34,9 @@ wind field, so that for the i-th direction:
 Let the computational :math:`\mathbb{W}_2` wind field (with values on the
 faces, scaled by area) be given as :math:`u(E)`, :math:`u(W)`, :math:`u(N)`,
 :math:`u(S)`, :math:`u(T)` and :math:`u(B)` on its east, west, north, south,
-top and bottom faces respectively.
+top and bottom faces, respectively.
 For a cell with volume :math:`V`, timestep :math:`\Delta t`, the three 1D
-Lipschitz numbers can be simply computed as
+Lipschitz numbers are
 
 .. math:: :label: lipschitz_1d
 
@@ -69,10 +69,11 @@ For each cell, the following steps are applied:
    untouched. Where both components on a pair of opposite faces are
    outflowing, the correction is shared between them in proportion to their
    outflow magnitude.
-2. The 3D Lipschitz number is then recomputed from the (possibly already
-   damped) wind components. If it exceeds a threshold of 0.5, the same
-   procedure is applied across all six outflowing components to bring it
-   back down to 0.5.
+2. The 3D Lipschitz number is then computed from the possibly already
+   damped wind components. If it exceeds a threshold of 0.5, the same
+   procedure is applied across all six components to bring it back down
+   to 0.5. The correction is shared among all outflowing components in
+   proportion to their individual magnitudes.
 
 Because only the outflowing side of a face is ever adjusted, neighbouring
 cells cannot both attempt to modify the same shared wind component, so the

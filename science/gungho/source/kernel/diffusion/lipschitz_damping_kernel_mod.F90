@@ -178,8 +178,8 @@ subroutine lipschitz_damping_code(nlayers,                                     &
   end where
 
   ! 3D Lipschitz number
-  ! This is recomputed, after any 1D clipping has already been applied
-  ! and clamped in the same way as the 1D numbers above
+  ! Computed after any 1D clipping has already been applied
+  ! and then clamped in the same way as the 1D numbers above
   L3D(:) = (ue(:) - uw(:) + us(:) - un(:) + ut(:) - ub(:))*dt/vol(:)
 
   ! Flag cells where any threshold was breached, before the 3D clamp below
