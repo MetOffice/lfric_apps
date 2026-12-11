@@ -899,7 +899,7 @@ contains
           ! Solve semi-implicit system: A*inc = rhs, and increment state by inc
           !--------------------------------------------------------------------
 
-          mixed_solver_a_tol = modeldb%config%mixed_solver%mixed_solver_a_tol()
+          mixed_solver_a_tol = minval(modeldb%config%mixed_solver%mixed_solver_a_tol())
 
           ! If rhs_np1 is zero, there is no need to call the SI solver
           if ( .not. &

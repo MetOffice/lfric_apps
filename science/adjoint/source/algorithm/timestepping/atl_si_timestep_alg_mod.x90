@@ -690,7 +690,7 @@ contains
         ! Solve adjoint of semi-implicit system: A * inc = rhs
         !-----------------------------------------------------------------------
 
-        mixed_solver_a_tol = self%config%mixed_solver%mixed_solver_a_tol()
+        mixed_solver_a_tol = minval(self%config%mixed_solver%mixed_solver_a_tol())
 
         ! If self%state is zero, there is no need to call the SI solver
         if (.not. bundle_is_zero( mixed_solver_a_tol, self%state, bundle_size )) then
