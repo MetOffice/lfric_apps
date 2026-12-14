@@ -229,7 +229,8 @@ module um_physics_init_mod
                                         fcrit_in => fcrit,                   &
                                         nsigmasf_in => nsigmasf,             &
                                         nscalesf_in => nscalesf,             &
-                                        microphysics_casim, fix_casim_tidy,  &
+                                        microphysics_casim,                  &
+                                        reduce_casim_rain_tidy,              &
                                         ci_input_in => ci_input,             &
                                         cic_input_in => cic_input,           &
                                         c_r_correl_in => c_r_correl,         &
@@ -1494,7 +1495,7 @@ contains
 
         casim_moments_choice = 1_i_um
 
-        if ( fix_casim_tidy ) then
+        if ( reduce_casim_rain_tidy ) then
           ! Under switch, lower threshold rain-number for ignoring / tidying
           ! away the rain-mass to use the same value as the other hydrometeor
           ! species.  This fixes a problem where moderate rain mass / number

@@ -43,6 +43,6 @@ class vn32_t241(MacroUpgrade):
 
         # Microphysics settings
         nml = "namelist:microphysics"
-        self.add_setting(config, [nml,"fix_casim_tidy"], ".false.")
+        self.add_setting(config, [nml,"reduce_casim_rain_tidy"], ".false.")
 
         return config, self.reports
