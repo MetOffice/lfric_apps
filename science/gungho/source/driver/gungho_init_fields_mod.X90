@@ -37,33 +37,32 @@ module gungho_init_fields_mod
                                                  log_scratch_space
   use mesh_mod,                           only : mesh_type, geometry_spherical
   use files_config_mod,                   only : checkpoint_stem_name
-  use formulation_config_mod,             only : use_physics, shallow
   use section_choice_config_mod,          only : iau,                         &
                                                  iau_sst,                     &
                                                  iau_surf,                    &
                                                  cloud, cloud_none,           &
                                                  stochastic_physics,          &
                                                  stochastic_physics_um
-  use initialization_config_mod,          only : init_option,                 &
-                                                 init_option_analytic,        &
-                                                 init_option_fd_start_dump,   &
-                                                 init_option_checkpoint_dump, &
-                                                 init_option_fe_start_dump,   &
-                                                 ancil_option,                &
-                                                 ancil_option_none,           &
-                                                 ancil_option_start_dump,     &
-                                                 ancil_option_fixed,          &
-                                                 ancil_option_idealised,      &
-                                                 ancil_option_updating,       &
-                                                 lbc_option,                  &
-                                                 lbc_option_none,             &
-                                                 lbc_option_analytic,         &
-                                                 lbc_option_gungho_file,      &
-                                                 lbc_option_um2lfric_file,    &
-                                                 zero_w2v_wind,               &
-                                                 sst_source,                  &
-                                                 sst_source_start_dump,       &
-                                                 snow_source,                 &
+  use initialization_config_mod,          only : init_option,                          &
+                                                 init_option_analytic,                 &
+                                                 init_option_fd_start_dump,            &
+                                                 init_option_checkpoint_dump,          &
+                                                 init_option_shallow_lfric_start_dump, &
+                                                 ancil_option,                         &
+                                                 ancil_option_none,                    &
+                                                 ancil_option_start_dump,              &
+                                                 ancil_option_fixed,                   &
+                                                 ancil_option_idealised,               &
+                                                 ancil_option_updating,                &
+                                                 lbc_option,                           &
+                                                 lbc_option_none,                      &
+                                                 lbc_option_analytic,                  &
+                                                 lbc_option_gungho_file,               &
+                                                 lbc_option_um2lfric_file,             &
+                                                 zero_w2v_wind,                        &
+                                                 sst_source,                           &
+                                                 sst_source_start_dump,                &
+                                                 snow_source,                          &
                                                  snow_source_surf
   use io_config_mod,                      only : checkpoint_read,  &
                                                  checkpoint_write, &
@@ -537,7 +536,7 @@ subroutine create_model_data( modeldb,           &
     end if
 
     ! Create prognostics used by physics
-    if (use_physics) then
+    if  (modeldb%config%formulation%use_physics() ) then
       call create_physics_prognostics( mesh, twod_mesh, field_mapper, modeldb%clock )
 
     end if
@@ -577,7 +576,7 @@ subroutine create_model_data( modeldb,           &
     ancil_fields => modeldb%fields%get_field_collection("ancil_fields")
 
 #ifdef UM_PHYSICS
-    if (use_physics) then
+    if ( modeldb%config%formulation%use_physics() ) then
       ! Create FD prognostic fields
       select case ( prognostic_init_choice )
         case ( init_option_fd_start_dump )
@@ -686,6 +685,7 @@ subroutine create_model_data( modeldb,           &
     integer(i_def) :: wind_forcing
 
     integer(i_def) :: i
+    logical(l_def) :: use_physics, shallow
 #ifdef UM_PHYSICS
     integer(i_def) :: ensemble_number
     real(r_def), allocatable :: power_law(:)
@@ -727,6 +727,10 @@ subroutine create_model_data( modeldb,           &
     call modeldb%values%get_value( 'total_dry_mass', total_dry_mass )
     call modeldb%values%get_value( 'total_energy_previous', &
                                    total_energy_previous )
+
+    ! Settings from the formulation namelist
+    use_physics = modeldb%config%formulation%use_physics()
+    shallow = modeldb%config%formulation%shallow()
 
     ! Initialise all the physics fields here. We'll then re initialise
     ! them below if need be
@@ -865,12 +869,9 @@ subroutine create_model_data( modeldb,           &
 
         end if
 
-      case ( init_option_fe_start_dump )
-        ! Initialise FE prognostic fields from an FE dump
-
-        ! Initialize prognostics using a checkpoint file
-        ! from a previous run
-
+      case ( init_option_shallow_lfric_start_dump )
+        ! Initialise lfric prognostic fields from an lfric dump,
+        ! which has been created with shallow gravity
         call read_checkpoint( prognostic_fields,                    &
                               modeldb%clock%get_first_step() - 1,   &
                               checkpoint_stem_name )
@@ -880,6 +881,7 @@ subroutine create_model_data( modeldb,           &
         call moist_dyn_factors_alg( moist_dyn_array%bundle, &
                                     mr_array%bundle )
 
+        ! Adjust Exner and rho if running with deep gravity
         if ( .not. shallow ) then
           call shallow_to_deep( modeldb%config,    &
                                 prognostic_fields, &
@@ -1252,7 +1254,7 @@ subroutine create_model_data( modeldb,           &
     prognostic_fields => modeldb%fields%get_field_collection("prognostic_fields")
 
     !===================== Write fields to dump ======================!
-    if( use_physics ) then
+    if( modeldb%config%formulation%use_physics() ) then
 
       ! Current dump writing is only relevant for physics runs at the moment
       if (write_dump) then
