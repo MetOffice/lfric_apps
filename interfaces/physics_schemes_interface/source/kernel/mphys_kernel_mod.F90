@@ -809,7 +809,7 @@ subroutine mphys_code( nlayers, seg_len,            &
     do k = 1, nlayers
       do i = 1, seg_len
         conv_prog_precip(map_wth(1,i)+k)                                       &
-           = (1.0_r_def-decay_amount) * conv_prog_precip(map_wth(1,1)+k)       &
+           = (1.0_r_def-decay_amount) * conv_prog_precip(map_wth(1,i)+k)       &
            + decay_amount             * real( ls_rain3d(i,j,k)                 &
                                             + ls_snow3d(i,j,k),                &
                                               kind=r_def )
