@@ -167,8 +167,8 @@ module gungho_setup_io_mod
                                        murk_prognostic
   use chemistry_config_mod,      only: chem_scheme,               &
                                        chem_scheme_strattrop,     &
-                                       chem_scheme_strat_test,    &
-                                       chem_scheme_offline_ox
+                                       chem_scheme_offline_ox,    &
+                                       l_ukca_ibvoc
   use iau_config_mod,            only: iau_use_pertinc
 #endif
 
@@ -480,8 +480,7 @@ module gungho_setup_io_mod
     end if ! fixed or updating ancils
 
     ! Chemistry ancils
-    if ( (chem_scheme == chem_scheme_strattrop    .or.        &
-          chem_scheme == chem_scheme_strat_test)   .and.     &
+    if ( chem_scheme == chem_scheme_strattrop   .and.     &
          ancil_option == ancil_option_updating ) then
 
       write(ancil_fname,'(A)') trim(ancil_directory)//'/'// &
@@ -496,11 +495,14 @@ module gungho_setup_io_mod
                                                          xios_id="emiss_c3h8_ancil", &
                                                          io_mode=FILE_MODE_READ ) )
 
-      write(ancil_fname,'(A)') trim(ancil_directory)//'/'// &
-                               trim(emiss_c5h8_ancil_path)
-      call files_list%insert_item( lfric_xios_file_type( ancil_fname,                &
+      ! Use Isoprene (C5H8) ancils if not interactive
+      if ( .not. l_ukca_ibvoc ) then
+        write(ancil_fname,'(A)') trim(ancil_directory)//'/'// &
+                                 trim(emiss_c5h8_ancil_path)
+        call files_list%insert_item( lfric_xios_file_type( ancil_fname,        &
                                                          xios_id="emiss_c5h8_ancil", &
                                                          io_mode=FILE_MODE_READ ) )
+      end if
 
       write(ancil_fname,'(A)') trim(ancil_directory)//'/'// &
                                trim(emiss_ch4_ancil_path)
@@ -607,11 +609,14 @@ module gungho_setup_io_mod
                                                          xios_id="dms_conc_ocean_ancil", &
                                                          io_mode=FILE_MODE_READ ) )
 
-      write(ancil_fname,'(A)') trim(ancil_directory)//'/'// &
-                               trim(emiss_monoterp_ancil_path)
-      call files_list%insert_item( lfric_xios_file_type( ancil_fname,                    &
+      ! Use monoterpene ancil if not interactive
+      if ( .not. l_ukca_ibvoc ) then
+        write(ancil_fname,'(A)') trim(ancil_directory)//'/'// &
+                                 trim(emiss_monoterp_ancil_path)
+        call files_list%insert_item( lfric_xios_file_type( ancil_fname,                    &
                                                          xios_id="emiss_monoterp_ancil", &
                                                          io_mode=FILE_MODE_READ ) )
+      end if
 
       write(ancil_fname,'(A)') trim(ancil_directory)//'/'// &
                                trim(emiss_om_biofuel_ancil_path)

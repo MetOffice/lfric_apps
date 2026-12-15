@@ -67,8 +67,8 @@ module init_ancils_mod
   use derived_config_mod,             only : l_couple_sea_ice
   use chemistry_config_mod,           only : chem_scheme,                      &
                                              chem_scheme_strattrop,            &
-                                             chem_scheme_strat_test,           &
-                                             chem_scheme_offline_ox
+                                             chem_scheme_offline_ox,           &
+                                             l_ukca_ibvoc
   use radiative_gases_config_mod,     only : &
     ch4_rad_opt, ch4_rad_opt_ancil, &
     cs_rad_opt, cs_rad_opt_ancil, &
@@ -523,14 +523,17 @@ contains
                            time_axis=dms_ocn_time_axis)
       call ancil_times_list%insert_item(dms_ocn_time_axis)
 
-      call em_mterp_time_axis%initialise("em_mterp_time",               &
+      ! Read Monoterpene emissions, if not interactive
+      if ( .not. l_ukca_ibvoc ) then
+        call em_mterp_time_axis%initialise("em_mterp_time",             &
                                        file_id="emiss_monoterp_ancil",  &
                                        interp_flag=interp_flag,         &
                                        pop_freq="daily")
-      call setup_ancil_field("emiss_monoterp", depository, ancil_fields,     &
-                           mesh, twod_mesh, twod=.true.,               &
-                           time_axis=em_mterp_time_axis)
-      call ancil_times_list%insert_item(em_mterp_time_axis)
+        call setup_ancil_field("emiss_monoterp", depository, ancil_fields,   &
+                               mesh, twod_mesh, twod=.true.,            &
+                               time_axis=em_mterp_time_axis)
+        call ancil_times_list%insert_item(em_mterp_time_axis)
+      end if
 
       call em_om_bf_time_axis%initialise("em_om_bf_time",                &
                                        file_id="emiss_om_biofuel_ancil", &
@@ -760,8 +763,7 @@ contains
     endif ! easyaerosol_lw
 
     ! === Chemistry Ancils ======
-    if ( (chem_scheme == chem_scheme_strattrop .or.                  &
-          chem_scheme == chem_scheme_strat_test)  .and.             &
+    if ( chem_scheme == chem_scheme_strattrop   .and.                &
          ancil_option == ancil_option_updating) then
 
       call em_c2h6_time_axis%initialise("em_c2h6_time",              &
@@ -782,14 +784,17 @@ contains
                              time_axis=em_c3h8_time_axis)
       call ancil_times_list%insert_item(em_c3h8_time_axis)
 
-      call em_c5h8_time_axis%initialise("em_c5h8_time",              &
-                                        file_id="emiss_c5h8_ancil",  &
-                                        interp_flag=interp_flag,     &
-                                        pop_freq="daily")
-      call setup_ancil_field("emiss_c5h8", depository, ancil_fields, &
-                             mesh, twod_mesh, twod=.true.,           &
-                             time_axis=em_c5h8_time_axis)
-      call ancil_times_list%insert_item(em_c5h8_time_axis)
+      ! Read Isoprene (C5H8) emissions, if not interactive
+      if ( .not. l_ukca_ibvoc ) then
+        call em_c5h8_time_axis%initialise("em_c5h8_time",            &
+                                         file_id="emiss_c5h8_ancil", &
+                                         interp_flag=interp_flag,    &
+                                         pop_freq="daily")
+        call setup_ancil_field("emiss_c5h8", depository, ancil_fields, &
+                               mesh, twod_mesh, twod=.true.,         &
+                               time_axis=em_c5h8_time_axis)
+        call ancil_times_list%insert_item(em_c5h8_time_axis)
+      end if
 
       call em_ch4_time_axis%initialise("em_ch4_time",                &
                                        file_id="emiss_ch4_ancil",    &
@@ -871,7 +876,7 @@ contains
                              time_axis=em_no_aircrft_time_axis)
       call ancil_times_list%insert_item(em_no_aircrft_time_axis)
 
-    endif  ! if chem_scheme_strattrop/ strat_test
+    endif  ! if chem_scheme_strattrop
 
   end subroutine create_fd_ancils
 

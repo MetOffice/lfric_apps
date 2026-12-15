@@ -31,12 +31,12 @@ module um_ukca_init_mod
   use section_choice_config_mod, only: aerosol, aerosol_um
   use chemistry_config_mod,      only: chem_scheme, chem_scheme_offline_ox,    &
                                        chem_scheme_strattrop, chem_scheme_none,&
-                                       chem_scheme_strat_test,                 &
                                        chem_scheme_flexchem,                   &
                                        l_ukca_ro2_ntp,                         &
                                        l_ukca_asad_full,                       &
                                        i_chem_timestep_halvings,               &
                                        l_ukca_quasinewton,                     &
+                                       l_ukca_ibvoc,                           &
                                        l_ukca_linox_scaling,                   &
                                        lightnox_scale_fac,                     &
                                        i_ukca_chem_version, chem_timestep,     &
@@ -53,6 +53,7 @@ module um_ukca_init_mod
                                        fastjx_numwavel, fastjx_prescutoff,     &
                                        fjx_solcyc_type, fjx_solcyc_months,     &
                                        ukca_chem_full_chunk_size
+  use jules_vegetation_config_mod,     only:l_bvoc_emis
 
   ! Other LFRic modules used
   use model_clock_mod, only: model_clock_type
@@ -735,6 +736,13 @@ contains
 
     row_length_ukca = int( ncells_ukca, i_um )
 
+    ! Check that intractive emissions are turned on in both UKCA and JULES
+    if ( l_ukca_ibvoc .and. .not. l_bvoc_emis ) then
+      write(log_scratch_space, '(A,A)' )'IBVOC emissions required for Chem ',  &
+        ' but not activated in JULES. jules_vegetation:l_bvoc_emis is false '
+      call log_event(log_scratch_space, LOG_LEVEL_ERROR)
+    end if 
+ 
     ! Check that chemistry timestep (length) specified is not less than model
     ! timestep, and is divisible as whole number (assuming both in _def)
     ! For configurations that do not read the chemistry namelist, the value
@@ -771,7 +779,6 @@ contains
     else if ( ( aerosol == aerosol_um .and.                                    &
                 glomap_mode == glomap_mode_ukca ) .or.                         &
               ( chem_scheme == chem_scheme_offline_ox .or.                     &
-                chem_scheme == chem_scheme_strat_test .or.                     &
                 chem_scheme == chem_scheme_strattrop ) ) then
 
         call ukca_init( row_length_ukca, rows, model_levels, bl_levels,        &
@@ -876,7 +883,6 @@ contains
     logical :: l_ukca_mode = .false.
     logical :: l_use_gridbox_mass = .false.
     logical :: l_use_gridbox_volume = .false.
-    logical :: l_ukca_ibvoc = .false.
 
     ! Some default values - either standard values in UM, or the only ones
     ! currently supported in the LFRic-side implementation.
@@ -910,8 +916,6 @@ contains
     ! logicals, .true. by convention in UKCA, are not overridden.)
 
     ! Initialise values depending on configuration/ scheme
-    ! The strat_test option runs Offline_ox scheme but with selective parts
-    ! of strattrop scheme to be turned On for development.
     ! Return if 'no chemistry' option is chosen, as UKCA requires at least
     ! one option to be active.
     if ( chem_scheme == chem_scheme_strattrop ) then
@@ -922,7 +926,6 @@ contains
        l_ukca_prescribech4 = .true.
        l_ukca_ro2_perm = l_ukca_ro2_ntp     ! Reduces no. of transported fields
                          ! ro2_perm usually 'On' when ro2_ntp is 'On'.
-       l_ukca_ibvoc = .true.
 
        ! Top boundary overwrite method - convert to integer option
        select case( top_bdy_opt )
@@ -941,8 +944,7 @@ contains
                            LOG_LEVEL_ERROR)
        end select
 
-    else if ( chem_scheme == chem_scheme_offline_ox .or.  &
-              chem_scheme == chem_scheme_strat_test ) then
+    else if ( chem_scheme == chem_scheme_offline_ox ) then
        i_tmp_ukca_chem = ukca_chem_offline
     else     ! chem_scheme_none or chem_scheme_flexchem
       call log_event('No Chemical scheme chosen for UKCA', LOG_LEVEL_INFO)
@@ -982,8 +984,7 @@ contains
     ! and so does not require the parent to provide this field (=false)
     ! Similarly, the gridbox volume is used in processing some ASAD diagnostics
     ! hence has to be specified if these are needed.
-    if ( chem_scheme == chem_scheme_strattrop .or.  &
-         chem_scheme == chem_scheme_strat_test ) then
+    if ( chem_scheme == chem_scheme_strattrop ) then
       l_use_gridbox_mass = .true.
       l_use_gridbox_volume = .true.
     end if
@@ -1164,8 +1165,7 @@ contains
     ! Photolysis initialisation
     ! Obtain and store photolysis reactions information, ensuring that
     ! number of species match those expected by photol_param_mod
-    if ( l_ukca_photolysis .and. (chem_scheme==chem_scheme_strattrop .or.      &
-      chem_scheme==chem_scheme_strat_test)) then
+    if ( l_ukca_photolysis .and. chem_scheme==chem_scheme_strattrop ) then
       call ukca_get_photol_reaction_data(ratj_data, ratj_varnames,             &
                                         jfacta_ptr=ratj_jfacta)
       n_phot_spc = SIZE(ratj_varnames)

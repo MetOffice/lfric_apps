@@ -99,6 +99,7 @@ module create_physics_prognostics_mod
   use jules_surface_config_mod,       only : srf_ex_cnv_gust, l_vary_z0m_soil, &
                                              l_urban2t
   use jules_radiation_config_mod,     only : l_albedo_obs, l_sea_alb_var_chl
+  use jules_vegetation_config_mod,    only : l_bvoc_emis
   use specified_surface_config_mod,   only : surf_temp_forcing, &
                                              surf_temp_forcing_int_flux
   use spectral_gwd_config_mod,        only : add_cgw
@@ -106,7 +107,6 @@ module create_physics_prognostics_mod
   use derived_config_mod,             only : l_couple_ocean, l_couple_sea_ice
   use chemistry_config_mod,           only : chem_scheme, chem_scheme_none,    &
                                              chem_scheme_strattrop,            &
-                                             chem_scheme_strat_test,           &
                                              chem_scheme_offline_ox,           &
                                              l_ukca_ro2_ntp
   use radiative_gases_config_mod,     only : &
@@ -1067,9 +1067,9 @@ contains
     ! Biogenic emissions calculated by JULES
     ! Checkpointed but not advected.
     call processor%apply(make_spec('emiss_isoprene_jls', main%surface, W3,   &
-        twod=.true., ckp=.true.))
+        twod=.true., ckp=.true., empty = (.not. l_bvoc_emis) ))
     call processor%apply(make_spec('emiss_terpene_jls', main%surface, W3,    &
-        twod=.true., ckp=.true.))
+        twod=.true., ckp=.true., empty = (.not. l_bvoc_emis) ))
 
     ! 2D fields, need checkpointing for urban-2-tile schemes
     call processor%apply(make_spec('urbwrr', main%surface, twod=.true., &
@@ -1228,8 +1228,7 @@ contains
          ( glomap_mode == glomap_mode_ukca .or. &
            glomap_mode == glomap_mode_dust_and_clim ) ) then
 
-      if ( chem_scheme == chem_scheme_strattrop .or.                           &
-         chem_scheme == chem_scheme_strat_test ) then
+      if ( chem_scheme == chem_scheme_strattrop ) then
         checkpoint_flag = .true.
         is_empty = .false.
       else
@@ -1269,8 +1268,7 @@ contains
     ! they are accessed in ukca and conv_gr kernels, but checkpointed or
     ! advected only when chemistry is active and created with empty data when
     ! not used.
-    if ( chem_scheme == chem_scheme_strattrop .or.                             &
-         chem_scheme == chem_scheme_strat_test ) then
+    if ( chem_scheme == chem_scheme_strattrop ) then
       advection_flag  = .true.
       checkpoint_flag = .true.
       is_empty        = .false.
@@ -1521,8 +1519,7 @@ contains
 
 
     ! RO2 class of species, not advected if l_ukca_ro2_ntp = true
-    if ( chem_scheme == chem_scheme_strattrop  .or.  &
-         chem_scheme == chem_scheme_strat_test ) then
+    if ( chem_scheme == chem_scheme_strattrop ) then
       checkpoint_flag = .true.
       is_empty = .false.
       if ( l_ukca_ro2_ntp ) then
@@ -1571,8 +1568,7 @@ contains
     checkpoint_flag = .false.
     is_empty = .true.
     if ( chem_scheme == chem_scheme_offline_ox .or.       &
-         chem_scheme == chem_scheme_strattrop  .or.       &
-         chem_scheme == chem_scheme_strat_test ) then
+         chem_scheme == chem_scheme_strattrop ) then
       ! Don't need advecting or checkpointing for dust only
       checkpoint_flag = glomap_mode == glomap_mode_ukca
       advection_flag  = glomap_mode == glomap_mode_ukca

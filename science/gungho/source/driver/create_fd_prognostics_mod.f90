@@ -39,7 +39,6 @@ module create_fd_prognostics_mod
   use jules_physics_init_mod,         only : snow_lev_tile
   use derived_config_mod,             only : l_couple_sea_ice
   use chemistry_config_mod,           only : chem_scheme,                 &
-                                             chem_scheme_strat_test,      &
                                              chem_scheme_strattrop
 
   use aerosol_config_mod,             only : glomap_mode, &
@@ -338,8 +337,7 @@ contains
     end if
 
     ! Chemistry fields
-    if ( chem_scheme == chem_scheme_strat_test .or. &
-         chem_scheme == chem_scheme_strattrop ) then
+    if ( chem_scheme == chem_scheme_strattrop ) then
       call setup_ancil_field('o3p', depository, &
                              fd_field_collection, mesh, twod_mesh)
       call setup_ancil_field('o1d', depository, &

@@ -54,8 +54,8 @@ module time_dimensions_mod
 #ifdef UM_PHYSICS
   use aerosol_config_mod,        only: glomap_mode,                           &
                                        glomap_mode_ukca
-  use chemistry_config_mod,      only: chem_scheme, chem_scheme_strattrop,    &
-                                       chem_scheme_strat_test
+  use chemistry_config_mod,      only: chem_scheme, chem_scheme_strattrop
+
 #endif
   implicit none
 

@@ -31,3 +31,18 @@ class vnXX_txxx(MacroUpgrade):
         # Add settings
         return config, self.reports
 """
+
+class vn33_t1001(MacroUpgrade):
+    # Upgrade macro for 1001 by mcdalvi
+
+    BEFORE_TAG = "vn3.3"
+    AFTER_TAG = "vn3.3_t1001"
+
+    def upgrade(self, config, meta_config=None):
+
+        # Switch for using interactive BVOC emissions
+        self.add_setting( config, 
+           ["namelist:chemistry", "l_ukca_ibvoc"],
+           ".false." )
+
+        return config, self.reports

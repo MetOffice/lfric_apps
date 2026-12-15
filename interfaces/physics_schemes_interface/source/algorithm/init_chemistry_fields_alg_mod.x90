@@ -32,7 +32,6 @@ contains
     use chemistry_config_mod, only: chem_scheme,             &
                                     chem_scheme_offline_ox,  &
                                     chem_scheme_strattrop,   &
-                                    chem_scheme_strat_test,  &
                                     chem_scheme_flexchem
 
     implicit none
@@ -282,8 +281,7 @@ contains
     ! in the case of offline oxidants fields o3, no3, oh, ho2 and h2o2_limit).
 
     ! Fields active in full chemistry scheme
-    if ( chem_scheme == chem_scheme_strattrop  .or.  &
-         chem_scheme == chem_scheme_strat_test ) then
+    if ( chem_scheme == chem_scheme_strattrop ) then
       call invoke( setval_c( o3p,             1.0e-15_r_def ),                 &
                  setval_c( o1d,               1.0e-15_r_def ),                 &
                  setval_c( n,                 1.0e-15_r_def ),                 &
@@ -365,8 +363,7 @@ contains
 
     ! Fields active in offline oxidant or strattrop schemes
     if ( chem_scheme == chem_scheme_strattrop   .or.  &
-         chem_scheme == chem_scheme_offline_ox  .or.  &
-         chem_scheme == chem_scheme_strat_test ) then
+         chem_scheme == chem_scheme_offline_ox ) then
       call invoke ( setval_c( o3,             1.0e-15_r_def ),                 &
                     setval_c( no3,            1.0e-15_r_def ),                 &
                     setval_c( h2o2,               0.0_r_def ),                 &
