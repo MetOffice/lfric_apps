@@ -92,6 +92,9 @@
     [[EX_TECH_BASE]]
         inherit = EX_SLURM
 
+    [[EX_TECH]]
+        inherit = EX_TECH_BASE
+
     [[EX_PLOT]]
         inherit = EX_TECH_BASE
 

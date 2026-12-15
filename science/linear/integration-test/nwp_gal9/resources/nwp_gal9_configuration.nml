@@ -116,18 +116,6 @@ si_pressure_a_tol=1.0e-8,
 si_pressure_maximum_iterations=400,
 si_pressure_tolerance=1.0e-4,
 /
-&iau_addinf_io
-/
-&iau_addinf_io
-/
-&iau_ainc_io
-/
-&iau_ainc_io
-/
-&iau_bcorr_io
-/
-&iau
-/
 &idealised
 f_lon_deg=0.0,
 perturb_init=.false.,
@@ -385,7 +373,7 @@ ffsl_splitting=5*1,
 ffsl_unity_3d=.false.,
 ffsl_vertical_order=2,2,1,2,2,
 field_names='density','potential_temperature','wind','moisture',
-'con_tracer',
+'pos_tracer',
 fv_horizontal_order=2,
 fv_vertical_order=2,
 horizontal_method=5*1,
