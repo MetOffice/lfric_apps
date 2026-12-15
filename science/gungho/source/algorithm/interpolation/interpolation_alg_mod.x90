@@ -37,8 +37,10 @@ module interpolation_alg_mod
   use sci_convert_cart2sphere_vector_kernel_mod, &
                                         only: convert_cart2sphere_vector_kernel_type
   use sci_nodal_xyz_coordinates_kernel_mod, &
-                                        only: nodal_xyz_coordinates_kernel_type
-
+       only: nodal_xyz_coordinates_kernel_type
+  use sci_field_minmax_alg_mod, ONLY: log_field_minmax
+  USE log_mod, ONLY: log_event, LOG_LEVEL_INFO
+  
   implicit none
 
   public :: interp_w2_to_w3wth_alg
@@ -136,8 +138,8 @@ module interpolation_alg_mod
                  inc_X_times_Y(physical_wind_w2(2), w2_rmultiplicity), &
                  inc_X_times_Y(physical_wind_w2(3), w2_rmultiplicity), &
                  nodal_xyz_coordinates_kernel_type( physical_chi_w2, chi,      &
-                                                    panel_id, mesh%geometry(), &
-                                                    mesh%topology(),           &
+                                                    panel_id, mesh%geometry(),  &
+                                                    mesh%topology(),            &
                                                     coord_system, scaled_radius ) )
     call invoke( convert_cart2sphere_vector_kernel_type(physical_wind_w2, physical_chi_w2) )
     call invoke( extract_w_kernel_type(w_in_wth, physical_wind_w2(3)) )
@@ -185,7 +187,7 @@ module interpolation_alg_mod
     scaled_radius = config%planet%scaled_radius()
 
     ! Get geometry data
-    mesh => u_in_w2%get_mesh()
+    mesh => u_in_w3%get_mesh()
     chi      => get_coordinates(mesh)
     panel_id => get_panel_id(mesh)
 

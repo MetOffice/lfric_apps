@@ -47,7 +47,7 @@ module init_altitude_mod
     implicit none
 
     type(mesh_type),  intent(in), pointer :: twod_mesh
-    type(field_type), intent(out)         :: surface_altitude
+    type(field_type), intent(inout)         :: surface_altitude
     type(field_type)                      :: surface_altitude_tmp
 
     ! Pointers to vector space and read interface
@@ -70,8 +70,8 @@ module init_altitude_mod
                                                       surface_order_h, &
                                                       surface_order_v, W3)
 
-    call surface_altitude%initialise(vector_space, name=trim('surface_altitude'), &
-                                     halo_depth = twod_mesh%get_halo_depth())
+    !call surface_altitude%initialise(vector_space, name=trim('surface_altitude'), &
+    !                                 halo_depth = twod_mesh%get_halo_depth())
     call surface_altitude_tmp%initialise(vector_space, &
                                          halo_depth = twod_mesh%get_halo_depth())
 

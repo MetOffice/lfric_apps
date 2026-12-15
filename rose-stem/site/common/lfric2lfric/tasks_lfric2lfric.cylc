@@ -128,6 +128,7 @@
         "src_mesh": "C24_C12",
         "src_name": "C12",
         "src_type": "global",
+	"log_level": "debug",
         "xios_min_buffer_size": 2097152,
     }) %}
 
@@ -142,6 +143,7 @@
         "src_mesh": "C24_C12",
         "src_name": "C12",
         "src_type": "global",
+	"log_level": "debug",
         "mpi_parts": 4,
         "xios_min_buffer_size": 2097152,
     }) %}

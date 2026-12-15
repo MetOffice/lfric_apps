@@ -12,8 +12,12 @@
 module lfric2lfric_init_mod
 
   use constants_mod,              only: i_def, r_def, str_def, l_def
+  use field_mod,                  only: field_type
   use driver_modeldb_mod,         only: modeldb_type
   use field_collection_mod,       only: field_collection_type
+  use function_space_mod,         only: function_space_type
+  use function_space_collection_mod,  only : function_space_collection
+  use fs_continuity_mod,          only: W2
   use lfric_xios_context_mod,     only: lfric_xios_context_type
   use log_mod,                    only: log_event, &
                                         log_level_info
@@ -82,6 +86,9 @@ module lfric2lfric_init_mod
     logical(l_def), pointer :: horizontal_change
     logical(l_def), pointer :: vertical_change
 
+    type(function_space_type), pointer  :: vector_space => null()
+    type(field_type)                    :: field_s, field_t, field_i
+
     ! For field creation and storage
     type(field_collection_type), pointer :: field_collection
 
@@ -126,6 +133,16 @@ module lfric2lfric_init_mod
                         prefix )
     end do
 
+    ! Add u (to enable h_u and v_u to u)
+    if (field_collection%field_exists('h_u')) then
+      vector_space => function_space_collection%get_fs( origin_twod_mesh, &
+                                                        0, &
+                                                        0, W2)
+      call field_s%initialise(vector_space=vector_space, &
+           name='u')
+      call field_collection%add_field(field_s)
+    end if
+
     !--------------------------------------------------------------------------
     ! Initialise Target Fields
     !--------------------------------------------------------------------------
@@ -149,6 +166,16 @@ module lfric2lfric_init_mod
                         target_twod_mesh, &
                         prefix )
     end do
+
+    ! Add u (to enable h_u and v_u to u)
+    if (field_collection%field_exists('h_u')) then
+      vector_space => function_space_collection%get_fs( target_twod_mesh, &
+                                                        0, &
+                                                        0, W2)
+      call field_t%initialise(vector_space=vector_space, &
+           name='u')
+      call field_collection%add_field(field_t)
+    end if
 
     if ( orog_init_option == orog_init_option_analytic .or. &
          orog_init_option == orog_init_option_ancil .or.    &
@@ -182,6 +209,16 @@ module lfric2lfric_init_mod
                           interm_twod_mesh, &
                           prefix )
       end do
+
+      ! Add u (to enable h_u and v_u to u)
+      if (field_collection%field_exists('h_u')) then
+        vector_space => function_space_collection%get_fs( interm_twod_mesh, &
+                                                        0, &
+                                                        0, W2)
+        call field_i%initialise(vector_space=vector_space, &
+           name='u')
+        call field_collection%add_field(field_i)
+      end if
     end if
 
     call modeldb%io_contexts%get_io_context(context_src, io_context)

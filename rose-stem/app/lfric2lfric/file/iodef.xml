@@ -6,11 +6,11 @@
   <context id = "lfric2lfric_source">
 
     <!-- Include axis definitions -->
-    <axis_definition src="./axis_def_main.xml"/>
+    <axis_definition src="$METADATA/axis_def_main.xml"/>
     <axis_definition src="./axis_def_urban1t.xml"/>
 
     <!-- Include grid definitions -->
-    <grid_definition src="./grid_def_main.xml"/>
+    <grid_definition src="$METADATA/grid_def_main.xml"/>
 
     <!-- Local file definitions -->
     <file_definition type="one_file" par_access="collective" time_counter="none">
@@ -20,25 +20,38 @@
        <field_group id="lfric_checkpoint_read_field_group" >
 
         <!-- Atmosphere fields -->
-        <field id="restart_theta" name="theta" long_name="air_potential_temperature" standard_name="air_potential_temperature" unit="K" domain_ref="legacy_Wtheta" operation="once" />
-        <field id="restart_rho" name="rho" long_name="air_density" standard_name="air_density" unit="kg m-3" domain_ref="legacy_W3" operation="once" />
+        <field id="restart_theta" name="theta" long_name="air_potential_temperature" standard_name="air_potential_temperature" unit="K" grid_ref="full_level_face_grid_cf" operation="once" />
+        <field id="restart_rho" name="rho" long_name="air_density" standard_name="air_density" unit="kg m-3" grid_ref="half_level_face_grid_cf" operation="once" />
+        <field id="restart_h_u" name="h_u" long_name="h_U" unit="m s-1" grid_ref="half_level_edge_grid_cf" operation="once" />
+        <field id="restart_v_u" name="v_u" long_name="v_U" unit="m s-1" grid_ref="full_level_face_grid_cf" operation="once" />
 
         <!-- Turbulence fields -->
-        <field id="restart_zh" name="zh" long_name="boundary_layer_depth" unit="m" domain_ref="face" operation="once" />
+        <field id="restart_zh" name="zh" long_name="boundary_layer_depth" unit="m" domain_ref="face_cf" operation="once" />
        </field_group>
       </file>
     </file_definition>
+
+    <file_definition type="one_file" par_access="collective" time_counter="none">
+      <!-- This file contains orography ancil data -->
+      <!-- ANCIL FILES -->
+      <file id="src_orography_mean_ancil" name="src_orography_mean_ancil" mode="read" output_freq="1ts" convention="UGRID" cyclic="true" enabled=".FALSE.">
+       <field_group id="src_orography_mean_ancil_field_group" >
+        <field id="surface_altitude_src" name="surface_altitude" long_name="Surface altitude" unit="m" operation="once" domain_ref="face"/>
+       </field_group>
+      </file>
+    </file_definition>
+
   </context>
 
   <!-- File definition for LFRic checkpoint write -->
   <context id = "lfric2lfric_destination">
 
     <!-- Include axis definitions -->
-    <axis_definition src="./axis_def_main.xml"/>
+    <axis_definition src="$METADATA/axis_def_main.xml"/>
     <axis_definition src="./axis_def_urban1t.xml"/>
 
     <!-- Include grid definitions -->
-    <grid_definition src="./grid_def_main.xml"/>
+    <grid_definition src="$METADATA/grid_def_main.xml"/>
 
     <!-- Local file definitions -->
     <file_definition type="one_file" par_access="collective" time_counter="none">
@@ -47,12 +60,27 @@
       <file id="lfric_checkpoint_write" name="lfric_checkpoint_write" mode="write" output_freq="1ts" convention="UGRID" enabled=".TRUE.">
 
         <!-- Atmosphere fields -->
-        <field id="checkpoint_theta" name="theta" long_name="air_potential_temperature" standard_name="air_potential_temperature" unit="K" prec="8" domain_ref="legacy_Wtheta" operation="once" />
-        <field id="checkpoint_rho" name="rho" long_name="air_density" standard_name="air_density" unit="kg m-3" prec="8" domain_ref="legacy_W3" operation="once" />
+        <field id="checkpoint_theta" name="theta" long_name="air_potential_temperature" standard_name="air_potential_temperature" unit="K" prec="8" grid_ref="full_level_face_grid_cf" operation="once" />
+        <field id="checkpoint_rho" name="rho" long_name="air_density" standard_name="air_density" unit="kg m-3" prec="8" grid_ref="half_level_face_grid_cf" operation="once" />
+	<field id="checkpoint_h_u" name="h_u" long_name="h_U" unit="m s-1" prec="8" grid_ref="half_level_face_grid_cf" operation="once" />
+        <field id="checkpoint_v_u" name="v_u" long_name="v_U" unit="m s-1" prec="8" grid_ref="full_level_face_grid_cf" operation="once" />
 
         <!-- Turbulence fields -->
-        <field id="checkpoint_zh" name="zh" long_name="boundary_layer_depth" unit="m" prec="8" domain_ref="face" operation="once" />
+        <field id="checkpoint_zh" name="zh" long_name="boundary_layer_depth" unit="m" prec="8" domain_ref="face_cf" operation="once" />
 
+	<!-- Blended orography field -->
+        <field id="checkpoint_surface_altitude" name="surface_altitude" long_name="Surface altitude" unit="m" operation="once" domain_ref="face"/>
+	
+      </file>
+    </file_definition>
+
+    <file_definition type="one_file" par_access="collective" time_counter="none">
+      <!-- This file contains orography ancil data -->
+      <!-- ANCIL FILES -->
+      <file id="dst_orography_mean_ancil" name="dst_orography_mean_ancil" mode="read" output_freq="1ts" convention="UGRID" cyclic="true" enabled=".FALSE.">
+        <field_group id="dst_orography_mean_ancil_field_group">
+          <field id="surface_altitude_dst" name="surface_altitude" long_name="Surface altitude" unit="m" operation="once" domain_ref="face"/>
+        </field_group>
       </file>
     </file_definition>
 

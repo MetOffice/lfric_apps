@@ -603,6 +603,7 @@ contains
       orography_mesh_src => mesh_collection%get_mesh(stored_mesh_names(src))
       orography_twod_mesh_src => mesh_collection%get_mesh(orography_mesh_src, TWOD)
 
+      vector_space => function_space_collection%get_fs( twod_mesh_src, 0, 0, W3)
       call surface_altitude_src%initialise(vector_space,         &
                                     name='surface_altitude_src', &
                                     halo_depth = twod_mesh_src%get_halo_depth())

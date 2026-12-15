@@ -37,6 +37,8 @@ module lfric2lfric_regrid_mod
   use lfric2lfric_no_regrid_mod,      only: lfric2lfric_no_regrid
   use lfric2lfric_oasis_regrid_mod,   only: lfric2lfric_oasis_regrid
 
+  use sci_field_minmax_alg_mod,       only : log_field_minmax
+
   implicit none
 
   private
@@ -147,8 +149,15 @@ contains
         call w_in_wth_dst%initialise(vector_space=fs_wth_dst, &
                                     name="w_in_wth_dst")
 
+        call log_field_minmax(log_level_info, 'u field_src', field_src)
+
         call interp_w2_to_w3wth_alg(modeldb%config, field_src, u_in_w3_src,   &
-                                    v_in_w3_src, w_in_wth_src)
+             v_in_w3_src, w_in_wth_src)
+
+        call log_field_minmax(log_level_info, 'u_in_w3_src',  u_in_w3_src)
+        call log_field_minmax(log_level_info, 'v_in_w3_src',  v_in_w3_src)
+        call log_field_minmax(log_level_info, 'w_in_wth_src', w_in_wth_src)
+        
       end if
 
       ! Regrid source field depending on regrid method
@@ -179,17 +188,25 @@ contains
             call lfric2lfric_oasis_regrid(modeldb, oasis_clock, &
                                   w_in_wth_dst, w_in_wth_src)
           else
-            call lfric2lfric_oasis_regrid(modeldb, oasis_clock, &
-                                          field_dst, field_src)
+            if (field_name /= 'v_u') then
+              call lfric2lfric_oasis_regrid(modeldb, oasis_clock, &
+                                            field_dst, field_src)
+            end if
           end if
 #endif
       end select
 
       ! Rebuild the W2 fields from a set of W3 and Wtheta fields
       if (fs_id == W2) then
+        call log_field_minmax(log_level_info, 'u_in_w3_dst',  u_in_w3_dst)
+        call log_field_minmax(log_level_info, 'v_in_w3_dst',  v_in_w3_dst)
+        call log_field_minmax(log_level_info, 'w_in_wth_dst', w_in_wth_dst)
+         
         call interp_w3wth_to_w2_alg(modeldb%config,            &
                                     field_dst, u_in_w3_dst,    &
                                     v_in_w3_dst, w_in_wth_dst)
+
+        call log_field_minmax(log_level_info, 'u field_dst', field_dst)
       end if
     end do
 
