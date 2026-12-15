@@ -119,18 +119,6 @@
     <axis axis_ref="vert_axis_full_levels"/>
     <axis axis_ref="lw_bands"/>
   </grid>
-  <grid id="full_level_face_grid_sw_bands_monthly">
-    <domain domain_ref="face"/>
-    <axis axis_ref="vert_axis_full_levels"/>
-    <axis axis_ref="monthly_climatology"/>
-    <axis axis_ref="sw_bands"/>
-  </grid>
-  <grid id="full_level_face_grid_lw_bands_monthly">
-    <domain domain_ref="face"/>
-    <axis axis_ref="vert_axis_full_levels"/>
-    <axis axis_ref="monthly_climatology"/>
-    <axis axis_ref="lw_bands"/>
-  </grid>
 
   <!-- for SURF ancillary style files -->
   <grid id="one_time_snow_layer_tile_grid">
