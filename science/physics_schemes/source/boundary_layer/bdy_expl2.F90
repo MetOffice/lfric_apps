@@ -81,7 +81,7 @@ use bl_option_mod, only:                                                       &
     blend_except_cu, blend_cth_shcu_only, sg_shear, sg_shear_enh_lambda,       &
     max_tke, tke_diag_fac, improved_tke_diag, smooth_to_bdys,                  &
     i_interp_local, i_interp_local_gradients, i_interp_local_cf_dbdz,          &
-    shallow_cu_maxtop, sc_cftol, near_neut_z_on_l, zero, one, one_half
+    shallow_cu_maxtop, sc_cftol, near_neut_z_on_l, zero, one, one_half, native_shear
 use cloud_inputs_mod, only: i_rhcpt, forced_cu, i_cld_vn, i_pc2_init_method,   &
     ez_max_bm, i_bm_ez_opt, i_bm_ez_subcrit, i_bm_ez_entpar
 use cderived_mod, only: delta_lambda, delta_phi
@@ -1164,7 +1164,7 @@ end select  ! (i_interp_local)
 ! Calculate modulus of shear on theta-levels
 ! dvdzm(k) is on theta-level(k-1)
 !--------------------------------------------------
-if (.not. l_subfilter_vert) then
+if (.not. l_subfilter_vert .and. .not. native_shear) then
 
 !$OMP do SCHEDULE(STATIC)
   do k = 2, bl_levels

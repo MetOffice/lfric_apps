@@ -117,7 +117,8 @@ module um_physics_init_mod
                                 l_converge_ga_in       => l_converge_ga,       &
                                 num_sweeps_bflux_in    => num_sweeps_bflux,    &
                                 cap_blended_ml_in      => cap_blended_ml,      &
-                                shallow_cu_maxtop_in   => shallow_cu_maxtop
+                                shallow_cu_maxtop_in   => shallow_cu_maxtop,   &
+                                native_shear_in        => native_shear
 
   use cloud_config_mod,          only : scheme, scheme_smith, scheme_pc2,      &
                                         scheme_bimodal,                        &
@@ -459,7 +460,8 @@ contains
          dec_thres_cu, near_neut_z_on_l, blend_gridindep_fa,               &
          blend_cth_shcu_only, shallow_cu_maxtop, cap_blended_ml,           &
          specified_fluxes_tstar, buoy_integ_low, num_sweeps_bflux,         &
-         l_use_sml_dsc_fixes, l_converge_ga, improved_tke_diag, i_bl_vn_1a
+         l_use_sml_dsc_fixes, l_converge_ga, improved_tke_diag, i_bl_vn_1a,&
+         native_shear
     use mym_option_mod, only: bdy_tke, deardorff, mymodel25, mymodel3,     &
          l_3dtke, tke_levels, l_local_above_tkelvs, l_my_initialize,       &
          my_ini_dbdz_min, l_adv_turb_field, l_my_condense, l_shcu_buoy,    &
@@ -788,6 +790,7 @@ contains
 
       l_noice_in_turb = noice_in_turb
       lambda_min_nml    = 40.0_r_um
+      native_shear      = native_shear_in
 
       select case (free_atm_mix)
         case(free_atm_mix_to_sharp)
