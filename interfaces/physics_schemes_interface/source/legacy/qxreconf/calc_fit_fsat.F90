@@ -55,8 +55,6 @@ use errormessagelength_mod, only: errormessagelength
 USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
 USE vernier_timing_mod, ONLY: lprof_physics
 
-use parkind1,  only: jprb, jpim
-
 implicit none
 
 ! Subroutine arguments

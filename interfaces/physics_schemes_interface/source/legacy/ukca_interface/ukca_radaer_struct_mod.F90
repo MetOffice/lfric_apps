@@ -243,7 +243,6 @@ subroutine allocate_radaer_struct(ukca_radaer, glomap_variables)
 ! and number of components configured in the GLOMAP setup routine.
 
 use ukca_mode_setup, only: nmodes, ncp_max, cp_no3, glomap_variables_type
-use parkind1,        only: jprb, jpim
 USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
 USE vernier_timing_mod, ONLY: lprof_physics
 implicit none
@@ -376,8 +375,6 @@ subroutine allocate_ukca_radaer_fields( row_length_in,                         &
                                         n_mode_in,                             &
                                         ukca_radaer )
 
-use parkind1,             only: jpim, jprb
-
 USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
 USE vernier_timing_mod, ONLY: lprof_physics
 
@@ -456,8 +453,6 @@ end subroutine allocate_ukca_radaer_fields
 ! Deallocate ukca_radaer fields
 ! =============================================================================
 subroutine deallocate_ukca_radaer_fields( ukca_radaer )
-
-use parkind1, only: jpim, jprb
 
 USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
 USE vernier_timing_mod, ONLY: lprof_physics

@@ -26,8 +26,6 @@ use filenamelength_mod,     only:                                              &
 use missing_data_mod,       only:                                              &
     imdi
 
-use parkind1,               only: jpim, jprb
-
 USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
 USE vernier_timing_mod, ONLY: lprof_physics
 
