@@ -187,7 +187,7 @@ module lfric2lfric_init_mod
       end if
 
       ! Use the same field list as the source.
-      do i = 1, num_fields_dst
+      do i = 1, num_fields_src
         call field_maker( field_collection,   &
                           config_list_src(i), &
                           interm_mesh,        &

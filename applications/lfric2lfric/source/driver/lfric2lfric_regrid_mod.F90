@@ -105,7 +105,6 @@ contains
 
     integer(kind=i_def) :: total_fields
     logical(kind=l_def) :: general
-    logical(kind=l_def) :: is_running
     
     ! Obtain namelist parameters
     mesh_names(dst) = 'dst_'//trim(modeldb%config%lfric2lfric%destination_mesh_name())
@@ -251,19 +250,6 @@ contains
           end if
         end if
       end do
-
-      if ( orog_init_option == orog_init_option_analytic .or. &
-         orog_init_option == orog_init_option_ancil .or.    &
-         orog_init_option == orog_init_option_start_dump ) then
-
-         ! If orography has already been regridded (using the general
-         ! regridding), need to update the pseudo time. This is applied
-         ! here, rather than immediately after orography regridding,
-         ! as it has to be updated after any 2D fields. 
-
-         is_running = oasis_clock%tick()
-         
-      end if
 
       ! Loop over 3D fields to be processed
       call iter%initialise(target_fields)

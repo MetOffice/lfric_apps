@@ -608,6 +608,7 @@ contains
       orography_mesh_src => mesh_collection%get_mesh(stored_mesh_names(src))
       orography_twod_mesh_src => mesh_collection%get_mesh(orography_mesh_src, TWOD)
 
+      vector_space => function_space_collection%get_fs( twod_mesh_src, 0, 0, W3)
       call surface_altitude_src%initialise(vector_space,         &
                                     name='surface_altitude_src', &
                                     halo_depth = twod_mesh_src%get_halo_depth())
@@ -690,10 +691,10 @@ contains
       ! Regrid the source orography onto the mesh of the destination orography
       ! ----------------------------------------------------------------------
       cpl_snd_2d => modeldb%fields%get_field_collection("cpl_snd_2d")
-      call cpl_snd_2d%get_field("src_face", src_field)
+      call cpl_snd_2d%get_field("src_surface_altitude_level_1", src_field)
 
       cpl_rcv_2d => modeldb%fields%get_field_collection("cpl_rcv_2d")
-      call cpl_rcv_2d%get_field("dst_face", dst_field)
+      call cpl_rcv_2d%get_field("dst_surface_altitude_level_1", dst_field)
 
       call invoke(setval_x(src_field, surface_altitude_src))
 

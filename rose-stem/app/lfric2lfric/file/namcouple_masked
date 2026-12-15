@@ -6,7 +6,7 @@
 ############################################# 
 # Total number of fields being exchanged = number MAPPING entries below 
  $NFIELDS 
-263 
+264 
  $END 
 ############################################# 
  $RUNTIME 
@@ -1860,6 +1860,13 @@ regrid_weights_neareststod.nc
 ############################################ 
 # Mapping entry 263 
 src_snow_soot_level_1 dst_snow_soot_level_1 1 5000 1 lfric2lfric_restart_oa.nc EXPORTED 
+512 1 1024 1 lfric2lfric lfric2lfric SEQ=+1 
+R 0 R 0 
+MAPPING 
+regrid_weights_masked_neareststod.nc 
+############################################ 
+# Mapping entry 264 
+src_surface_altitude_level_1 dst_surface_altitude_level_1 1 5000 1 lfric2lfric_restart_oa.nc EXPORTED 
 512 1 1024 1 lfric2lfric lfric2lfric SEQ=+1 
 R 0 R 0 
 MAPPING 

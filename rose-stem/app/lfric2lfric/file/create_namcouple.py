@@ -31,6 +31,9 @@ PREFIX_OUT = "checkpoint"
 # Prefix name for the input fields in the iodef file
 PREFIX_IN = "restart"
 
+# Regrid the orography?
+SURFACE_ALTITUDE = True
+
 # Arbitrary large number governing the frequency of the coupling
 # for the special fields
 MAX_FREQ = 5000
@@ -70,6 +73,8 @@ SPECIAL_FIELDS = {
     "soil_sat_frac":        [1, "regrid_weights_masked_neareststod.nc"],
     "wetness_under_soil":   [1, "regrid_weights_masked_neareststod.nc"],
     "snow_soot":            [1, "regrid_weights_masked_neareststod.nc"],
+    # orography
+    "surface_altitude":     [1, "regrid_weights_masked_neareststod.nc"],
 }
 
 # ---------------------------------------------------------------
@@ -176,6 +181,27 @@ def process_twod_fields(namcouple, field, count):
     return count
 
 
+def process_surface_altitude(namcouple, count):
+    """
+    Write the entry to the namcouple file for surface_altitude.
+    """
+    input_var = 'surface_altitude'
+
+    axis = 'general'
+    axis_data = AXIS_MAP[axis]
+    axis_data = SPECIAL_FIELDS.get(input_var, axis_data)
+
+    # There will only be 1 level
+    src = "src_" + input_var + "_level_1"
+    dst = "dst_" + input_var + "_level_1"
+    count += 1
+
+    # Write out the entry to the namcouple
+    write_string(namcouple, count, src, dst, MAX_FREQ, axis_data[1])
+
+    return count
+
+
 def which_fields(root, field_list):
     """
     Determine which fields will be regridded. These fields are in the output
@@ -209,7 +235,6 @@ def count_twod_fields(field_list):
             except KeyError as exc:
                 raise ValueError(axis + " is not in AXIS_MAP") from exc
             count = count + axis_data[0]
-    print('Total number of special entries in the namcouple is ', count)
     return count
 
 
@@ -249,6 +274,13 @@ def main():
         # Add 1 to the count (entry for 3D fields)
         total_count = total_count + 1
 
+        # If surface_altitude regridded, add 1
+        if SURFACE_ALTITUDE:
+            total_count = total_count + 1
+
+        print('Total number of special entries in the namcouple is ',
+              total_count)
+
         # Write the header, including the total count of entries
         write_header(namcouple, total_count)
 
@@ -267,6 +299,9 @@ def main():
         # Write the strings for the special fields (Entries 2 to total_count)
         for field in field_list:
             count = process_twod_fields(namcouple, field, count)
+
+        if SURFACE_ALTITUDE:
+            count = process_surface_altitude(namcouple, count)
 
         # Write the footer of the file
         write_footer(namcouple)
