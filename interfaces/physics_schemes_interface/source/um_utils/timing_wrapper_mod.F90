@@ -14,25 +14,13 @@ module timing_wrapper_mod
 
   use timing_mod, only: core_init_timing => init_timing, &
                         core_final_timing => final_timing
+  use vernier_timing_mod, only: lprof_casim, lprof_jules, lprof_socrates, &
+                                lprof_ukca, lprof_physics
 
   implicit none
 
-  private
   public :: init_timing, final_timing
-  public :: lprof_casim, lprof_jules, lprof_socrates, lprof_ukca
-
-#ifdef VERNIER
-  ! Set at runtime by init_timing
-  logical :: lprof_casim    = .false.
-  logical :: lprof_jules    = .false.
-  logical :: lprof_socrates = .false.
-  logical :: lprof_ukca     = .false.
-#else
-  logical, parameter :: lprof_casim = .false.
-  logical, parameter :: lprof_jules = .false.
-  logical, parameter :: lprof_socrates = .false.
-  logical, parameter :: lprof_ukca = .false.
-#endif
+  public :: lprof_physics, lprof_casim, lprof_jules, lprof_socrates, lprof_ukca
 
 contains
 
@@ -57,10 +45,11 @@ contains
                            application_name, timer_output_path )
 
 #ifdef VERNIER
-    logical :: lprof_casim    = .false.
-    logical :: lprof_jules    = .false.
-    logical :: lprof_socrates = .false.
-    logical :: lprof_ukca     = .false.
+    lprof_casim    = .false.
+    lprof_jules    = .false.
+    lprof_socrates = .false.
+    lprof_ukca     = .false.
+    lprof_physics  = .false.
 #endif
 
   end subroutine init_timing
@@ -78,6 +67,7 @@ contains
     lprof_jules    = .false.
     lprof_socrates = .false.
     lprof_ukca     = .false.
+    lprof_physics  = .false.
 #endif
 
     call core_final_timing( application_name )
