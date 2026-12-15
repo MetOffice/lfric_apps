@@ -98,6 +98,10 @@
                    module load python3-as-python
                    """
 
+    [[GADI_TECH]]
+        inherit=GADI_BASE
+        {{ generate_script("pre-script", [gadi_base]) }}
+
     [[GADI_SCRIPTS]]
         inherit=GADI_BASE
 

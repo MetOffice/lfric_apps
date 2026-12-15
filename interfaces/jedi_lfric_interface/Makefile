@@ -3,6 +3,8 @@
 # The file LICENCE, distributed with this code, contains details of the terms
 # under which the code may be used.
 ##############################################################################
+# Some content in this file was generated or refactored with assistance from
+# - Met Office GitHub Copilot Enterprise (Claude Opus 5.5); PR #958.
 #
 # Make file for jedi_lfric_interface model component
 # Targets provided our detailed below...
@@ -114,7 +116,7 @@ unit-tests/build: extract_meta unit-tests/build
 # Integration tests
 #
 integration-tests/%: export BIN_DIR      ?= $(PROJECT_DIR)/test
-integration-tests/%: export FFLAGS       += -DINT_TEST
+integration-tests/%: export PRE_PROCESS_MACROS += INT_TEST
 integration-tests/%: export IMPORT_PARTS  = $(INTERNAL_DEPENDENCIES)
 integration-tests/%: export META_FILE_DIR = rose-meta/jedi_lfric_interface/HEAD
 integration-tests/%: export PROGRAMS = jedi_lfric_integration_tests
