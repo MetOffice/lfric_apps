@@ -10,7 +10,7 @@
 module lfric2um_namelists_mod
 
 ! Intrinsic modules
-use, intrinsic :: iso_fortran_env, only : int64, real64
+use, intrinsic :: iso_fortran_env, only : int64, real64, int32
 
 ! lfricinputs modules
 use lfricinp_um_parameters_mod,     only: fnamelen, um_imdi
@@ -36,7 +36,7 @@ type :: config
   integer(kind=int64), allocatable :: num_snow_layers_and_tiles
   integer(kind=int64), allocatable :: num_surface_types
   integer(kind=int64) :: um_version_int = um_imdi
-  integer(kind=int64) :: dump_validity_time(6) = um_imdi
+  integer(kind=int32) :: dump_validity_time(6) = um_imdi
   integer :: num_fields
 
   integer :: status = -1
@@ -112,7 +112,7 @@ integer(kind=int64) :: num_snow_layers = um_imdi
 integer(kind=int64) :: num_snow_layers_and_tiles = um_imdi
 integer(kind=int64) :: num_surface_types = um_imdi
 integer(kind=int64) :: um_version_int = um_imdi
-integer(kind=int64) :: dump_validity_time(6) = um_imdi
+integer(kind=int32) :: dump_validity_time(6) = um_imdi
 
 namelist /configure_lfric2um/ output_filename,                                 &
                               target_grid_namelist,                            &
