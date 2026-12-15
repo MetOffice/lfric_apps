@@ -175,6 +175,8 @@ module um_physics_init_mod
                                         prog_ent_int_in => prog_ent_int,     &
                                         prog_ent_max_in => prog_ent_max,     &
                                         prog_ent_min_in => prog_ent_min,     &
+                                        tau_conv_prog_precip_in              &
+                                                   => tau_conv_prog_precip,  &
                                         orig_mdet_fac_in => orig_mdet_fac,   &
                                         r_det_in => r_det,                   &
                                         cca_md_scaling,                      &
@@ -231,6 +233,11 @@ module um_physics_init_mod
            par_radius_knob_in        => par_radius_knob,                       &
            par_radius_knob_max_in    => par_radius_knob_max,                   &
            par_radius_ppn_max_in     => par_radius_ppn_max,                    &
+           par_radius_ppn_min_in     => par_radius_ppn_min,                    &
+           par_radius_ppn_pow_in     => par_radius_ppn_pow,                    &
+           prog_ent_opt_in           => prog_ent_opt,                          &
+                                        prog_ent_opt_off, prog_ent_opt_2d,     &
+                                        prog_ent_opt_3d, prog_ent_opt_3d_qfac, &
            rain_area_min_in          => rain_area_min,                         &
            rho_rim_in                => rho_rim,                               &
            resdep_precipramp_in      => resdep_precipramp,                     &
@@ -491,7 +498,10 @@ contains
          overlap_power, par_gen_core_fac, par_gen_mass_fac,                    &
          par_gen_pert_fac, par_gen_rhpert, par_radius_evol_method,             &
          par_radius_init_method, par_radius_knob, par_radius_knob_max,         &
-         par_radius_ppn_max, rain_area_min, rho_rim, tdep_n_cf, tdep_n_cl,     &
+         par_radius_ppn_max, par_radius_ppn_min, par_radius_ppn_pow,           &
+         i_prog_ent_opt,                                                       &
+         i_prog_ent_off, i_prog_ent_2d, i_prog_ent_3d, i_prog_ent_3d_qfac,     &
+         rain_area_min, rho_rim, tdep_n_cf, tdep_n_cl,                         &
          turb_len_fac, vent_factor, wind_w_buoy_fac, wind_w_fac,               &
          ! Namelis checking subroutine
          check_run_comorph,                                                    &
@@ -1071,8 +1081,12 @@ contains
         l_mom       = .true.
         l_ccrad     = .true.
         l_3d_cca    = .true.
+        l_conv_prog_precip  = prog_ent_opt_in==prog_ent_opt_2d .or.            &
+                              prog_ent_opt_in==prog_ent_opt_3d .or.            &
+                              prog_ent_opt_in==prog_ent_opt_3d_qfac
         l_conv_prog_dtheta  = l_conv_prog_dtheta_in
         l_conv_prog_dq      = l_conv_prog_dq_in
+        tau_conv_prog_precip = tau_conv_prog_precip_in
         tau_conv_prog_dtheta = 2700.0_r_um
         tau_conv_prog_dq    =  2700.0_r_um
 
@@ -1105,6 +1119,18 @@ contains
         par_radius_knob        = real( par_radius_knob_in,        r_um )
         par_radius_knob_max    = real( par_radius_knob_max_in,    r_um )
         par_radius_ppn_max     = real( par_radius_ppn_max_in,     r_um )
+        par_radius_ppn_min     = real( par_radius_ppn_min_in,     r_um )
+        par_radius_ppn_pow     = real( par_radius_ppn_pow_in,     r_um )
+        select case ( prog_ent_opt_in )
+          case ( prog_ent_opt_off )
+            i_prog_ent_opt = i_prog_ent_off
+          case ( prog_ent_opt_2d )
+            i_prog_ent_opt = i_prog_ent_2d
+          case ( prog_ent_opt_3d )
+            i_prog_ent_opt = i_prog_ent_3d
+          case ( prog_ent_opt_3d_qfac )
+            i_prog_ent_opt = i_prog_ent_3d_qfac
+        end select
         l_resdep_precipramp    = resdep_precipramp_in
         dx_ref                 = real( dx_ref_in,                 r_um )
         ass_min_radius         = real( ass_min_radius_in,         r_um )
@@ -1232,7 +1258,7 @@ contains
         thpixs_mid          = thpixs_mid_in
         tower_factor        = 1.0000_r_um
         ud_factor           = 1.0000_r_um
-        tau_conv_prog_precip = 10800.0_r_um
+        tau_conv_prog_precip = tau_conv_prog_precip_in
         tau_conv_prog_dtheta = 2700.0_r_um
         tau_conv_prog_dq    =  2700.0_r_um
         prog_ent_grad       = prog_ent_grad_in
@@ -1520,6 +1546,11 @@ contains
 
       ! Options used in Casim and old scheme
       l_mcr_qrain    = .true.
+      l_mcr_precfrac = l_mcr_precfrac_in  ! Switch for prognostic precip frac
+      if ( l_mcr_precfrac ) then
+        ! Switch for extra checks on precip fraction
+        l_improve_precfrac_checks = l_improve_precfrac_checks_in
+      end if
       l_mphys_nonshallow = .true.
       l_rain         = .true.
       l_subgrid_qcl_mp = turb_gen_mixph
@@ -1549,8 +1580,6 @@ contains
         ! for sedimentation vs process-rates in WB microphysics
         l_proc_fluxes = l_proc_fluxes_in
 
-        ! Namelist switch for prognostic precip fraction
-        l_mcr_precfrac = l_mcr_precfrac_in
         if ( l_mcr_precfrac ) THEN
           ! Set option for method of updating the precip fraction
           select case ( update_precfrac_opt )
@@ -1559,8 +1588,6 @@ contains
           case ( update_precfrac_opt_correl )
             i_update_precfrac = i_sg_correl
           end select
-          ! Switch for extra checks on precip fraction
-          l_improve_precfrac_checks = l_improve_precfrac_checks_in
         end if
 
         select case (graupel_scheme)
@@ -1669,6 +1696,7 @@ contains
         casdiags % l_surface_snow  = .true.
         casdiags % l_surface_graup = .true.
         casdiags % l_rainfall_3d = .true.
+        casdiags % l_snowfall_3d = .true.
         casdiags % l_snowonly_3d = .true.
 
         max_step_length = real(timestep_mp_in, r_um)

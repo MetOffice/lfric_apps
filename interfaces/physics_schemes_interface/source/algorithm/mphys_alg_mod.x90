@@ -133,6 +133,8 @@ contains
 
     type( field_type ), pointer :: sd_orog            => null()
 
+    type( field_type ), pointer :: conv_prog_precip
+
     type( field_type ) :: superc_liq
     type( field_type ) :: superc_rain
 
@@ -199,6 +201,8 @@ contains
 
     call orography_fields%get_field('sd_orog', sd_orog)
 
+    call convection_fields%get_field('conv_prog_precip', conv_prog_precip)
+
     call initialise_diags_for_mphys(superc_liq, superc_rain,                   &
                                     sfwater, sfrain, sfsnow,                   &
                                     refl_tot, refl_1km)
@@ -238,7 +242,8 @@ contains
                                      sd_orog,                                  &
                                      dmr_mphys(imr_v),  dmr_mphys(imr_cl),     &
                                      dmr_mphys(imr_s), dmr_mphys(imr_r),       &
-                                     dmr_mphys(imr_g), ls_rain, ls_snow,       &
+                                     dmr_mphys(imr_g),                         &
+                                     conv_prog_precip, ls_rain, ls_snow,       &
                                      ls_graup, lsca_2d, precfrac,              &
                                      ls_rain_3d, ls_snow_3d,                   &
                                      autoconv, accretion,                      &
