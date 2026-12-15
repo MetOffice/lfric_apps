@@ -10,8 +10,6 @@
 !!         to the corresponding nonlinear code, for multiple timesteps,
 !!         using the Taylor remainder convergence test.
 module tl_test_timesteps_alg_mod
-  use sci_assign_field_random_kernel_mod, &
-                                      only: assign_field_random_kernel_type
   use constants_mod,                  only: i_timestep, i_def, r_def, l_def, &
                                             str_def
   use field_array_mod,                only: field_array_type
