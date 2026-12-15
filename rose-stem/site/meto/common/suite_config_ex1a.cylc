@@ -6,7 +6,7 @@
 {% do LOG.debug("Entered site/meto/common/suite_config_ex1a.cylc") %}
 
 {% if site_vars.ex_trustzone == "collab" %}
-{% set ex1a_base = 'module use /projects/metoff/spackadmin.mon/releases/2026.7.1/ngms' %}
+{% set ex1a_base = 'module use /projects/metoff/spackadmin.mon/releases/2026.11.1/ngms' %}
 {% else %}
 {% set ex1a_base = 'module use /common/internal/spack/releases/2026.11.1/ngms' %}
 {% endif %}
@@ -15,22 +15,23 @@
                             'module load PrgEnv-gnu ; '~
                             'module load gcc/12.2.0 ; '~
                             'module load cray-mpich/8.1.27 ; '~
-                            'module load lfric-gnu/12.2.0/3.3 || true' %}
+                            'module load lfric-gnu/12.2.0/4.0 || true ' %}
 
 {% set ex1a_compiler_cce =  'module switch PrgEnv-cray PrgEnv-cray/8.4.0 ; ' ~
                             'module load cpe/23.05 ; '~
                             'module switch cce cce/15.0.0 ; '~
                             'module load cray-mpich/8.1.27 ; '~
-                            'module load lfric-cray/15.0.0/3.3 || true' %}
+                            'module load lfric-cray/15.0.0/4.0 || true ' %}
 
-{% set ex1a_oasis = 'module load xios/2.2701-oasis oasis || true ; ' ~
-                    'module load oasis || true' %}
+{% set ex1a_oasis = 'module load xios/3.0.7.2-oasis || true '%}
 
-{% set ex1a_coupled_cce = 'module unload xios/2.2701 || true ; ' ~
+{% set ex1a_coupled_cce = 'module unload xios || true ; ' ~
                           'module load cray-hdf5-parallel ; ' ~
                           'module load cray-netcdf-hdf5parallel ; ' ~
-                          'module use /data/users/moci/modules_ngms/modules ; '~
-                          'module load GC6-PrgEnv_ngarch/2026-10-ngarch-cpe23.05-mpich8.1.27/ngarch_wp2_oasis_6d603e4.lua' %}
+                          'module use /data/users/moci/modules_ngms/modules; ' ~
+                          'module load GC6-PrgEnv/2026-12-cpe23.05-mpich8.1.27/xios_3.0.7.2_gc6_modules_12d3edd.lua ; ' ~
+                          'module load scitools' %}
+
 
 {% set ex1a_coupled_run = '. $BIG_DATA_DIR/ancils/lfric_coupled/ocean/ocean_ancil_GO8p0_CORE_forcing_eORCA025 ; ' ~
                           'DIAG_MEAN_PERIOD="INVALID_PERIOD"'%}
@@ -39,7 +40,6 @@
                     'ulimit -a '%}
 
 {% set ex1a_scitools = 'module load scitools/production-os48-1' %}
-{% set ex1a_tech = '' %}
 
 {% set ex1a_perftools = 'module load perftools' %}
 
@@ -160,19 +160,15 @@
         inherit=EX1A_GNU,EX1A_MESH
         {{ generate_script("pre-script", [ex1a_base,
                                           ex1a_compiler_gnu,
-                                          ex1a_tech,
                                           ex1a_perftools]) }}
 
-    [[EX1A_TECH_BASE]]
+    [[EX1A_TECH_TESTS]]
         inherit=EX1A_BASE
         [[[directives]]]
             -l tmpsize=6GB
 {% if site_vars["ex_trustzone"] == "collab" %}
             -q = collabshared
 {% endif %}
-
-    [[EX1A_TECH_TESTS]]
-        inherit=EX1A_TECH_BASE
 
     [[EX1A_TECH_TESTS_GNU]]
         inherit=EX1A_TECH_TESTS,EX1A_GNU
@@ -184,22 +180,23 @@
 
     [[EX1A_TECH_TESTS_PERFTOOLS-GNU]]
         inherit=EX1A_TECH_TESTS,EX1A_GNU
-        {{ generate_script("pre-script", [ex1a_base, ex1a_compiler_gnu, ex1a_tech, ex1a_perftools]) }}
+        {{ generate_script("pre-script", [ex1a_base, ex1a_compiler_gnu, ex1a_perftools]) }}
 
     [[EX1A_TECH]]
-        inherit=EX1A_TECH_BASE
-        {{ generate_script("pre-script", [ex1a_scitools,
-                                          ex1a_tech]) }}
+        inherit=EX1A_BASE
+        platform = {{site_vars.host_ex}}-bg
+        {{ generate_script("pre-script", [ex1a_base,
+                                          ex1a_compiler_cce]) }}
 
     [[EX1A_PLOT]]
-        inherit=EX1A_TECH_BASE
+        inherit=EX1A_TECH
         {{ generate_script("pre-script", [ex1a_scitools]) }}
 
     [[EX1A_CHECK]]
         inherit=EX1A_TECH
 
     [[EX1A_FULL_KGO]]
-        inherit = EX1A_BASE
+        inherit = EX1A_TECH
         {{ generate_script("pre-script", ["module load nccmp/1.9.1.0",
                                           ex1a_scitools,
                                           "module load um_tools/2025.10.1/openmp",
@@ -220,16 +217,9 @@
 {% endif %}
 
     [[EX1A_REMOTE_INIT]]
-        inherit = EX1A_BASE
-        [[[directives]]]
-{% if site_vars["ex_trustzone"] == "collab" %}
-            -q = collabshared
-{% else %}
-            -q = shared
-{% endif %}
-            -l ncpus=1
+        inherit = EX1A_TECH
 
     [[EX1A_HOUSEKEEPING]]
-        inherit=EX1A_TECH_BASE
+        inherit=EX1A_TECH
 
 {% do LOG.debug("Finished in sitemeto/common/suite_config_ex1a.cylc") %}

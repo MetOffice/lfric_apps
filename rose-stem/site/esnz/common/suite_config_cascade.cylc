@@ -110,6 +110,9 @@
                      export PYTHONPATH=/esi/project/niwa00001/rose-stem-env/lib/python3.13/site-packages
                      """
 
+    [[CASCADE_TECH]]
+        inherit = CASCADE_SCRIPTS
+
     [[CASCADE_EXPORT-SOURCE]]
         inherit = CASCADE_BG
         post-script = """
