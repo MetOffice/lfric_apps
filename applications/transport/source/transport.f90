@@ -20,7 +20,7 @@ program transport
   use log_mod,                 only: log_event,       &
                                      log_level_trace, &
                                      log_scratch_space
-  use timing_wrapper_mod,      only: init_timing, final_timing
+  use timing_mod,              only: init_timing, final_timing
   use transport_mod,        only: transport_required_namelists
   use transport_driver_mod, only: initialise_transport, &
                                   step_transport,       &

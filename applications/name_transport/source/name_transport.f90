@@ -27,7 +27,7 @@ program name_transport
   use name_transport_driver_mod, only: initialise_name_transport, &
                                        step_name_transport,       &
                                        finalise_name_transport
-  use timing_wrapper_mod,        only: init_timing, final_timing
+  use timing_mod,                only: init_timing, final_timing
 
   implicit none
 
