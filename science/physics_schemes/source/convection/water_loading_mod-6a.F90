@@ -43,8 +43,8 @@ subroutine water_loading (npnts, qclek, qcfek, qclpk, qcfpk,                   &
                           watldek,watldpk,idx,ni)
 
 use cv_run_mod, only: cnv_wat_load_opt
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 implicit none
 
 !-----------------------------------------------------------------------
@@ -77,16 +77,14 @@ integer, intent(in)  :: ni
 
 integer :: i,m               ! loop counter
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='WATER_LOADING'
 
 
 !---------------------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 select case (cnv_wat_load_opt)
 case (0)
@@ -106,7 +104,7 @@ case (1)
 end select
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine water_loading
 end module water_loading_mod

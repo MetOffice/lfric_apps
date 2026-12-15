@@ -50,20 +50,18 @@ subroutine ukca_set_nmspec()
 use ukca_option_mod,      only: l_ukca_raq, l_ukca_raqaero, tr_ukca_a
 use UM_ParCore,           only: mype
 use umPrintMgr,           only: umPrint, umMessage, PrintStatus, PrStatus_Oper
-use yomhook,              only: lhook, dr_hook
-use parkind1,             only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
 integer :: i, j
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='UKCA_SET_NMSPEC'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 !  This list must agree with the STASHmaster file.
 
@@ -241,7 +239,7 @@ do i = a_ukca_first, a_ukca_last
   end if
 end do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine ukca_set_nmspec
 
@@ -255,8 +253,8 @@ function ukca_name2index(tracer_name)
 use ereport_mod,  only: ereport
 use errormessagelength_mod, only: errormessagelength
 
-use yomhook,              only: lhook, dr_hook
-use parkind1,             only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -272,11 +270,9 @@ integer :: i
 integer                    :: errcode
 character(len=errormessagelength)   :: cmessage      ! Error return message
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_2
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_2, ModuleName//':'//RoutineName)
 
 ! Check if nm_spec_active has been allocated,
 ! if not, call ereport
@@ -291,8 +287,7 @@ do i = 1, size(nm_spec_active)
   ! If names match
   if (trim(adjustl(tracer_name)) == trim(adjustl(nm_spec_active(i)))) then
     ukca_name2index = i
-    if (lhook) call dr_hook(ModuleName//':'//                                  &
-                            RoutineName,zhook_out,zhook_handle)
+    IF (lprof_physics) CALL vernier_stop(vnr_handle_2)
     return ! Exit the function
   end if
 end do
@@ -302,7 +297,7 @@ errcode = 2
 cmessage = 'Failed to find ' // tracer_name // ' in nm_spec_active'
 call ereport(ModuleName//':'//RoutineName, errcode, cmessage)
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_2)
 end function ukca_name2index
 
 

@@ -52,8 +52,8 @@ use qsat_mod, only: qsat, qsat_mix
 use gen_phys_inputs_mod, only: l_mr_physics
 !$ use omp_lib,          only: omp_get_max_threads
 
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -197,11 +197,9 @@ character(len=*), parameter ::  RoutineName = 'PARCEL_ASCENT'
 
 ! Model constants
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 !-----------------------------------------------------------------------
 ! 1.0 Initialisation
@@ -650,6 +648,6 @@ end if
 !-----------------------------------------------------------------------
 !-------------------------------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 end subroutine parcel_ascent
 end module parcel_ascent_mod

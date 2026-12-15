@@ -60,8 +60,8 @@ subroutine dms_flux_4A(                                                        &
 use conversions_mod, only: zerodegc
 use water_constants_mod, only: tfs
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use umPrintMgr, only: umPrint, umMessage
 use ereport_mod, only: EReport
 
@@ -102,13 +102,11 @@ real(kind=real_umphys), parameter :: t_max=47.0
 
 integer  :: errcode
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='DMS_FLUX_4A'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! Calculate the Schmidt number (Sc):
 
@@ -198,7 +196,7 @@ end do
 
 !-----------------------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine dms_flux_4A
 

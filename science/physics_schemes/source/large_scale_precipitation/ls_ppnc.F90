@@ -79,8 +79,8 @@ use pc2_constants_mod,     only:  i_cld_pc2
 use atm_fields_bounds_mod, only: tdims, pdims, tdims_l, pdims_s
 
 ! Dr Hook modules
-use yomhook,               only: lhook, dr_hook
-use parkind1,              only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 ! Large scale precipitation modules
 use lsp_ice_mod,           only: lsp_ice
@@ -102,8 +102,6 @@ use um_types,              only: real_lsprec, real_umphys
 
 implicit none
 
-integer(kind=jpim), parameter, private :: zhook_in  = 0
-integer(kind=jpim), parameter, private :: zhook_out = 1
 character(len=*),   parameter, private :: ModuleName='LS_PPNC_MOD'
 
 !-----------------------------------------------------------------------
@@ -561,11 +559,11 @@ type(mp_cpr_wtrac_type), allocatable :: wtrac_mp_cpr(:)
 
 integer :: jj,i1,i2,ip
 
-real(kind=jprb)             :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 character(len=*), parameter :: RoutineName='LS_PPNC'
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 !$OMP PARALLEL DEFAULT(SHARED) private(jj, i1, i2, ip, spr, spl, wtrac_mp_cpr)
 
@@ -683,7 +681,7 @@ end do ! Loop over points
 !$OMP end PARALLEL
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine ls_ppnc
 
@@ -887,10 +885,10 @@ integer :: i,ii,ij,                                                            &
            irhi,irhj
               !  IRHI,IRHJ-indices for RHcrit.
 
-real(kind=jprb)             :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_2
 character(len=*), parameter :: RoutineName='LS_PPNC_GATHER'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_2, ModuleName//':'//RoutineName)
 
 !Multiple RHC rows?
 
@@ -1183,7 +1181,7 @@ if (l_wtrac) then
   call ls_ppnc_gather_wtrac(ip, i1, ix, level, wtrac_mp, wtrac_mp_cpr)
 end if
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_2)
 return
 end subroutine ls_ppnc_gather
 
@@ -1325,10 +1323,10 @@ integer :: i,ii,ij
               ! Loop counters: I - horizontal field index;
 
 
-real(kind=jprb)             :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_3
 character(len=*), parameter :: RoutineName='LS_PPNC_SCATTER'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_3, ModuleName//':'//RoutineName)
 
 ! assumption that all pairs ii,ij generated for each i are distinct
 !DIR$ IVDEP
@@ -1522,7 +1520,7 @@ if (l_wtrac) then
   call ls_ppnc_scatter_wtrac(ip, i1, ix, level, wtrac_mp_cpr, wtrac_mp)
 end if
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_3)
 return
 end subroutine ls_ppnc_scatter
 

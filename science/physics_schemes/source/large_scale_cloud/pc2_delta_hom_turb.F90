@@ -30,8 +30,8 @@ subroutine pc2_delta_hom_turb(                                                 &
 use water_constants_mod, only: lc
 use planet_constants_mod,  only: lcrcp, r, repsilon
 use timestep_mod, only: timestep
-use yomhook,               only: lhook, dr_hook
-use parkind1,              only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use atm_fields_bounds_mod, only: pdims, tdims
 use pc2_constants_mod,     only: dbsdtbs_exp, pdf_power,                       &
                                  pdf_merge_power, cloud_rounding_tol,          &
@@ -210,9 +210,7 @@ real(kind=real_umphys) :: p2al    ! (pdf_power+2)/al
 integer :: k,i,j ! Loop counters:  K - vertical level index
 !                                  I,J - horizontal position index
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real   (kind=jprb)            :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='PC2_DELTA_HOM_TURB'
 
@@ -227,7 +225,7 @@ real(kind=real_umphys) ::                                                      &
 
 ! ==Main Block==--------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 !$OMP  PARALLEL DO DEFAULT(NONE) SCHEDULE(DYNAMIC) PRIVATE(k,                  &
 !$OMP  j, i, tl, qsl_t, qsl_tl, alpha, al,                                     &
@@ -586,7 +584,7 @@ end do !k
 
 ! End of the subroutine
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine pc2_delta_hom_turb
 end module pc2_delta_hom_turb_mod

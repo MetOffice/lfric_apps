@@ -33,8 +33,8 @@ subroutine set_pseudo_list                                                     &
       (n_levels,len_stlist,stlist,pseudo_list,                                 &
       stash_pseudo_levels,num_stash_pseudo)
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use stparam_mod, only: st_pseudo_in
 
 use ereport_mod, only: ereport
@@ -72,9 +72,7 @@ integer ::                                                                     &
 integer :: errorcode
 character(len=errormessagelength) :: cmessage
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='SET_PSEUDO_LIST'
 
@@ -82,7 +80,7 @@ character(len=*), parameter :: RoutineName='SET_PSEUDO_LIST'
 
 !  Initialise pseudo levels list to false
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 do jlev=1,n_levels
   pseudo_list(jlev)= .false.
 end do
@@ -121,7 +119,7 @@ if (list_no >  0) then
   end do
 end if
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 
 end subroutine set_pseudo_list

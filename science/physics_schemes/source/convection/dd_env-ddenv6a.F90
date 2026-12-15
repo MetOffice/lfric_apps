@@ -39,8 +39,8 @@ subroutine dd_env_6a(npnts, np_full, ntra, n_wtrac                             &
 
 use wtrac_conv_mod, only: l_wtrac_conv, conv_dd2_wtrac_type
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -127,9 +127,7 @@ integer ::                                                                     &
 real(kind=real_umphys) ::                                                      &
   tempry           ! Used in calculations of the effect on the environment
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='DD_ENV_6A'
 
@@ -137,7 +135,7 @@ character(len=*), parameter :: RoutineName='DD_ENV_6A'
 ! Calculate the effect on the environment in layer k
 !-----------------------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 do i=1,npnts
   if (bdd_on(i)) then
@@ -283,7 +281,7 @@ if (l_wtrac_conv) then
   end do       ! loop over water tracers
 end if         ! l_wtrac_conv
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine dd_env_6a
 

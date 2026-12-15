@@ -68,8 +68,8 @@ use wtrac_conv_mod,           only: l_wtrac_conv, conv_e_wtrac_type,           &
                                     conv_p_wtrac_type
 use environ_wtrac_mod,        only: environ_wtrac
 
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -258,9 +258,7 @@ integer, intent(in)  :: ni
 ! Variables that are defined locally
 !-----------------------------------------------------------------------
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='ENVIRON_6A'
 
@@ -361,7 +359,7 @@ integer,parameter :: pc2_conv_maxincldqc = 2
 
 !---------------------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 if (l_q_interact) then
   ! PC2 is on and therefore the detrained condensate is not evaporated
@@ -802,7 +800,7 @@ if (l_wtrac_conv) then    ! Water tracers
 
 end if ! l_wtrac_conv
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine environ_6a
 end module environ_6a_mod

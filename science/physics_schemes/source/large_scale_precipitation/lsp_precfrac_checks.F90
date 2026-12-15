@@ -31,8 +31,8 @@ use mphys_inputs_mod,      only: l_mcr_qcf2, l_mcr_qrain, l_mcr_qgraup,        &
                                  l_subgrid_graupel_frac,                       &
                                  l_improve_precfrac_checks
 use pc2_constants_mod,     only: max_in_cloud_qcf
-use yomhook,               only: lhook, dr_hook
-use parkind1,              only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -102,14 +102,12 @@ real(kind=real_umphys), parameter :: one  = 1.0_real_umphys
 ! Loop counters
 integer :: i, j, k
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='LSP_PRECFRAC_CHECKS'
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 
 !$OMP PARALLEL DEFAULT(NONE) PRIVATE( i, j, k )                                &
@@ -294,7 +292,7 @@ end if  ! ( .NOT. l_improve_precfrac_checks )
 !$OMP END PARALLEL
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine lsp_precfrac_checks
 

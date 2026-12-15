@@ -82,8 +82,8 @@ use wtrac_bl_mod,            only: bl_wtrac_type
 use wtrac_atm_step_mod,      only: atm_step_wtrac_type
 use kmkhz_9c_wtrac_mod,      only: calc_dqw_inv_wtrac, calc_fqw_inv_wtrac
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -880,11 +880,9 @@ real(kind=r_bl), allocatable :: z_uv_ntmlp1(:) ! Temporary copy of
 !Variables for cache-blocking
 integer            :: ii         ! Block index
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! Allocate water tracer working arrays
 if (l_wtrac) then
@@ -4762,7 +4760,7 @@ if (l_wtrac) then
   deallocate(ntml_start)
 end if
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine kmkhz_9c
 end module kmkhz_9c_mod

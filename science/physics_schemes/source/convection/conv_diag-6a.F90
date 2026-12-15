@@ -93,8 +93,8 @@ use s_scmop_mod,         only: default_streams,                                &
 
 ! subroutines
 use conv_surf_flux_mod, only: conv_surf_flux
-use parkind1, only: jprb, jpim
-use yomhook, only: lhook, dr_hook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 use conv_diag_comp_6a_mod, only: conv_diag_comp_6a
 use mphys_inputs_mod,    only: l_progn_tnuc
@@ -377,11 +377,9 @@ real(kind=r_bl) :: w_m ! velocity scale
 ! Model constants:
 !
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 !-----------------------------------------------------------------------
 ! Mixing ratio, r,  versus specific humidity, q
@@ -611,7 +609,7 @@ end if        ! test on l_extra_call
 !  this routine for stable points.
 !-----------------------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine conv_diag_6a
 

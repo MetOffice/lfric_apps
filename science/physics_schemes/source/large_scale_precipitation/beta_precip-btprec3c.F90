@@ -63,8 +63,8 @@ use ereport_mod,            only: ereport
 use umprintmgr,             only: newline
 
 ! Dr Hook Modules
-use yomhook,             only: lhook, dr_hook
-use parkind1,            only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 ! Large scale precipitation modules
 use gammaf_mod,          only: gammaf
@@ -174,9 +174,7 @@ parameter(smallvalue=1.0e-7)
 integer :: i       ! Loop counters: I - horizontal field index;
 integer :: error_status ! Error status code
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='BETA_PRECIP'
 character(len=errormessagelength) :: err_msg ! Error message
@@ -189,7 +187,7 @@ real :: gam_snow_cas1, gam_snow_cas2, gam_snow_cas3
 real :: rain_num(p_field), snow_num(p_field)
 integer :: icnt, j,  k
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 error_status = 0
 
@@ -399,7 +397,7 @@ do i = k1stpt, k1stpt+points-1
 
 end do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine beta_precip
 end module beta_precip_mod

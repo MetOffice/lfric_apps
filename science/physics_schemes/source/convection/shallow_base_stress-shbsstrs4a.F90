@@ -30,8 +30,8 @@ use planet_constants_mod, only: g
 use cv_stash_flg_mod,    only: flg_uw_shall, flg_vw_shall
 use model_domain_mod,    only: model_type, mt_single_column, mt_lfric
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -113,14 +113,12 @@ real(kind=real_umphys), parameter ::                                           &
  ,delta=2.3         & !
  ,gamma_c=1.63
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='SHALLOW_BASE_STRESS'
 
 !------------------------------------------------------------------------
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 !------------------------------------------------------------------------
 ! Calculate jumps in vorticity across cloud base (this is done by assuming
 ! that during the timestep du and dv vary as exp(-T/TAU). Needs to be done
@@ -244,7 +242,7 @@ do i=1,nterm
   end if
 end do   ! nterm
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 
 return
 end subroutine shallow_base_stress

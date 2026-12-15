@@ -31,8 +31,8 @@ use atm_fields_bounds_mod, only: tdims, pdims
 use model_domain_mod,      only: model_type, mt_single_column
 use planet_constants_mod,  only: cp, grcp
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -103,13 +103,11 @@ real(kind=r_bl) ::                                                      &
                   bl_levels)
                    ! Counter gradient part of FQW
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 !-----------------------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 do k = 1, bl_levels
   do j = tdims%j_start, tdims%j_end
@@ -138,7 +136,7 @@ do k = 2, bl_levels
   end do
 end do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine mym_ex_flux_tq
 end module mym_ex_flux_tq_mod

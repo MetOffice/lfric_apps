@@ -58,8 +58,8 @@ use ukca_scavenging_mod,     only: nmr_index_um,mmr_index_um
 use ukca_constants,          only: mmw
 use water_constants_mod,     only: rho_water
 use chemistry_constants_mod, only: boltzmann
-use yomhook,                 only: lhook, dr_hook
-use parkind1,                only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -98,13 +98,11 @@ character(len=*), parameter :: RoutineName='EXAMINE_UKCA_AEROSOL_COLUMN'
 real(kind=real_umphys), parameter :: zero       = 0.0_real_umphys
 real(kind=real_umphys), parameter :: rcrit_high = 999.0_real_umphys
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 real(kind=real_umphys) :: eps_1 ! epsilon of 1.0
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! Caution - pointers to type glomap_variables%
 !           have been included here to make the code easier to read
@@ -281,7 +279,7 @@ if (.not. l_casim_warm_only ) then
   end do
 end if
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 
 end subroutine examine_ukca_aerosol_column
 
@@ -311,8 +309,8 @@ use atm_fields_bounds_mod, only: tdims
 use timestep_mod,          only: timestep, recip_timestep
 use um_types,              only: real_umphys
 use nlsizes_namelist_mod,  only: tr_ukca
-use yomhook,               only: lhook, dr_hook
-use parkind1,              only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use mphys_parameters,      only: nz
 use mphys_switches,        only: aero_index
 use thresholds,            only: ql_tidy, cfliq_small
@@ -362,12 +360,10 @@ real(kind=real_umphys), parameter :: zero = 0.0_real_umphys
 integer :: k ! loop counter
 integer :: top_level ! highest level to use.
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_2
 character(len=*), parameter   :: RoutineName='ACTIVATE_COLUMN_UKCA'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_2, ModuleName//':'//RoutineName)
 
 !-----------------------------------
 ! Initial set up of constants
@@ -466,7 +462,7 @@ do k = 1, top_level
 
 end do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_2)
 
 end subroutine activate_column_ukca
 

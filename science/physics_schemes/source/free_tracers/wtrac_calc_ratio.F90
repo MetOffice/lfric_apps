@@ -9,8 +9,8 @@ module wtrac_calc_ratio_mod
 use um_types,          only: real_64, real_32
 use water_tracers_mod, only: l_wtrac_no_neg_ratio, min_q_ratio, wtrac_info
 
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 
 implicit none
@@ -37,9 +37,6 @@ interface wtrac_calc_ratio_fn
                    wtrac_calc_ratio_fn_real32
 end interface
 
-integer(kind=jpim), private, parameter :: zhook_in  = 0
-integer(kind=jpim), private, parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
 
 
 character(len=*), parameter, private :: ModuleName='WTRAC_CALC_RATIO_MOD'

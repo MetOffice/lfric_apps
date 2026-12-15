@@ -28,8 +28,8 @@ use cv_param_mod, only:                                                        &
 use cv_run_mod, only:                                                          &
     l_cloud_deep, tower_factor, anvil_factor, anv_opt, l_ccrad
 
-use parkind1, only: jprb, jpim
-use yomhook, only: lhook, dr_hook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 implicit none
 !
 ! Description:
@@ -129,9 +129,7 @@ logical :: anv_on    (npnts) ! .true. if all anvil criteria met
 integer :: tp_of_lp  (npnts) ! Index of cloud top, required so that CCRad
                              ! correction can be reverted
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='CALC_3D_CCA'
 
@@ -139,7 +137,7 @@ character(len=*), parameter :: RoutineName='CALC_3D_CCA'
 ! Code Statements
 !-----------------------------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 !---------------------------------------------------------------------------
 ! 1.0 Initialise local arrays
@@ -360,7 +358,7 @@ end do      ! loop over npnts
 !  End of anvil calculation
 !=============================================================================
 !
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine calc_3d_cca
 end module calc_3d_cca_mod

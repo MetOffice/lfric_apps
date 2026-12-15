@@ -26,8 +26,8 @@ subroutine cv_parcel_neutral_dil(nunstable,                                    &
 
 use planet_constants_mod, only: g => g_bl
 use bl_option_mod, only: zero, one
-use parkind1, only: jpim, jprb       !DrHook
-use yomhook,  only: lhook, dr_hook   !DrHook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use nlsizes_namelist_mod,  only: model_levels
 
 implicit none
@@ -121,15 +121,13 @@ logical ::                                                                     &
 
 
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='CV_PARCEL_NEUTRAL_DIL'
 
 !-------------------------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 if (l_dilute) then
 
@@ -429,7 +427,7 @@ else     ! undilute ascent only
 
 end if
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine cv_parcel_neutral_dil
 end module cv_parcel_neutral_dil_mod

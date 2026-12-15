@@ -46,8 +46,8 @@ use mphys_inputs_mod,     only: l_mcr_qrain,                                   &
 use um_types,             only: real_lsprec
 
 ! Dr Hook modules
-use yomhook,         only: lhook, dr_hook
-use parkind1,        only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -146,14 +146,12 @@ real (kind=real_lsprec), parameter :: a_bigg = 0.66_real_lsprec
 real (kind=real_lsprec), parameter :: b_bigg = 100.0_real_lsprec
                         ! Bigg parameter B  / m3 s-1
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='LSP_HET_FREEZING_RAIN'
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 do i = 1, points
 
   !-----------------------------------------------
@@ -256,7 +254,7 @@ do i = 1, points
 
 end do  ! Points
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine lsp_het_freezing_rain
 end module lsp_het_freezing_rain_mod

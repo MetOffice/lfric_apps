@@ -58,8 +58,8 @@ use free_tracers_inputs_mod, only: l_wtrac
 use wtrac_pc2_mod,           only: wtrac_pc2
 
 ! Dr Hook modules
-use yomhook,               only: lhook, dr_hook
-use parkind1,              only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -334,9 +334,7 @@ real(kind=real_umphys) ::                                                      &
                               1 : tdims%k_end )
 ! 1/frozen cloud fraction
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 logical, parameter :: l_subgrid_cfl_mp_by_erosion = .false.
 real :: ipcx, ipdx, spcx, spdx, imu, smu, lami, lams  ! casim parameters
@@ -350,7 +348,7 @@ real :: snownumber_cas(tdims%i_start : tdims%i_end,                            &
 
 character(len=*), parameter :: RoutineName='MPHYS_TURB_GEN_MIXED_PHASE'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 !=============================================================================
 ! START OF PHYSICS
@@ -666,7 +664,7 @@ end do             ! k
 !$OMP end do NOWAIT
 !$OMP end PARALLEL
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 
 end subroutine mphys_turb_gen_mixed_phase

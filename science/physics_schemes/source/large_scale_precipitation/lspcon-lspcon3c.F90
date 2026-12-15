@@ -77,8 +77,8 @@ use easyaerosol_option_mod,only: l_easyaerosol_autoconv
 use mphys_radar_mod,      only: rho_g, rho_i, rho_i2
 
 !   Dr hook modules
-use yomhook,              only: lhook, dr_hook
-use parkind1,             only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 use gammaf_mod,           only: gammaf
 
@@ -133,9 +133,7 @@ real(kind=real_umphys), parameter :: z_peak_nd = 150.0
 ! Eta value at which to taper to surface droplet number
 real(kind=real_umphys) :: eta_surf
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='LSPCON'
 
@@ -145,7 +143,7 @@ character(len=errormessagelength) :: cmessage
 !- End of header
 !---------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! First initialise cx and constp to rmdi where terms are
 ! not being used to prevent non-initialisation
@@ -806,7 +804,7 @@ l_calc_mp_const = .false.
 m_ci_sav = m_ci_rp(rp_idx)
 !-----------------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 ! End the subroutine
 end subroutine lspcon

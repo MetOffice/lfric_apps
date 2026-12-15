@@ -40,8 +40,8 @@ use wtrac_calc_ratio_mod,    only: wtrac_calc_ratio_fn
 use free_tracers_inputs_mod, only: n_wtrac
 use wtrac_mphys_mod,         only: mp_cpr_old_wtrac_type, mp_cpr_wtrac_type
 
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -94,14 +94,12 @@ real(kind=real_lsprec) :: qcl_ratio            ! Ratio of water tracer
 
 real(kind=real_lsprec) :: t_mean(points)       ! Mean T during settling
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='LSP_SETTLE_WTRAC'
 
 ! End of header
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 
 ! Set up working points
@@ -199,7 +197,7 @@ do i = 1, points
   wtrac_mp_cpr_old%t(i)   = t(i)
 end do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine lsp_settle_wtrac
 

@@ -33,8 +33,8 @@ module ukca_scavenging_mod
 use ukca_mode_setup,           only: nmodes
 use cv_run_mod,   only: i_convection_vn, i_convection_vn_6a,                   &
                         i_convection_vn_5a, i_cv_comorph
-use parkind1, only: jprb, jpim
-use yomhook, only: lhook, dr_hook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 implicit none
 private
 save
@@ -70,8 +70,6 @@ real    :: rscavm(nmodes)         ! Mass scavenging ratios
 public ukca_plume_scav, ukca_mode_scavcoeff, ukca_set_conv_indices
 
 ! Dr Hook parameters
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
 
 character(len=*), parameter, private :: ModuleName='UKCA_SCAVENGING_MOD'
 
@@ -122,11 +120,11 @@ logical :: tracer_belongs
 #endif
 character(len=errormessagelength) :: cmessage   ! error message
 
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='UKCA_SET_CONV_INDICES'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! Caution - pointers to type glomap_variables%
 !           have been included here to make the code easier to read
@@ -231,7 +229,7 @@ if (printstatus >= prstatus_diag .and. mype ==0) then
   end do
 end if
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 
 end subroutine ukca_set_conv_indices
 
@@ -298,11 +296,11 @@ integer :: icode                     ! error code
 
 character(len=errormessagelength) :: cmessage        ! error message
 
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_2
 
 character(len=*), parameter :: RoutineName='UKCA_PLUME_SCAV'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_2, ModuleName//':'//RoutineName)
 
 ! Caution - pointers to type glomap_variables%
 !           have been included here to make the code easier to read
@@ -392,7 +390,7 @@ if (any(prekp1(:) > precip_lim)) then
   end do     ! ktra
 end if       ! any(prekp1 > 0)
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_2)
 
 return
 end subroutine ukca_plume_scav
@@ -453,9 +451,9 @@ integer :: icode                ! error code
 character (len=* ), parameter :: RoutineName='UKCA_CALC_AQUEOUS_5A'
 character(len=errormessagelength) :: cmessage   ! error message
 
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_3
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_3, ModuleName//':'//RoutineName)
 
 ! Caution - pointers to type glomap_variables%
 !           have been included here to make the code easier to read
@@ -524,7 +522,7 @@ do imode=1,topmode
   end if    ! mode(imode)
 end do     ! imode
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_3)
 return
 end subroutine ukca_calc_aqueous_5a
 
@@ -599,9 +597,9 @@ character (len=* ), parameter :: RoutineName='UKCA_CALC_AQUEOUS_6A'
 character(len=errormessagelength) :: cmessage   ! error message
 logical :: todo(npnts)          ! mask for calculation
 
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_4
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_4, ModuleName//':'//RoutineName)
 
 ! Caution - pointers to type glomap_variables%
 !           have been included here to make the code easier to read
@@ -679,7 +677,7 @@ do imode=1,topmode
   end if    ! mode(imode)
 end do     ! imode
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_4)
 return
 end subroutine ukca_calc_aqueous_6a
 
@@ -700,12 +698,12 @@ implicit none
 logical, parameter :: l_convective = .true. ! True if convective cloud
 
 integer :: icode
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_5
 
 character(len=errormessagelength) :: cmessage   ! error message
 character(len=*), parameter :: RoutineName='UKCA_MODE_SCAVCOEFF'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_5, ModuleName//':'//RoutineName)
 
 select case (i_mode_nucscav)
 case (1,3)
@@ -744,7 +742,7 @@ case default
   call ereport(RoutineName,icode,cmessage)
 end select ! i_mode_nucscav
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_5)
 
 end subroutine ukca_mode_scavcoeff
 

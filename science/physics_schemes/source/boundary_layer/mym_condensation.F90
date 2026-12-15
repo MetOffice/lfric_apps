@@ -65,8 +65,8 @@ use water_constants_mod, only: lc
 
 use model_domain_mod, only: model_type, mt_single_column
 
-use parkind1, only: jprb, jpim
-use yomhook, only: lhook, dr_hook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 use mym_errfunc_mod, only: mym_errfunc
 implicit none
@@ -226,11 +226,9 @@ real(kind=r_bl), parameter ::                                           &
 
 character(len=*), parameter ::  RoutineName = 'MYM_CONDENSATION'
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 rr2 = 1.0 / sqrt(2.0)
 rrp = 1.0 / sqrt(2.0 * pi)
@@ -420,7 +418,7 @@ if (BL_diag%l_sgm_trb) then
 end if
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine mym_condensation
 end module mym_condensation_mod

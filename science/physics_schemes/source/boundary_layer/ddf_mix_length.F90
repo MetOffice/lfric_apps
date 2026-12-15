@@ -30,10 +30,10 @@ subroutine ddf_mix_length(                                                     &
 use mym_option_mod, only: tke_dlen,                                            &
             my_length, ddf_length, non_local_like_length,                      &
             l_tke_dlen_blackadar, tke_levels
-use parkind1, only: jprb, jpim
 use planet_constants_mod, only: vkman
 use atm_fields_bounds_mod, only: tdims
-use yomhook, only: lhook, dr_hook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use mym_length_mod, only: mym_length
 implicit none
 
@@ -102,13 +102,11 @@ real(kind=r_bl) ::                                                      &
    qkw(row_length, rows, tke_levels)
                   ! q=sqrt(qke) on theta level K-1
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='DDF_MIX_LENGTH'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 do k = 2, tke_levels
   do j = 1, rows
@@ -202,7 +200,7 @@ else
   end do
 end if
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine ddf_mix_length
 end module ddf_mix_length_mod

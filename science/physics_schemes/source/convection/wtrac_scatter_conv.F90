@@ -38,8 +38,8 @@ subroutine wtrac_scatter_conv(np_field, npnts, np_c, nlev, n_wtrac,            &
 use gen_phys_inputs_mod, only: l_mr_physics
 use wtrac_conv_mod,      only: conv_e_wtrac_type
 
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -73,14 +73,12 @@ real(kind=real_umphys), intent(in out) :: dqcfbydt_wtrac(np_field,nlev,n_wtrac)
 integer :: i, k, i_wt                ! loop counters
 real(kind=real_umphys)    :: denom   ! 1/denominator
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='WTRAC_SCATTER_CONV'
 
 ! End of header
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 
 if (iconv_scheme == 1) then  ! G-R scheme (which requires q)
@@ -148,7 +146,7 @@ else        ! Future schemes to be coded in mixing ratio
 
 end if   ! test on convection scheme
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine wtrac_scatter_conv
 
@@ -176,8 +174,8 @@ subroutine wtrac_scatter_conv_mid(np_field, npnts, np_c, nlev, n_wtrac,        &
 use gen_phys_inputs_mod, only: l_mr_physics
 use wtrac_conv_mod,      only: conv_e_wtrac_type
 
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 
 implicit none
@@ -212,14 +210,12 @@ real(kind=real_umphys), intent(in out) :: dqcfbydt_wtrac(np_field,nlev,n_wtrac)
 integer :: i, k, i_wt              ! loop counters
 real(kind=real_umphys) :: denom    ! 1/denominator
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_2
 
 character(len=*), parameter :: RoutineName='WTRAC_SCATTER_CONV_MID'
 
 ! End of header
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_2, ModuleName//':'//RoutineName)
 
 
 if (iconv_scheme == 1) then  ! G-R scheme (which requires q)
@@ -305,7 +301,7 @@ else        ! Future schemes to be coded in mixing ratio
   end if
 end if   ! test on convection scheme
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_2)
 return
 end subroutine wtrac_scatter_conv_mid
 

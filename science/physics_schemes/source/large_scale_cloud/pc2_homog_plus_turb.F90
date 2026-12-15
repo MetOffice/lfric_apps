@@ -33,8 +33,8 @@ subroutine pc2_homog_plus_turb(                                                &
 
 use water_constants_mod,   only: lc
 use planet_constants_mod,  only: lcrcp, r, repsilon
-use yomhook,               only: lhook, dr_hook
-use parkind1,              only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use atm_fields_bounds_mod, only: pdims, tdims
 use pc2_constants_mod,     only: dbsdtbs_exp, pdf_power,                       &
                                  pdf_merge_power, cloud_rounding_tol,          &
@@ -242,15 +242,13 @@ integer ::                                                                     &
            tdims%j_start:tdims%j_end)
 
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real   (kind=jprb)            :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='PC2_HOMOG_PLUS_TURB'
 
 !- End of Header
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 
 ! ==Main Block==--------------------------------------------------------
@@ -642,7 +640,7 @@ end do
 
 ! End of the subroutine
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine pc2_homog_plus_turb
 end module pc2_homog_plus_turb_mod

@@ -26,18 +26,13 @@ use filenamelength_mod,     only:                                              &
 use missing_data_mod,       only:                                              &
     imdi
 
-use parkind1,               only:                                              &
-    jpim,                                                                      &
-    jprb
+use parkind1,               only: jpim, jprb
 
-use yomhook,                only:                                              &
-    dr_hook,                                                                   &
-    lhook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
-integer(kind=jpim), parameter, private :: zhook_in  = 0
-integer(kind=jpim), parameter, private :: zhook_out = 1
 
 ! Declarations for GLOMAP_CLIM sub-model
 ! -----------------------------------------------------------------------------
@@ -159,10 +154,10 @@ use umPrintMgr, only:                                                          &
 implicit none
 
 ! Local variables
-real(kind=jprb)             :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 character(len=*), parameter :: RoutineName='PRINT_NLIST_RUN_GLOMAP_CLIM'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 write(umMessage,'(A)')    'Contents of namelist run_glomap_aeroclim'
 call umPrint(umMessage, src=ModuleName)
@@ -232,7 +227,7 @@ call umprint(umMessage,src=ModuleName)
 write(umMessage,'(A)')    '- - - - - - end of namelist - - - - - -'
 call umPrint(umMessage, src = ModuleName)
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 end subroutine print_nlist_run_glomap_clim
 
 !---------------------------------------------------------------------------
@@ -257,9 +252,9 @@ implicit none
 ! Local variables
 
 character(len=*), parameter       :: RoutineName='CHECK_GLOMAP_CLIM_OPTIONS'
-real(kind=jprb)                   :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_2
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_2, ModuleName//':'//RoutineName)
 
 def_src = RoutineName
 
@@ -288,7 +283,7 @@ end if
 
 def_src = ''
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_2)
 end subroutine check_glomap_clim_options
 
 !---------------------------------------------------------------------------
@@ -327,9 +322,9 @@ implicit none
 character(len=*), parameter       :: RoutineName='CHECK_RUN_GLOMAP_CLIM'
 character(len=errormessagelength) :: cmessage
 integer                           :: errcode
-real(kind=jprb)                   :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_3
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_3, ModuleName//':'//RoutineName)
 
 ! Use of ukca and glomap_mode climatology
 ! This is not currently tested - it may be desirable to use both in future
@@ -428,7 +423,7 @@ if ( ( i_glomap_clim_activation_scheme == i_gc_activation_arg ) .and.          &
   call ereport(RoutineName,errcode,cmessage)
 end if
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_3)
 end subroutine check_run_glomap_clim
 
 !---------------------------------------------------------------------------

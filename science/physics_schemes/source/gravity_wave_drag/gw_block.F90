@@ -35,8 +35,8 @@ subroutine gw_block(levels,points,gw_seg_size,dt,u,v,rho,nsq,ulow,vlow,        &
 ! subroutine gw_block to calculate the vertical profile of stress and
 !            associated wind increments due to flow blocking
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use c_gwave_mod, only: lambdaz_min, lambdaz_max,                               &
                        nsq_neutral, zav_converge, zav_iterate
 use planet_constants_mod, only: cp
@@ -185,9 +185,7 @@ logical :: l_cont(points),                                                     &
            l_cont2(points),                                                    &
            l_cont3(points)
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='GW_BLOCK'
 
@@ -195,7 +193,7 @@ character(len=*), parameter :: RoutineName='GW_BLOCK'
 !   1.0 start  preliminaries
 ! initialise increment and increment diagnostics
 !------------------------------------------------------------
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 if (tausx_d_on) then
   do i=1,points
     tausx_d(i) = 0.0
@@ -647,6 +645,6 @@ if (stress_vd_on .or. stress_vd_wake_on .or. tausy_d_on) then
 end if
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 end subroutine gw_block
 end module gw_block_mod

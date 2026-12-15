@@ -44,8 +44,8 @@ use science_fixes_mod,   only: i_fix_mphys_drop_settle, first_fix, second_fix
 ! from here
 use um_types,             only: real_lsprec
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 implicit none
 
 ! Purpose:
@@ -147,14 +147,12 @@ real (kind=real_lsprec) ::                                                     &
 real (kind=real_lsprec), parameter ::                                          &
   two_thirds = 2.0_real_lsprec / 3.0_real_lsprec
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='LSP_SETTLE'
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 if ( i_fix_mphys_drop_settle == second_fix ) then
 
@@ -425,7 +423,7 @@ else ! No drop settle fix.
 
 end if ! i_fix_mphys_drop_settle
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine lsp_settle
 end module lsp_settle_mod

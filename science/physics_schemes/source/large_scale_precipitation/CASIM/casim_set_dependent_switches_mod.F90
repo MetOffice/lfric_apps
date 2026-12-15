@@ -63,8 +63,8 @@ use model_domain_mod,       only: model_type, mt_lam
 use ereport_mod,            only: ereport
 use errormessagelength_mod, only: errormessagelength
 
-use yomhook,    only: lhook, dr_hook
-use parkind1,   only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use umprintmgr, only: newline
 
 implicit none
@@ -103,9 +103,7 @@ integer, parameter :: tracer_aerosol     = 1
 integer, parameter :: ukca_aerosol_in    = 2
 integer, parameter :: ukca_aerosol_inout = 3
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='CASIM_SET_DEPENDENT_SWITCHES'
 
@@ -114,7 +112,7 @@ character(len=errormessagelength) :: cmessage
                                   ! Error message if Errorstatus /=0
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 !-------------------------------------------------------------------------------
 ! 1. Initialization of variables
 !-------------------------------------------------------------------------------
@@ -716,7 +714,7 @@ end if
 
 
 !------------------------------------------------------------------------------
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 
 end subroutine casim_set_dependent_switches
@@ -740,20 +738,18 @@ use casim_switches, only: l_mp_cloudnumber, l_mp_rainnumber, l_mp_rain3mom,    &
 
 use mphys_inputs_mod, only: casim_aerosol_option
 
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 use umprintmgr, only: umprint, ummessage, PrNorm
 
 implicit none
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_2
 
 character(len=*), parameter :: RoutineName='CASIM_PRINT_DEPENDENT_SWITCHES'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_2, ModuleName//':'//RoutineName)
 
 call umprint('Model run includes CASIM Microphysics',                          &
               src='casim_set_dependent_switches_mod')
@@ -845,7 +841,7 @@ call umprint('- - - - - - end of CASIM switches - - - - - -',                  &
     src='casim_set_dependent_switches_mod')
 
 !------------------------------------------------------------------------------
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_2)
 return
 end subroutine casim_print_dependent_switches
 

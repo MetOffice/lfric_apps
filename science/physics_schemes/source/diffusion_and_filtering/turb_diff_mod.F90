@@ -18,8 +18,8 @@ use atmos_max_sizes, only: model_levels_max
 use Control_Max_Sizes, only: max_121_rows, max_sponge_width,                   &
   max_updiff_levels
 use missing_data_mod, only: imdi, rmdi
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use errormessagelength_mod, only: errormessagelength
 
 use um_types, only: real_umphys
@@ -247,8 +247,6 @@ namelist/RUN_Diffusion/                                                        &
   l_leonard_term, leonard_kl, L_fullstress
 
 ! DrHook-related parameters
-integer(kind=jpim), parameter, private :: zhook_in  = 0
-integer(kind=jpim), parameter, private :: zhook_out = 1
 
 character(len=*), parameter, private :: ModuleName='TURB_DIFF_MOD'
 
@@ -276,9 +274,9 @@ character (len=errormessagelength)    :: cmessage      ! used for ereport
 character (len=*), parameter  :: RoutineName = 'CHECK_RUN_DIFFUSION'
 
 
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 def_src = RoutineName
 
 if (l_3dtke .and. i_bl_vn==i_bl_vn_1a ) then
@@ -392,7 +390,7 @@ end if
 
 
 def_src = ''
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 
 end subroutine check_run_diffusion
@@ -400,11 +398,11 @@ end subroutine check_run_diffusion
 subroutine print_nlist_run_diffusion()
 implicit none
 character(len=50000) :: lineBuffer
-real(kind=jprb) :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_2
 
 character(len=*), parameter :: RoutineName='PRINT_NLIST_RUN_DIFFUSION'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_2, ModuleName//':'//RoutineName)
 
 call umPrint('Contents of namelist run_diffusion',                             &
     src='nl_cruntimc_h_run_diffusion')
@@ -580,7 +578,7 @@ call umPrint(lineBuffer,src='turb_diff_mod')
 call umPrint('- - - - - - end of namelist - - - - - -',                        &
     src='nl_cruntimc_h_run_diffusion')
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_2)
 
 end subroutine print_nlist_run_diffusion
 

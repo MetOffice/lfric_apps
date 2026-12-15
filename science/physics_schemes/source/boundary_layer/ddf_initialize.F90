@@ -31,9 +31,9 @@ use mym_const_mod, only: e_trb_max
 use mym_option_mod, only: tke_levels, l_my_extra_level,                        &
                           my_z_extra_fact, my_lowest_pd_surf,                  &
                           tke_cm_mx, tke_cm_fa
-use parkind1, only: jprb, jpim
 use planet_constants_mod, only: vkman
-use yomhook, only: lhook, dr_hook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use ddf_mix_length_mod, only: ddf_mix_length
 use mym_calcphi_mod, only: mym_calcphi
 use mym_diff_matcoef_mod, only: mym_diff_matcoef
@@ -121,13 +121,11 @@ real(kind=r_bl), parameter ::                                           &
                   ! factor of a diffusion coef of E_TRB to that of
                   ! momentum
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='DDF_INITIALIZE'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 r_pr = 1.0 / pr
 
@@ -257,7 +255,7 @@ do k = tke_levels + 1, bl_levels
   end do
 end do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine ddf_initialize
 end module ddf_initialize_mod

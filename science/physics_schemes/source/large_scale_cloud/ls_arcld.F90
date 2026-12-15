@@ -35,8 +35,8 @@ subroutine ls_arcld(                                                           &
   error_code)
 
 use planet_constants_mod, only: lcrcp
-use yomhook,              only: lhook, dr_hook
-use parkind1,             only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use atm_fields_bounds_mod,only: tdims, pdims, tdims_s
 use cloud_inputs_mod,     only: i_cld_area
 use pc2_constants_mod,    only: acf_off, acf_cusack, acf_brooks
@@ -228,16 +228,14 @@ logical ::                                                                     &
                                    1:tdims%k_end)
 !       True for sub-layers that have similar supersaturation properties
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='LS_ARCLD'
 
 
 !- End of Header
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! ----------------------------------------------------------------------
 !  Check input arguments for potential over-writing problems.
@@ -629,7 +627,7 @@ else if (i_cld_area == acf_brooks) then
 
 end if
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine ls_arcld
 ! ======================================================================

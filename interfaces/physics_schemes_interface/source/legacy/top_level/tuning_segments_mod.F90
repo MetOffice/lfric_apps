@@ -24,8 +24,8 @@
 module tuning_segments_mod
 
 use missing_data_mod, only: rmdi, imdi
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use errormessagelength_mod, only: errormessagelength
 use chk_opts_mod, only: chk_var, def_src
 use bl_option_mod, only: i_bl_vn
@@ -120,8 +120,6 @@ namelist/tuning_segments/ bl_segment_size,gw_seg_size,ussp_seg_size,           &
     autotune_granularity, autotune_init_time_coeff, autotune_num_leaders
 
 !DrHook-related parameters
-integer(kind=jpim), parameter, private :: zhook_in  = 0
-integer(kind=jpim), parameter, private :: zhook_out = 1
 
 character(len=*), parameter, private :: ModuleName='TUNING_SEGMENTS_MOD'
 
@@ -145,9 +143,9 @@ character(len=errormessagelength) :: cmessage
 integer :: icode
 
 character (len=*), parameter       :: RoutineName = 'CHECK_TUNING_SEGMENTS'
-real(kind=jprb)                    :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 def_src = RoutineName
 
 if (i_bl_vn > 1)                                                               &
@@ -220,7 +218,7 @@ if ( l_autotune_segments ) then
 end if
 
 def_src = ''
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine check_tuning_segments
 
@@ -228,11 +226,11 @@ subroutine print_nlist_tuning_segments()
 use umPrintMgr, only: umPrint
 implicit none
 character(len=50000) :: lineBuffer
-real(kind=jprb)      :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_2
 
 character(len=*), parameter :: RoutineName='PRINT_NLIST_TUNING_SEGMENTS'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_2, ModuleName//':'//RoutineName)
 
 call umPrint('Contents of namelist tuning_segments',                           &
     src='tuning_segments_mod')
@@ -304,7 +302,7 @@ end if
 call umPrint('- - - - - - end of namelist - - - - - -',                        &
     src='tuning_segments_mod')
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_2)
 
 end subroutine print_nlist_tuning_segments
 

@@ -11,8 +11,8 @@
 
 module segments_mod
 
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 private ! Everything is private, unless explicitly exposed later
@@ -115,8 +115,6 @@ public :: segments_mod_segments        ! Initialises segments variables
 !------------------------------------------------------------------------------
 
 !DrHook-related parameters
-integer(kind=jpim), parameter :: zhook_in     = 0
-integer(kind=jpim), parameter :: zhook_out    = 1
 
 character(len=*), parameter, private :: ModuleName='SEGMENTS_MOD'
 
@@ -168,11 +166,11 @@ integer :: running_fp
 integer :: running_lp
 
 !DrHook
-real(kind=jprb) :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='SEGMENTS_MOD_SEG_META'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 !Set the number of parallel team members in the derived type.
 meta_segments%num_parallel = num_parallel
@@ -233,7 +231,7 @@ else
 
 end if
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 
 return
 end subroutine segments_mod_seg_meta
@@ -284,11 +282,11 @@ integer :: use_points
 integer :: i
 
 !DrHook
-real(kind=jprb) :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_2
 
 character(len=*), parameter :: RoutineName='SEGMENTS_MOD_SEGMENTS'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_2, ModuleName//':'//RoutineName)
 
 !Determine whether a list_points array was provided to the subroutine,
 !and set a logical flag accordingly.
@@ -360,7 +358,7 @@ do i = 1, meta_segments%num_segments
 
 end do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_2)
 
 return
 end subroutine segments_mod_segments

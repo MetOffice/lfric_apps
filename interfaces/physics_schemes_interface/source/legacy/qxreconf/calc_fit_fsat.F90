@@ -52,11 +52,10 @@ use jules_hydrology_mod, only: zw_max, nfita
 
 use errormessagelength_mod, only: errormessagelength
 
-use yomhook,   only: & ! DrHook
-    lhook, dr_hook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
-use parkind1,  only:                                                           &
-    jprb, jpim
+use parkind1,  only: jprb, jpim
 
 implicit none
 
@@ -175,11 +174,9 @@ integer, parameter :: max_error_count = 50
 character (len=errormessagelength) :: cmessage
 character (len=*), parameter :: RoutineName ='CALC_FIT_FSAT'
 ! Dr Hook
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 error_count = 0
 
@@ -377,7 +374,7 @@ end do                     ! NPNTS
 !$OMP end do
 !$OMP end PARALLEL
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine calc_fit_fsat
 end module calc_fit_fsat_mod

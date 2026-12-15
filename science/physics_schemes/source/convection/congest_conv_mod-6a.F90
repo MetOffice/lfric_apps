@@ -97,8 +97,8 @@ use cv_stash_flg_mod, only:                                                    &
 
 use water_constants_mod, only: lc, lf, tm
 
-use yomhook,    only: lhook, dr_hook
-use parkind1,   only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 ! subroutines
 use lift_par_6a_mod,       only: lift_par_6a
@@ -818,13 +818,11 @@ type(conv_p_wtrac_type) :: wtrac_p(n_wtrac_d)
 
 integer :: i,i2,j,k,ktra,kt
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='CONGEST_CONV_6A'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 !-----------------------------------------------------------------------
 ! 2.0  Array Initialisation
@@ -2365,7 +2363,7 @@ end do       ! k (nlev)
 ! 10.0  End Subroutine
 !-----------------------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine congest_conv_6a
 end module congest_conv_6a_mod

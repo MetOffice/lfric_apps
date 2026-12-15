@@ -86,8 +86,8 @@ use wtrac_mphys_mod,         only: mp_cpr_wtrac_type, mp_cpr_old_wtrac_type
 use um_types,             only: real_lsprec
 
 ! Dr Hook Modules
-use yomhook,           only: lhook, dr_hook
-use parkind1,          only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -226,13 +226,11 @@ real (kind=real_lsprec) ::                                                     &
   width             ! Full width of vapour distribution in ice and
                         ! clear sky.
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='LSP_SUBGRID'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! If using prognostic precipitation fraction; reset rainfrac consistent
 ! with the latest value of the prognostic (which has been updated
@@ -473,7 +471,7 @@ if (l_wtrac) then
   end do
 end if
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine lsp_subgrid
 
@@ -497,8 +495,8 @@ use cloud_inputs_mod, only: ice_width
 use um_types,         only: real_64
 
 ! Dr Hook Modules
-use yomhook,           only: lhook, dr_hook
-use parkind1,          only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 integer, parameter :: prec = real_64
@@ -521,8 +519,8 @@ use cloud_inputs_mod, only: ice_width
 use um_types,         only: real_32
 
 ! Dr Hook Modules
-use yomhook,           only: lhook, dr_hook
-use parkind1,          only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 integer, parameter :: prec = real_32

@@ -25,8 +25,8 @@ subroutine bm_cld( p_l, qsl_l, qsi_l, q_l, t_l, inv_thm_l, tdc_l, inv_tmp_l,   &
 
 use water_constants_mod,  only: lc, lf
 use planet_constants_mod, only: lcrcp, r, repsilon, g, cp
-use yomhook,              only: lhook, dr_hook
-use parkind1,             only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use atm_fields_bounds_mod,only: tdims, pdims
 use conversions_mod,      only: pi
 use umErf_mod,            only: umErf
@@ -241,9 +241,7 @@ integer ::   i,ii,ij,n,kk,tlog,its,idn,iup,ikk
              ! Loop counters:I,II-horizontal field index.
 !                                       : N - iteration counter.
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='BM_CLD'
 
@@ -270,7 +268,7 @@ real(kind=real_umphys) :: min_mph
 !- End of Header
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! ==Main Block==--------------------------------------------------------
 ! Operate on INDEXed points with non-zero cloud fraction.
@@ -751,7 +749,7 @@ do i = 1, points
   end do ! Its_do
 end do ! Points_do1
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine bm_cld
 ! ======================================================================

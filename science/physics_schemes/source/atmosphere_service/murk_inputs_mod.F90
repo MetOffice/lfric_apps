@@ -20,8 +20,8 @@
 
 module murk_inputs_mod
 
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use missing_data_mod, only: rmdi
 use errormessagelength_mod, only: errormessagelength
 
@@ -74,8 +74,6 @@ logical :: l_murk_bdry   = .false.  ! UK Mes boundary model
 logical :: l_murk_rad    = .false.  ! Include radiative effects of aerosol
 
 !DrHook-related parameters
-integer(kind=jpim), parameter, private :: zhook_in  = 0
-integer(kind=jpim), parameter, private :: zhook_out = 1
 
 character(len=*), parameter, private :: ModuleName='MURK_INPUTS_MOD'
 
@@ -85,11 +83,11 @@ subroutine print_nlist_run_murk()
 use umPrintMgr, only: umPrint
 implicit none
 character(len=50000) :: lineBuffer
-real(kind=jprb) :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='PRINT_NLIST_RUN_MURK'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 call umPrint('Contents of namelist run_murk',                                  &
     src='murk_inputs_mod')
@@ -116,7 +114,7 @@ call umPrint(lineBuffer,src='murk_inputs_mod')
 call umPrint('- - - - - - end of namelist - - - - - -',                        &
     src='murk_inputs_mod')
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 
 end subroutine print_nlist_run_murk
 

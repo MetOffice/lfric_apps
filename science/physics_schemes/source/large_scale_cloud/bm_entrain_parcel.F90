@@ -29,8 +29,8 @@ subroutine bm_entrain_parcel( nlevels,                                         &
 
 use um_types,              only: real_umphys
 use atm_fields_bounds_mod, only: tdims
-use yomhook,               only: lhook, dr_hook
-use parkind1,              only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use planet_constants_mod,  only: g, cp
 use cloud_inputs_mod,      only: ent_coef_bm
 
@@ -160,13 +160,11 @@ real(kind=real_umphys) :: z_rho, ent_frac, w1, w2, tmp
 ! Loop counters
 integer :: i, j, k, km1, kp1
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real   (kind=jprb)            :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='BM_ENTRAIN_PARCEL'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 !$OMP PARALLEL                                                                 &
 !$OMP DEFAULT(none)                                                            &
@@ -492,7 +490,7 @@ end do
 
 !$OMP end PARALLEL
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 
 return
 end subroutine bm_entrain_parcel

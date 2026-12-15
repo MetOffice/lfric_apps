@@ -14,8 +14,8 @@ module free_tracers_inputs_mod
 use max_dimensions,   only: ntype_max, snow_layers_max
 
 use missing_data_mod, only: rmdi, imdi
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use errormessagelength_mod, only: errormessagelength
 
 implicit none
@@ -148,8 +148,6 @@ namelist /run_free_tracers/ l_free_tracer, l_free_tracer_lbc,                  &
 
 
 !DrHook-related parameters
-integer(kind=jpim), parameter, private :: zhook_in  = 0
-integer(kind=jpim), parameter, private :: zhook_out = 1
 
 character(len=*), parameter, private :: ModuleName='FREE_TRACERS_INPUTS_MOD'
 
@@ -160,11 +158,11 @@ use umPrintMgr, only: umPrint
 implicit none
 
 character(len=50000) :: lineBuffer
-real(kind=jprb) :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='PRINT_NLIST_RUN_FREE_TRACERS'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 call umPrint('Contents of namelist run_free_tracers',                          &
      src='free_tracers_inputs_mod')
@@ -218,7 +216,7 @@ write(lineBuffer,'(A)') '- - - - - - end of namelist - - - - - -'
 call umPrint(lineBuffer,src='free_tracers_inputs_mod')
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 
 end subroutine print_nlist_run_free_tracers
 
@@ -241,9 +239,9 @@ character(len=100) :: ChkStr
 
 integer :: ErrorStatus
 
-real(kind=jprb) :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_2
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_2, ModuleName//':'//RoutineName)
 
 ErrorStatus = 0
 
@@ -287,7 +285,7 @@ if (n_noniso_wtrac == 0) then
 end if
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_2)
 end subroutine check_run_free_tracers
 
 !--------------------------------------------------------------------------
@@ -303,13 +301,11 @@ character(len=*), parameter  :: routinename='WTRAC_SETUP_CLASS'
 integer :: icode ! error code
 
 !DrHook variables
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_3
 
 integer :: i, i_wtrac
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_3, ModuleName//':'//RoutineName)
 
 icode = 0
 
@@ -340,7 +336,7 @@ if (n_noniso_wtrac > 0) then
   end do
 end if
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_3)
 end subroutine wtrac_setup_class
 
 end module free_tracers_inputs_mod

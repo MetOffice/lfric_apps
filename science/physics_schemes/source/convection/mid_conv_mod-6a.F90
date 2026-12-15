@@ -114,8 +114,8 @@ use conversions_mod, only: rsec_per_day
 
 use planet_constants_mod, only: cp, c_virtual, g
 
-use yomhook,    only: lhook, dr_hook
-use parkind1,   only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use umPrintMgr, only: umPrint, ummessage, printstatus, prstatus_normal
 
 ! subroutines
@@ -766,14 +766,12 @@ real(kind=real_umphys) :: cape_ts_max_use
 ! Loop counters
 integer :: i,j,k,ktra,kt,kk,i_wt
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='MID_CONV_6A'
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 error_point = 0
 
 !-----------------------------------------------------------------------
@@ -2437,7 +2435,7 @@ do i=1,npnts
     end if
 
     error_point = i
-    if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+    IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
     return
   end if
 end do
@@ -2991,7 +2989,7 @@ end if
 
 !-----------------------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine mid_conv_6a
 end module mid_conv_6a_mod

@@ -27,8 +27,8 @@ subroutine pc2_checks2(                                                        &
 
 use water_constants_mod,   only: lc
 use planet_constants_mod,  only: lcrcp, r, repsilon
-use yomhook,               only: lhook, dr_hook
-use parkind1,              only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use atm_fields_bounds_mod, only: pdims, tdims
 use cloud_inputs_mod,      only: cloud_pc2_tol, cloud_pc2_tol_2
 use qsat_mod,              only: qsat_wat, qsat_wat_mix
@@ -154,13 +154,11 @@ real(kind=real_umphys) ::                                                      &
 ! Set up a flag to state whether RHcrit is a single parameter or defined
 ! on all points.
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real   (kind=jprb)            :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='PC2_CHECKS2'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 if (rhc_row_length * rhc_rows > 1) then
   multrhc=1
@@ -289,7 +287,7 @@ end do
 
 ! End of the subroutine
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine pc2_checks2
 end module pc2_checks2_mod

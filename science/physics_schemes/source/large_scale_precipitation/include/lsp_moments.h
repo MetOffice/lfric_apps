@@ -99,13 +99,11 @@ real (kind=prec), parameter :: smallnum = 2.2e-14_prec
 ! Small value used in if tests
 
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 ! Start the subroutine
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 !Get correct precision versions of ai and bi
 ai = real(ai_mod, kind=prec)
@@ -181,4 +179,4 @@ do i = 1, points
   end if  ! qcf > 0
 end do  ! i
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)

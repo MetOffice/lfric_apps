@@ -31,8 +31,8 @@ subroutine dd_call_6a(npnts, nterm, kct, nlev, trlev, ntra, n_wtrac            &
 use cv_stash_flg_mod, only:                                                    &
   flg_dwn_flx, flg_entr_dwn, flg_detr_dwn
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 use dd_init_6a_mod, only: dd_init_6a
 use downd_6a_mod, only: downd_6a
@@ -299,9 +299,7 @@ type(conv_ev_wtrac_type) :: wtrac_ev(n_wtrac)
                              ! precip below cloud base calculations
 
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='DD_CALL_6A'
 
@@ -309,7 +307,7 @@ character(len=*), parameter :: RoutineName='DD_CALL_6A'
 ! Compression to Downdraught points  (all levels even above term level)
 !-----------------------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ndd=nterm
 
@@ -626,7 +624,7 @@ if (l_wtrac_conv) then
   call wtrac_dealloc_conv_dd(n_wtrac, wtrac_dd)
 end if
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 
 end subroutine dd_call_6a

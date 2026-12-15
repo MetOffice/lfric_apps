@@ -39,8 +39,8 @@ subroutine gw_setup(levels,points,gw_seg_size,u,v,rho,theta,                   &
 !(iv)  ktop
 use planet_constants_mod, only: g
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use um_types, only: real_32
 
 ! Constants needed for calculation of moist buoyancy frequency
@@ -191,15 +191,13 @@ real,parameter ::                                                              &
 !  Constant used in virtual potential temperature calculation
    conthetav = 0.61
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='GW_SETUP'
 ! ----------------------------------------
 ! initialise arrays
 ! ----------------------------------------
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 smallp = epsilon(real4) / 100.0
 do k = 1, levels
@@ -594,6 +592,6 @@ if ( v_s_d_on ) then
   end do
 end if
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 end subroutine gw_setup
 end module gw_setup_mod

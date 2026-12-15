@@ -28,8 +28,8 @@ subroutine cv_parcel_neutral_inv(nunstable,                                    &
 
 use planet_constants_mod, only: g => g_bl
 use bl_option_mod, only: zero, one
-use parkind1, only: jpim, jprb       !DrHook
-use yomhook,  only: lhook, dr_hook   !DrHook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use nlsizes_namelist_mod,  only: model_levels
 
 implicit none
@@ -124,16 +124,14 @@ logical ::                                                                     &
  ,topprof(nunstable)      & ! Flag set when top of ascent is reached.
  ,above_lcl(nunstable)      ! Flag set when parcel above LCL.
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='CV_PARCEL_NEUTRAL_INV'
 
 !-------------------------------------------------------------------------
 ! 1.0 Start of subroutine code: perform the calculation.
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 !-----------------------------------------------------------------------
 ! Initialise output arrays
@@ -328,7 +326,7 @@ do  k = 2,model_levels
 end do     ! level loop
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine cv_parcel_neutral_inv
 end module cv_parcel_neutral_inv_mod

@@ -244,7 +244,8 @@ subroutine allocate_radaer_struct(ukca_radaer, glomap_variables)
 
 use ukca_mode_setup, only: nmodes, ncp_max, cp_no3, glomap_variables_type
 use parkind1,        only: jprb, jpim
-use yomhook,         only: lhook, dr_hook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 implicit none
 
 type(ukca_radaer_struct),    intent(in out) :: ukca_radaer
@@ -252,13 +253,11 @@ type(glomap_variables_type), intent(in)     :: glomap_variables
 
 integer :: ncp
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='ALLOCATE_RADAER_STRUCT'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ncp                          = glomap_variables%ncp
 npd_ukca_cpnt                = ncp * nmodes
@@ -361,7 +360,7 @@ if (.not. allocated(ukca_radaer%d1_nlevs_cvl))                                 &
 if (.not. allocated(ukca_radaer%d1_length_cvl))                                &
       allocate(ukca_radaer%d1_length_cvl(npd_ukca_cpnt))
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine allocate_radaer_struct
 
@@ -377,13 +376,10 @@ subroutine allocate_ukca_radaer_fields( row_length_in,                         &
                                         n_mode_in,                             &
                                         ukca_radaer )
 
-use parkind1,             only:                                                &
-    jpim,                                                                      &
-    jprb
+use parkind1,             only: jpim, jprb
 
-use yomhook,              only:                                                &
-    lhook,                                                                     &
-    dr_hook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -400,11 +396,9 @@ type(ukca_radaer_struct), intent(in out) :: ukca_radaer
 ! Local variables
 
 character(len=*),   parameter :: RoutineName='ALLOCATE_UKCA_RADAER_FIELDS'
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_2
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName, zhook_in, zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_2, ModuleName//':'//RoutineName)
 
 if (.not. allocated( ukca_radaer%mix_ratio ) )                                 &
           allocate(  ukca_radaer%mix_ratio ( row_length_in,                    &
@@ -454,7 +448,7 @@ if (.not. allocated( ukca_radaer%modal_nbr ) )                                 &
                                              model_levels_in,                  &
                                              n_mode_in ) )
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName, zhook_out, zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_2)
 return
 end subroutine allocate_ukca_radaer_fields
 
@@ -463,13 +457,10 @@ end subroutine allocate_ukca_radaer_fields
 ! =============================================================================
 subroutine deallocate_ukca_radaer_fields( ukca_radaer )
 
-use parkind1, only:                                                            &
-    jpim,                                                                      &
-    jprb
+use parkind1, only: jpim, jprb
 
-use yomhook,  only:                                                            &
-    lhook,                                                                     &
-    dr_hook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -480,11 +471,9 @@ type(ukca_radaer_struct), intent(in out) :: ukca_radaer
 ! Local variables
 
 character(len=*),   parameter :: RoutineName='DEALLOCATE_UKCA_RADAER_FIELDS'
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_3
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName, zhook_in, zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_3, ModuleName//':'//RoutineName)
 
 if (allocated( ukca_radaer%modal_nbr ))  deallocate( ukca_radaer%modal_nbr )
 if (allocated( ukca_radaer%modal_vol ))  deallocate( ukca_radaer%modal_vol )
@@ -495,7 +484,7 @@ if (allocated( ukca_radaer%dry_diam  ))  deallocate( ukca_radaer%dry_diam  )
 if (allocated( ukca_radaer%comp_vol  ))  deallocate( ukca_radaer%comp_vol  )
 if (allocated( ukca_radaer%mix_ratio ))  deallocate( ukca_radaer%mix_ratio )
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName, zhook_out, zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_3)
 end subroutine deallocate_ukca_radaer_fields
 
 end module ukca_radaer_struct_mod

@@ -24,8 +24,8 @@
 
 module atmos_ukca_humidity_mod
 
-use parkind1,              only: jpim, jprb      ! DrHook
-use yomhook,               only: lhook, dr_hook  ! DrHook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 private
@@ -102,15 +102,13 @@ real, allocatable :: qsatmr_ice_wat(:,:,:)
   ! Saturation mixing ratio with respect to liquid water (T > 0C) or
   ! ice (T < 0C)
 
-integer (kind=jpim), parameter :: zhook_in  = 0  ! DrHook tracing entry
-integer (kind=jpim), parameter :: zhook_out = 1  ! DrHook tracing exit
-real    (kind=jprb)            :: zhook_handle   ! DrHook tracing
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='ATMOS_UKCA_HUMIDITY'
 
 ! End of header
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName, zhook_in, zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 allocate(qsatmr_wat(row_length, rows, model_levels))
 if (l_using_rh_clr) allocate(qsatmr_ice_wat(row_length, rows, model_levels))
@@ -204,7 +202,7 @@ if (l_using_rh_clr) then
 !$OMP END PARALLEL DO
 end if
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 
 end subroutine atmos_ukca_humidity
@@ -249,15 +247,13 @@ real, allocatable :: rhcrit_1d(:)
 real, allocatable :: q_mr_clr_1d(:)
 real, allocatable :: rel_humid_frac_clr_1d(:)
 
-integer (kind=jpim), parameter :: zhook_in  = 0  ! DrHook tracing entry
-integer (kind=jpim), parameter :: zhook_out = 1  ! DrHook tracing exit
-real    (kind=jprb)            :: zhook_handle   ! DrHook tracing
+INTEGER(KIND=vik) :: vnr_handle_2
 
 character(len=*), parameter :: RoutineName='CALC_CLEAR_SKY_RH'
 
 ! End of header
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName, zhook_in, zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_2, ModuleName//':'//RoutineName)
 
 !!!! CALC SIZE ONCE AND PASS IN
 !!!! USE AUTOMATIC STORAGE?
@@ -304,7 +300,7 @@ if (lhook) call dr_hook(ModuleName//':'//RoutineName, zhook_in, zhook_handle)
   deallocate(qsatmr_ice_wat_1d)
   deallocate(q_mr_1d)
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_2)
 return
 
 end subroutine calc_clear_sky_rh

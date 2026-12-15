@@ -31,8 +31,8 @@ use cv_run_mod, only:                                                          &
 ! Subroutines
 use eman_dd_rev_mod, only: eman_dd_rev
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 use eman_dd_mod, only: eman_dd
 implicit none
@@ -138,9 +138,7 @@ integer ::                                                                     &
 integer ::                                                                     &
  i ,j ,k        ! loop counters
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='EMAN_CEX'
 
@@ -148,7 +146,7 @@ character(len=*), parameter :: RoutineName='EMAN_CEX'
 ! Compress input arrays
 ! ----------------------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! Initialise output arrays
 do k = 1, nlev
@@ -269,7 +267,7 @@ if (l_tracer) then
 end if
 ! ----------------------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine eman_cex
 

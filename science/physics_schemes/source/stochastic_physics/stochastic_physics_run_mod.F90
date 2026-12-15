@@ -30,8 +30,8 @@ module stochastic_physics_run_mod
   !   embedded within other namelists, have now been moved here.
 
 use missing_data_mod, only: rmdi, imdi
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 use errormessagelength_mod, only: errormessagelength
 
@@ -570,8 +570,6 @@ integer  :: stphseed_unit = imdi
              ! Random seed file unit
 
 !DrHook-related parameters
-integer(kind=jpim), parameter, private :: zhook_in  = 0
-integer(kind=jpim), parameter, private :: zhook_out = 1
 
 character(len=*), parameter, private :: ModuleName='STOCHASTIC_PHYSICS_RUN_MOD'
 
@@ -594,9 +592,9 @@ integer :: icode    ! error code for ereport
 character(len=errormessagelength)       :: cmessage      ! out error message
 character(len=*), parameter  :: RoutineName='CHECK_RUN_STOCHASTIC'
 
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! --------- Check that lai_mult_rp_min is not equal to zero in RP scheme
 if (l_rp2 .and. i_rp_scheme == i_rp2b) then
@@ -653,14 +651,14 @@ if (l_skeb2_psisdisp) then
   end if
 end if
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine check_run_stochastic
 
 subroutine print_nlist_run_stochastic()
 use umPrintMgr, only: umPrint, ummessage
 implicit none
-real(kind=jprb) :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_2
 
 character(len=*), parameter :: RoutineName='PRINT_NLIST_RUN_STOCHASTIC'
 character(len=30) :: fmt_lsfc ! Format character for writing out
@@ -668,7 +666,7 @@ character(len=30) :: fmt_lsfc ! Format character for writing out
 character(len=30) :: fmt_rp ! Format character for writing out
                             ! atmos RP namelist values
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_2, ModuleName//':'//RoutineName)
 
 ! Set write statement for land-surface random parameters based
 ! on the value of npft_max
@@ -902,7 +900,7 @@ call umPrint(umMessage,src='stochastic_physics_run_mod')
 call umPrint('- - - - - - end of namelist - - - - - -',                        &
     src='stochastic_physics_run_mod')
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_2)
 
 end subroutine print_nlist_run_stochastic
 
@@ -929,7 +927,7 @@ integer :: mpl_nml_type
 integer :: ErrorStatus
 integer :: icode
 character(len=errormessagelength) :: iomessage
-real(kind=jprb) :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_3
 
 character(len=*), parameter :: RoutineName='READ_NML_RUN_STOCHASTIC'
 
@@ -1059,7 +1057,7 @@ end type my_namelist
 
 type (my_namelist) :: my_nml
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_3, ModuleName//':'//RoutineName)
 
 call gc_get_communicator(my_comm, icode)
 
@@ -1319,7 +1317,7 @@ if (l_spt_gwd)      l_retain_gwd_tendencies      = .true.
 if (l_spt_conv)     l_retain_conv_tendencies     = .true.
 if (l_spt_conv_mom) l_retain_conv_mom_tendencies = .true.
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_3)
 
 end subroutine read_nml_run_stochastic
 #endif

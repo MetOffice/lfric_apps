@@ -29,8 +29,8 @@ subroutine mym_solve_simeq_lud(                                                &
       tsq_k, qsq_k, cov_k)
 
 use mym_option_mod, only: tke_levels
-use parkind1, only: jprb, jpim
-use yomhook, only: lhook, dr_hook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 implicit none
 
 ! intent in variables
@@ -75,13 +75,11 @@ real(kind=r_bl) ::                                                      &
    bvec(3 * tke_levels)
            ! vector in the right hand side
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='MYM_SOLVE_SIMEQ_LUD'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 amat(:, :) = 0.0
 
@@ -170,7 +168,7 @@ do k = 1, tke_levels
   qsq_k(k) = bvec(tke_levels + k)
   cov_k(k) = bvec(2 * tke_levels + k)
 end do
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 
 end subroutine mym_solve_simeq_lud

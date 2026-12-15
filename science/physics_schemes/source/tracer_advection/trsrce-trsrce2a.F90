@@ -38,8 +38,8 @@ use planet_constants_mod, only: kappa, c_virtual, pref, cp
 use nlsizes_namelist_mod, only: model_levels
 
 use conversions_mod, only: pi
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 use errormessagelength_mod, only: errormessagelength
 
@@ -117,12 +117,10 @@ integer          :: j   ! Loop counter
 
 character (len=*), parameter :: RoutineName='TRSRCE'
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 !-----------------------------------------------------------------------
 !  Subroutine structure :
@@ -214,7 +212,7 @@ else  ! level = model_level
 
 end if
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine trsrce
 end module trsrce_mod

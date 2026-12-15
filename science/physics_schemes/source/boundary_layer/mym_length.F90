@@ -50,9 +50,9 @@ subroutine mym_length(                                                         &
 use mym_const_mod, only: my_alpha4, one_third, elt_min, my_alpha1,             &
                          my_alpha2, my_alpha3
 use mym_option_mod, only: tke_levels, my_z_limit_elb, l_3dtke, l_use_l_sq
-use parkind1, only: jprb, jpim
 use planet_constants_mod, only: vkman
-use yomhook, only: lhook, dr_hook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use turb_diff_mod, only: mix_factor
 implicit none
 
@@ -132,13 +132,11 @@ real(kind=r_bl), parameter ::                                           &
    cns = 2.7
                 ! constant used in calculating els
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='MYM_LENGTH'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 do j = 1, rows
   do i = 1, row_length
@@ -221,7 +219,7 @@ do j = 1, rows
     el(i, j, 1) = el(i, j, 2)
   end do
 end do
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 
 end subroutine mym_length

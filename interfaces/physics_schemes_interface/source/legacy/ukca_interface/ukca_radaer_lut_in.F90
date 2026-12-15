@@ -20,7 +20,8 @@ use umprintmgr,             only: newline
 use errormessagelength_mod, only: errormessagelength
 use ereport_mod,            only: ereport
 use parkind1,               only: jpim, jprb
-use yomhook,                only: lhook, dr_hook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 

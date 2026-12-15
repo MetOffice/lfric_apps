@@ -33,8 +33,8 @@ subroutine mym_solve_simeq(                                                    &
 
 use atm_fields_bounds_mod, only: tdims
 use mym_option_mod, only: tke_levels, simeq_solver, bicgstab, gauss
-use parkind1, only: jprb, jpim
-use yomhook, only: lhook, dr_hook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use mym_solve_simeq_bcgstab_mod, only: mym_solve_simeq_bcgstab
 use mym_solve_simeq_lud_mod, only: mym_solve_simeq_lud
 use mym_solve_simeq_gauss_mod, only: mym_solve_simeq_gauss
@@ -143,13 +143,11 @@ real(kind=r_bl), parameter ::                                           &
    cq_scale = cov_scale * r_qsq_scale
              ! scaling factors for the matrix elements
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='MYM_SOLVE_SIMEQ'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 do j = tdims%j_start, tdims%j_end
   do i = tdims%i_start, tdims%i_end
@@ -211,7 +209,7 @@ do j = tdims%j_start, tdims%j_end
 
   end do !loop i = tdims%i_start, tdims%i_end
 end do   !loop j = tdims%j_start, tdims%j_end
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 
 end subroutine mym_solve_simeq

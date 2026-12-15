@@ -24,8 +24,8 @@ module dust_parameters_mod
 
 use missing_data_mod, only: rmdi, imdi
 use ereport_mod, only: ereport
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use errormessagelength_mod, only: errormessagelength
 use constants_mod, only: r_def
 use um_types, only: real_umphys
@@ -206,8 +206,6 @@ namelist /RUN_Dust/                                                            &
      pwsdiag_sfc_em, l_dust_emp_sc, l_dust_clay_as_max, dust_bl_mixfac
 
 !DrHook-related parameters
-integer(kind=jpim), parameter, private :: zhook_in  = 0
-integer(kind=jpim), parameter, private :: zhook_out = 1
 
 character(len=*), parameter, private :: ModuleName='DUST_PARAMETERS_MOD'
 
@@ -253,11 +251,11 @@ implicit none
 
 integer           :: icode           ! Error code
 character(len=errormessagelength) :: cmessage        ! Error message
-real(kind=jprb) :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='DUST_PARAMETERS_LOAD'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! Convert i_dust into appropriate logical settings
 select case(i_dust)
@@ -379,7 +377,7 @@ else ! Six-bin dust
 
 end if ! l_twobin_dust
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 
 end subroutine dust_parameters_load
 
@@ -401,11 +399,11 @@ subroutine print_nlist_run_dust()
 use umPrintMgr, only: umPrint
 implicit none
 character(len=50000) :: lineBuffer
-real(kind=jprb) :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_2
 
 character(len=*), parameter :: RoutineName='PRINT_NLIST_RUN_DUST'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_2, ModuleName//':'//RoutineName)
 
 call umPrint('Contents of namelist run_dust',                                  &
     src='dust_parameters_mod')
@@ -446,7 +444,7 @@ call umPrint(lineBuffer,src='dust_parameters_mod')
 call umPrint('- - - - - - end of namelist - - - - - -',                        &
     src='dust_parameters_mod')
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_2)
 
 end subroutine print_nlist_run_dust
 

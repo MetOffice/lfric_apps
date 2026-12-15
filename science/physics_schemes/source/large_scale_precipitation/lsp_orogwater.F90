@@ -45,8 +45,8 @@ use lsprec_mod,           only: zerodegc, pi, delta_lambda, delta_phi, lc,     &
                                  nscalesf
 
 ! Dr Hook Modules
-use yomhook,              only: lhook, dr_hook
-use parkind1,             only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -126,16 +126,14 @@ real (kind=real_lsprec),parameter ::                                           &
     c1 = 610.94
 
 ! Declarations for Dr Hook:
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='LSP_OROGWATER'
 
 !==============================================================================
 ! Start of calculations
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! Initialise arrays passed back to lsp_ice
 do i = 1, points
@@ -274,7 +272,7 @@ do i = 1, points
 
 end do  ! For each cloudy datapoint
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine lsp_orogwater
 end module lsp_orogwater_mod

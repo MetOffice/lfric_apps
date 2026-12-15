@@ -54,8 +54,8 @@ use cv_dependent_switch_mod, only: cor_method
 use science_fixes_mod, only: l_improve_cv_cons
 use wtrac_conv_mod, only: l_wtrac_conv, conv_e_wtrac_type
 use cor_engy_wtrac_mod, only: cor_engy_wtrac
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 !
@@ -247,14 +247,12 @@ real(kind=real_umphys) :: dmvscale(nconv)
                        ! scaling factor used to correct the water increments
 
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='COR_ENGY_6A'
 
 !----------------------------------------------------------------------
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 
 
@@ -591,7 +589,7 @@ do k=1,nlev
 end do ! nlev
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 
 return
 end subroutine cor_engy_6a

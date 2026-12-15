@@ -70,8 +70,8 @@ use free_tracers_inputs_mod, only: l_wtrac
 use wtrac_mphys_mod,         only: mp_cpr_old_wtrac_type
 
 ! Dr Hook Modules
-use yomhook,             only: lhook, dr_hook
-use parkind1,            only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 ! Use in kind for large scale precip, used for compressed variables passed down
 ! from here
@@ -256,9 +256,7 @@ integer ::                                                                     &
   ix(points)
                         ! Original index
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='LSP_MELTING'
 
@@ -267,7 +265,7 @@ character(len=*), parameter :: RoutineName='LSP_MELTING'
     ! Select appropriate ice parametrization (see c_lspsiz)
     !-----------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! When working in 32-bit, a Cray compiler bug on power breaks PROC
 ! comparability.  Conditionally using NOVECTOR makes this go
@@ -578,7 +576,7 @@ if ( l_mcr_precfrac .and. ( .not. (ice_type==3 .and. l_subgrid_graupel_frac) ) &
 
 end if
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine lsp_melting
 end module lsp_melting_mod

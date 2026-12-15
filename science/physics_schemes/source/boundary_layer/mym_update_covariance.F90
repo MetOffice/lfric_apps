@@ -37,8 +37,8 @@ use atm_fields_bounds_mod, only: tdims, tdims_s, pdims
 use mym_const_mod, only: b2, coef_trbvar_diff
 use mym_option_mod, only: l_my_extra_level, tke_levels
 use timestep_mod, only: timestep
-use parkind1, only: jprb, jpim
-use yomhook, only: lhook, dr_hook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use mym_diff_matcoef_mod, only: mym_diff_matcoef
 use mym_solve_simeq_mod, only: mym_solve_simeq
 implicit none
@@ -160,13 +160,11 @@ real(kind=r_bl) ::                                                      &
          tke_levels)
                 ! matrix elements (see the documents for details)
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='MYM_UPDATE_COVARIANCE'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 call mym_diff_matcoef(                                                         &
       bl_levels,coef_trbvar_diff, z_uv, z_tq, dfm, aa, bb, cc)
@@ -263,7 +261,7 @@ call mym_solve_simeq(                                                          &
 ! OUT fields
         tsq, qsq, cov)
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 
 end subroutine mym_update_covariance

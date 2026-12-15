@@ -25,8 +25,8 @@ use planet_constants_mod, only: g, r, cp
 
 use water_constants_mod, only: lc, lf
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 use evp_mod, only: evp
 use satcal_mod, only: satcal
@@ -111,15 +111,13 @@ real(kind=real_umphys) ::                                                      &
                         !  = cca * precip_area_fac
  ,rtimestep             ! 1/timestep
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='PEVP_BCB'
 
 !-----------------------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 !-----------------------------------------------------------------------
 ! Evaporate rain in layer k if layer k is below cloud base.
@@ -213,7 +211,7 @@ do i=1,npnts
   end if
 end do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine pevp_bcb
 end module pevp_bcb_mod

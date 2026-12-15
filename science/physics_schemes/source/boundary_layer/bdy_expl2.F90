@@ -107,8 +107,8 @@ use turb_diff_mod, only:                                                       &
 
 use qsat_mod, only: qsat, qsat_mix, qsat_wat, qsat_wat_mix
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 !$ use omp_lib, only: omp_get_max_threads
 
@@ -800,11 +800,9 @@ real(kind=r_bl), parameter :: max_ri = 0.01_r_bl*sqrt(huge(one))
                  ! the stability functions (~ri^2) remain real-valued at
                  ! the given model precision
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 
 !-----------------------------------------------------------------------
@@ -2875,7 +2873,7 @@ end if ! i_cld_vn == i_cld_bimodal
 !If autotuning is active, decide what to do with the
 !trial segment size and report the current status.
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine bdy_expl2
 end module bdy_expl2_mod

@@ -36,8 +36,8 @@ subroutine gw_ussp_core(points, launchlev, k_start, k_end, ussp_launch_factor, &
 
 use gw_ussp_prec_mod, only: pi
 use gw_ussp_params_mod, only: idir
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 ! ----------------------------------------------------------------------+-------
 ! Subroutines defined from modules
@@ -329,9 +329,7 @@ real(kind=real_usprec)            :: fsatk_scale(points, launchlev+1:k_end)
 ! Indicator for direction of spiral solution
 logical         :: L_ftheng(points)
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='GW_USSP_CORE'
 
@@ -339,7 +337,7 @@ character(len=*), parameter :: RoutineName='GW_USSP_CORE'
 
 ! ==Main Block==--------------------------------------------------------+-------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! ----------------------------
 ! Local Constants (a) Physical
@@ -767,7 +765,7 @@ end do
 
 ! ----------------------------------------------------------------------+-------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 
 end subroutine gw_ussp_core

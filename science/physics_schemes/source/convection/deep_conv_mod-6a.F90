@@ -112,8 +112,8 @@ use water_constants_mod, only: lc, lf, tm
 
 use conversions_mod, only: rsec_per_day
 
-use yomhook,     only: lhook, dr_hook
-use parkind1,    only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use ereport_mod, only: ereport
 use umPrintMgr,  only: umPrint, umMessage, newline,                            &
                        printstatus, prstatus_normal
@@ -819,14 +819,12 @@ integer :: warning   !  local integer (-ve) to pass to ereport
 
 integer :: i,j,k,ktra,kt,kk,i_wt
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='DEEP_CONV_6A'
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! Initialise error_point
 
@@ -2640,8 +2638,7 @@ if (l_mom) then
             "printed in the run output file)." )
         end if
         error_point = i
-        if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,        &
-                                zhook_handle)
+        IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
         return
 
       end if
@@ -2935,7 +2932,7 @@ end if
 ! 11.0  End Subroutine
 !-----------------------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine deep_conv_6a
 end module deep_conv_6a_mod

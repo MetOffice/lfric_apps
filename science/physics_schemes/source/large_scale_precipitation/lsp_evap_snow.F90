@@ -62,8 +62,8 @@ use free_tracers_inputs_mod, only: l_wtrac
 use wtrac_mphys_mod,         only: mp_cpr_old_wtrac_type
 
 ! Dr Hook Modules
-use yomhook,             only: lhook, dr_hook
-use parkind1,            only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 ! Large scale precipitation modules
 use lsp_moments_mod,     only: lsp_moments
@@ -189,9 +189,7 @@ real (kind=real_lsprec) ::                                                     &
 ! Amount of qcf that is not falling out
 real (kind=real_lsprec) :: qcf_nofall(points)
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='LSP_EVAP_SNOW'
 
@@ -200,7 +198,7 @@ character(len=*), parameter :: RoutineName='LSP_EVAP_SNOW'
     ! Select appropriate ice parametrization (see c_lspsiz)
     !-----------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 cry_offset=ice_type*ice_type_offset
 
@@ -319,7 +317,7 @@ do i = 1, points
 
 end do  ! Points
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine lsp_evap_snow
 end module lsp_evap_snow_mod

@@ -45,8 +45,8 @@ subroutine pc2_initiation_ctl (                                                &
   wtrac                                                                        &
  )
 
-use yomhook,               only: lhook, dr_hook
-use parkind1,              only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use atm_fields_bounds_mod, only: pdims, tdims, pdims_s, tdims_l
 
 
@@ -302,9 +302,7 @@ integer ::                                                                     &
 
 character(len=*), parameter ::  RoutineName = 'PC2_INITIATION_CTL'
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real   (kind=jprb)            :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 ! External Functions:
 
@@ -317,7 +315,7 @@ real(kind=real_umphys), allocatable :: qw_modes(:,:,:,:)
 real(kind=real_umphys), allocatable :: rh_modes(:,:,:,:)
 real(kind=real_umphys), allocatable :: sd_modes(:,:,:,:)
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 if (calculate_increments) then
 
@@ -565,7 +563,7 @@ end if
 
 ! End of routine initiation_ctl
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine pc2_initiation_ctl
 end module pc2_initiation_ctl_mod

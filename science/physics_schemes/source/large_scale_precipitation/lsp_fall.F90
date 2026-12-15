@@ -9,8 +9,8 @@
 module lsp_fall_mod
 
 ! Dr Hook Modules
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 ! lsp_sedim_eulexp is common to all subroutines
 use lsp_sedim_eulexp_mod, only: lsp_sedim_eulexp
@@ -23,8 +23,6 @@ implicit none
 
 ! Private variables (mostly for Dr Hook)
 character(len=*),   parameter, private :: ModuleName='LSP_FALL_MOD'
-integer(kind=jpim), parameter, private :: zhook_in  = 0
-integer(kind=jpim), parameter, private :: zhook_out = 1
 
 contains
 
@@ -214,11 +212,11 @@ real (kind=real_lsprec), intent(out) ::  rainratet(points)
                         ! Rain rate out of this layer / kg m-2 s-1
 
 ! Local Variables
-real(kind=jprb) :: zhook_handle ! Dr Hook handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='LSP_FALL'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! When working in 32-bit, a Cray compiler bug on power breaks PROC
 ! comparability.  Conditionally using NOVECTOR makes this go
@@ -268,7 +266,7 @@ if (l_mcr_qgraup) then
 end if  !  l_mcr_qgraup
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine lsp_fall
 
@@ -325,11 +323,11 @@ real(kind=real_lsprec) :: qgraup(points)    ! Local copy of qgraup_0 kg kg-1
 real(kind=real_lsprec) :: fqi_graup(points) ! Bulk fall speed of gruapel
                                             ! m s-1
 
-real(kind=jprb) :: zhook_handle ! Dr Hook handle
+INTEGER(KIND=vik) :: vnr_handle_2
 
 character(len=*), parameter :: RoutineName='LSP_FALL_GRAUPEL'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_2, ModuleName//':'//RoutineName)
 ! When working in 32-bit, a Cray compiler bug on power breaks PROC
 ! comparability.  Conditionally using NOVECTOR makes this go
 ! away. This directive will be valid until the end of the program unit
@@ -399,7 +397,7 @@ do i = 1, points
   qgraup_0(i) = qgraup(i)
 end do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_2)
 return
 end subroutine lsp_fall_graupel
 
@@ -579,11 +577,11 @@ real(kind=real_lsprec) :: deltacff(points)
 real (kind=real_lsprec) :: mwfv, dudz, dvdz, shear, horiz_scale, lateral_disp, &
                            cff_perimeter
 
-real(kind=jprb) :: zhook_handle ! Dr Hook handle
+INTEGER(KIND=vik) :: vnr_handle_3
 
 character(len=*), parameter :: RoutineName='LSP_FALL_ICE'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_3, ModuleName//':'//RoutineName)
 
 ! When working in 32-bit, a Cray compiler bug on power breaks PROC
 ! comparability.  Conditionally using NOVECTOR makes this go
@@ -1022,7 +1020,7 @@ do i = 1, points
   frac_ice_fall(i) = cff(i)
 end do  ! Points
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_3)
 return
 end subroutine lsp_fall_ice
 
@@ -1077,11 +1075,11 @@ real(kind=real_lsprec) :: lamr           ! Lambda for rain.
 real(kind=real_64) :: lamrh1         ! Lambda for rain + h1r
 real(kind=real_64) :: lamrh2         ! Lambda for rain + h2r
 
-real(kind=jprb) :: zhook_handle ! Dr Hook handle
+INTEGER(KIND=vik) :: vnr_handle_4
 
 character(len=*), parameter :: RoutineName='LSP_FALL_RAIN'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_4, ModuleName//':'//RoutineName)
 ! When working in 32-bit, a Cray compiler bug on power breaks PROC
 ! comparability.  Conditionally using NOVECTOR makes this go
 ! away. This directive will be valid until the end of the program unit
@@ -1183,7 +1181,7 @@ do i = 1, points
 end do
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_4)
 return
 end subroutine lsp_fall_rain
 

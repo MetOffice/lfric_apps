@@ -18,8 +18,8 @@
 ! ---------------------------------------------------------------------
 module easyaerosol_option_mod
 
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use filenamelength_mod, only: filenamelength
 use errormessagelength_mod, only: errormessagelength
 
@@ -68,8 +68,6 @@ namelist /easyaerosol/ l_easyaerosol_sw, l_easyaerosol_lw,                     &
                        easyaerosol_dir, easyaerosol_files
 
 !DrHook-related parameters
-integer(kind=jpim), parameter, private :: zhook_in  = 0
-integer(kind=jpim), parameter, private :: zhook_out = 1
 
 character(len=*), parameter, private :: ModuleName='EASYAEROSOL_OPTION_MOD'
 
@@ -80,10 +78,10 @@ use umPrintMgr, only: umPrint
 implicit none
 character(len=50000) :: lineBuffer
 integer :: i ! loop counter
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='PRINT_NLIST_EASYAEROSOL'
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 call umPrint('Contents of namelist easyaerosol',                               &
     src='easyaerosol_option_mod')
@@ -114,7 +112,7 @@ end do
 call umPrint('- - - - - - end of namelist - - - - - -',                        &
              src='easyaerosol_option_mod')
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 
 end subroutine print_nlist_easyaerosol
 

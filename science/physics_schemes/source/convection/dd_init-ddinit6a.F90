@@ -34,8 +34,8 @@ subroutine dd_init_6a(npnts, np_full, n_wtrac                                  &
 
 
 use planet_constants_mod, only: c_virtual
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 use satcal_mod, only: satcal
 use wtrac_conv_mod,       only: l_wtrac_conv, conv_dd_wtrac_type
@@ -124,9 +124,7 @@ real(kind=real_umphys) ::                                                      &
  ,ratio_wtrac          ! Ratio of mean water tracer mix ratio to mean
                        ! normal water mix ratio in layer k
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='DD_INIT_6A'
 
@@ -135,7 +133,7 @@ character(len=*), parameter :: RoutineName='DD_INIT_6A'
 ! Calculate mean temperature, mixing ratio, U, V  and tracer.
 !-----------------------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 do i=1,npnts
   th_mean(i) = (the_k(i)+th_ud_k(i))*0.5
@@ -215,7 +213,7 @@ if (l_wtrac_conv) then
   end do
 end if
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 
 end subroutine dd_init_6a
