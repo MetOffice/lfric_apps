@@ -90,7 +90,7 @@ Commit-message attribution is encouraged for traceability, but is optional. It d
 
 ## :computer: Code Review <!-- To be completed by the Code Reviewer -->
 
-- [ ] Relevant CODEOWNERS have approved the PR or been given sufficient opprtunity.
+- [ ] Relevant CODEOWNERS have approved the PR or been given sufficient opportunity.
 - [ ] Related Issues have been properly linked and addressed.
 - [ ] Tests are adequate and have passed.
 - [ ] Documentation is complete and accurate.
