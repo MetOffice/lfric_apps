@@ -17,4 +17,3 @@ the model.
     :glob:
 
     */index
-
