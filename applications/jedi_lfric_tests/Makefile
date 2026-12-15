@@ -3,6 +3,8 @@
 # The file LICENCE, distributed with this code, contains details of the terms
 # under which the code may be used.
 ##############################################################################
+# Some content in this file was generated or refactored with assistance from
+# - Met Office GitHub Copilot Enterprise (Claude Opus 5.5); PR #958.
 
 # This top level makefile is very order sensitive. Source code extraction and
 # generation must happen in a certain order. Due to this we turn off
@@ -198,7 +200,7 @@ build: ALWAYS
 # Unit tests
 #
 unit-tests/%: export BIN_DIR ?= $(PROJECT_DIR)/test
-unit-tests/%: export FFLAGS += -DUNIT_TEST
+unit-tests/%: export PRE_PROCESS_MACROS += UNIT_TEST
 unit-tests/%: export IMPORT_PARTS  = $(INTERNAL_DEPENDENCIES)
 unit-tests/%: export META_FILE_DIR = rose-meta/jedi_lfric_tests/HEAD
 unit-tests/%: export PROGRAMS = $(PROJECT_NAME)_unit_tests
