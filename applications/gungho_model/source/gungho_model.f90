@@ -32,7 +32,7 @@ program gungho_model
                                     log_level_info,  &
                                     log_level_trace, &
                                     log_scratch_space
-  use timing_mod,             only: init_timing, final_timing
+  use timing_wrapper_mod,     only: init_timing, final_timing
 
   implicit none
 

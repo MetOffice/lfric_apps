@@ -20,7 +20,7 @@ program ngarch
   use log_mod,                     only : log_event,       &
                                           log_level_trace, &
                                           log_scratch_space
-  use timing_mod,                  only : init_timing, final_timing
+  use timing_wrapper_mod,          only: init_timing, final_timing
 
   use ngarch_mod,            only : ngarch_required_namelists
   use gungho_driver_mod,     only : initialise, finalise, step

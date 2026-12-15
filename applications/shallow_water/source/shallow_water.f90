@@ -30,7 +30,7 @@ program shallow_water
   use shallow_water_driver_mod,  only: initialise, &
                                        step,       &
                                        finalise
-  use timing_mod,                only: init_timing, final_timing
+  use timing_wrapper_mod,        only: init_timing, final_timing
   use constants_mod,             only: l_def, str_max_filename
 
   implicit none
