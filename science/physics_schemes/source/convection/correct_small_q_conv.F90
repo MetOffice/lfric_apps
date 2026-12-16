@@ -37,8 +37,8 @@ use wtrac_calc_ratio_mod,     only: wtrac_calc_ratio_fn
 
 use umPrintMgr, only: umPrint, ummessage, printstatus, prstatus_normal
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -87,14 +87,12 @@ real(kind=real_umphys) :: delta_dqbydt(ni,nlev)  ! Store change in dqbydt
 
 logical                ::  flag_correct      ! True if correction has been made
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='CORRECT_SMALL_Q_CONV'
 
 ! End of header
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! Find minimum value in column
 do j = 1,ni
@@ -189,7 +187,7 @@ if (field_to_check == 'water') then
   end do
 end if
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine correct_small_q_conv
 

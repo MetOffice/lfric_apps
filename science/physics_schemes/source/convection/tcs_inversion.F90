@@ -11,8 +11,8 @@
 module tcs_inversion
 
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use um_types, only: real_umphys
 
 implicit none
@@ -200,9 +200,7 @@ logical :: l_3lev_inv     ! true for 3 level inversion cal
 !-------------------------
 integer :: i, ktra
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='CALC_INVERSION_WARM'
 
@@ -211,7 +209,7 @@ character(len=*), parameter :: RoutineName='CALC_INVERSION_WARM'
 ! 1.0 Initialise arrays
 !----------------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 l_3lev_inv = .false. ! Flag to use a 3 level inversion scheme
 ! Working note: this doesn't yet work, but
@@ -510,7 +508,7 @@ if (l_tracer) then
     end do
   end do
 end if
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 
 end subroutine calc_inversion_warm

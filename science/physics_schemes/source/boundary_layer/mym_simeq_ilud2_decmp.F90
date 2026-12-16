@@ -34,8 +34,8 @@ subroutine mym_simeq_ilud2_decmp(                                              &
       ppp_ct_k, ppp_cq_k, pp1_ct_k, pp1_cq_k, pp2_ct_k, pp2_cq_k)
 
 use mym_option_mod, only: tke_levels
-use parkind1, only: jprb, jpim
-use yomhook, only: lhook, dr_hook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 implicit none
 
 ! intent in variables
@@ -82,13 +82,11 @@ real(kind=r_bl), intent(out) ::                                         &
 integer :: k
            ! loop indexes
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='MYM_SIMEQ_ILUD2_DECMP'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 aap_tsq_k(1) = aa_tsq_k(1)
 r_bbp_tsq_k(1) = 1.0 / bb_tsq_k(1)
@@ -237,7 +235,7 @@ r_bbp_cov_k(k) = 1.0 / (                                                       &
                - aap_cov_k(k) * r_bbp_cov_k(k - 1) * ccp_cov_k(k - 1))
 ccp_cov_k(k) = 0.0
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 
 end subroutine mym_simeq_ilud2_decmp

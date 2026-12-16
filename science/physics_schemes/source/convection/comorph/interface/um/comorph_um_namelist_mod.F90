@@ -23,8 +23,8 @@ module comorph_um_namelist_mod
   !
 
 use missing_data_mod,       only: rmdi, imdi
-use yomhook,                only: lhook, dr_hook
-use parkind1,               only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use errormessagelength_mod, only: errormessagelength
 
 use um_types,               only: real_umphys
@@ -224,8 +224,6 @@ l_core_ent_cmr, l_resdep_precipramp
 !------------------------------------------------------------------------------
 
 !DrHook-related parameters
-integer(kind=jpim), parameter, private :: zhook_in  = 0
-integer(kind=jpim), parameter, private :: zhook_out = 1
 
 character(len=*), parameter, private :: ModuleName='COMORPH_UM_NAMELIST_MOD'
 !------------------------------------------------------------------------------
@@ -248,10 +246,10 @@ implicit none
 
 character(len=*), parameter :: RoutineName='CHECK_RUN_COMORPH'
 
-real(kind=jprb)                    :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 !---------------------------------------------------------------------------
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 !---------------------------------------------------------------------------
 ! required by chk_var routine
 def_src = ModuleName//':'//RoutineName
@@ -306,7 +304,7 @@ call chk_var(min_cmr,'min_cmr','[1.0:3.0]')
 call chk_var(max_cmr,'max_cmr','[3.0:10.0]')
 
 !---------------------------------------------------------------------------
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 !---------------------------------------------------------------------------
 return
 end subroutine check_run_comorph
@@ -322,11 +320,11 @@ use umPrintMgr, only: umPrint
 
 implicit none
 character(len=50000) :: lineBuffer
-real(kind=jprb) :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_2
 
 character(len=*), parameter :: RoutineName='PRINT_NLIST_RUN_COMORPH'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_2, ModuleName//':'//RoutineName)
 !---------------------------------------------------------------------------
 ! Section printing the namelist values
 !---------------------------------------------------------------------------
@@ -430,7 +428,7 @@ call umPrint(lineBuffer,src=ModuleName)
 
 call umPrint('- - - - - - end of namelist - - - - - -', src=ModuleName)
 !---------------------------------------------------------------------------
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_2)
 
 end subroutine print_nlist_run_comorph
 
@@ -455,7 +453,7 @@ integer :: mpl_nml_type
 integer :: ErrorStatus
 integer :: icode
 character(len=errormessagelength) :: iomessage
-real(kind=jprb) :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_3
 
 character(len=*), parameter :: RoutineName='READ_NML_RUN_COMORPH'
 
@@ -514,7 +512,7 @@ end type my_namelist
 type (my_namelist) :: my_nml
 
 !-----------------------------------------------------------------------------
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_3, ModuleName//':'//RoutineName)
 
 call gc_get_communicator(my_comm, icode)
 
@@ -630,7 +628,7 @@ end if
 call mpl_type_free(mpl_nml_type,icode)
 
 !------------------------------------------------------------------------------
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_3)
 
 end subroutine read_nml_run_comorph
 #endif

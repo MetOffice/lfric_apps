@@ -36,8 +36,8 @@ subroutine parcel_wtrac(k, npnts, ni, n_wtrac, idx, tiny_value_condensate,     &
 use wtrac_conv_mod,       only: conv_e_wtrac_type, conv_p_wtrac_type
 use wtrac_calc_ratio_mod, only: wtrac_calc_ratio_fn
 
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -92,14 +92,12 @@ real(kind=real_umphys) :: ratio_qrk     ! Ratio used in calculating qrk_wtrac
 real(kind=real_umphys) :: Factor1       ! Factor used in update calculation
 real(kind=real_umphys) :: Factor2       ! Factor used in update calculation
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='PARCEL_WTRAC'
 
 ! End of header
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 do m = 1, ni
   i = idx(m)
@@ -166,7 +164,7 @@ do m = 1, ni
 end do     ! i
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine parcel_wtrac
 

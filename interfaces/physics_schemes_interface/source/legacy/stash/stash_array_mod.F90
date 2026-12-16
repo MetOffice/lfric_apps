@@ -17,8 +17,8 @@ module stash_array_mod
 
 use submodel_mod, only: n_internal_model
 use version_mod,  only: nelemp
-use parkind1,     only: jprb, jpim
-use yomhook,      only: lhook, dr_hook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use ereport_mod,  only: ereport
 use umPrintMgr,   only: umMessage, newline
 
@@ -97,13 +97,11 @@ subroutine allocate_stash_arrays()
 implicit none
 
 integer                       :: icode
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName = 'ALLOCATE_STASH_ARRAYS'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 icode = 0
 
@@ -225,7 +223,7 @@ call ereport( modulename//routinename, icode                                   &
               trim(umMessage) )
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 
 end subroutine allocate_stash_arrays

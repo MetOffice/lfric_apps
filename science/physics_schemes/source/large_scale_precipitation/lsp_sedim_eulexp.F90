@@ -24,8 +24,8 @@ use lsprec_mod, only: zero, one
 ! from here
 use um_types,             only: real_lsprec
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 implicit none
 
 ! Description:
@@ -87,16 +87,14 @@ real (kind=real_lsprec) ::                                                     &
 
 integer :: i                    ! Loop counter
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='LSP_SEDIM_EULEXP'
 
 
 !-----------------------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 do i = 1, points
 
       ! -------------------------------------------------------------
@@ -170,7 +168,7 @@ do i = 1, points
 
 end do ! on loop over points
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine lsp_sedim_eulexp
 end module lsp_sedim_eulexp_mod

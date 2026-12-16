@@ -60,9 +60,9 @@ use gen_phys_inputs_mod, only: l_mr_physics
 use mym_option_mod, only: l_my_condense, l_shcu_buoy,                          &
       my_lowest_pd_surf, tke_levels, l_my_initialize, l_my_ini_zero,           &
       my_ini_dbdz_min, l_3dtke
-use parkind1, only: jprb, jpim
 use planet_constants_mod, only: vkman, kappa, pref, c_virtual, g
-use yomhook, only: lhook, dr_hook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use mym_calcphi_mod, only: mym_calcphi
 use mym_condensation_mod, only: mym_condensation
 use mym_const_set_mod, only: mym_const_set
@@ -322,13 +322,11 @@ real(kind=r_bl) ::                                                      &
                   ! cloud fraction corrected by shallow cumulus
                   ! process on theta level k-1
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='MYM_CTL'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! Monin-Obkhov length
 do j = tdims%j_start, tdims%j_end
@@ -640,7 +638,7 @@ if (l_mr_physics) then
   end do
 end if
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 
 end subroutine mym_ctl

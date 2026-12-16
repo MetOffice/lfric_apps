@@ -52,8 +52,8 @@ subroutine vis_precip                                                          &
 ! Modules
 use um_types, only: real_umphys
 use visbty_constants_mod, only: lnliminalcontrast
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -105,15 +105,13 @@ real(kind=real_umphys) ::                                                      &
  p_lsp(p_field),                                                               &
  p_cp(p_field)
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='VIS_PRECIP'
 
 !---------------------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 i_error=0
 if ((k1stpt+points-1) >  p_field) then
   i_error=1
@@ -158,7 +156,7 @@ do i = k1stpt, k1stpt+points-1
 
 end do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine vis_precip
 end module vis_precip_mod

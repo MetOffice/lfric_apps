@@ -24,8 +24,8 @@ subroutine init_6a_rain(npnts, nlev, n_sh, n_dp, n_cg, n_md, rain_3d_sh,       &
                         cape_ts_used, ind_deep, ind_shall, kterm_deep,         &
                         kterm_shall, kterm_congest )
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 implicit none
 
 ! Subroutine arguments
@@ -63,13 +63,11 @@ integer, intent(out) :: kterm_congest(npnts) ! termination level for congestus
 
 integer :: i, k             ! loop counters
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='INIT_6A_RAIN'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! Initialise 3d rain variables
 !
@@ -119,15 +117,15 @@ do i = 1,npnts
   kterm_congest(i)    = 0
 end do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine init_6a_rain
 
 subroutine init_6a_w2p(nlev, n_sh, n_dp, n_cg, n_md, w2p_sh, w2p_cg, w2p_md,   &
                      w2p_dp )
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 implicit none
 
 ! Subroutine arguments
@@ -155,13 +153,11 @@ real(kind=real_umphys), intent(out) :: w2p_dp(n_dp,nlev)
 
 integer :: i, k             ! loop counters
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_2
 
 character(len=*), parameter :: RoutineName='INIT_6A_W2P'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_2, ModuleName//':'//RoutineName)
 
 ! Initialise local arrays for w-eqn
 !
@@ -188,7 +184,7 @@ do k=1, nlev
   end do
 end do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_2)
 return
 end subroutine init_6a_w2p
 
@@ -220,8 +216,8 @@ use cv_stash_flg_mod, only:                                                    &
 
 use wtrac_conv_mod, only: l_wtrac_conv
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 implicit none
 
 ! Subroutine arguments
@@ -355,13 +351,11 @@ real(kind=real_umphys), intent(out) :: vw_mid(np_field,nlev)
 
 integer :: i, k, i_wt         ! loop counters
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_3
 
 character(len=*), parameter :: RoutineName='INIT_6A_NPNTS'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_3, ModuleName//':'//RoutineName)
 
 ! Initialise various convection variables, outputs and diagnostics to zero
 ! at all points. Points not in the compression lists for the respective calls
@@ -670,7 +664,7 @@ if (flg_vw_mid) then
   end do
 end if
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_3)
 return
 end subroutine init_6a_npnts
 
@@ -680,8 +674,8 @@ subroutine init_6a_moist(npnts, nlev, np_field, ntra, rho_theta,               &
 
 use cv_run_mod,  only: l_mom
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -721,13 +715,11 @@ real(kind=real_umphys), intent(out) :: dtrabydt(npnts,nlev,ntra)
 
 integer :: i, k, ktra       ! loop counters
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_4
 
 character(len=*), parameter :: RoutineName='INIT_6A_MOIST'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_4, ModuleName//':'//RoutineName)
 
 ! Initialisation of mt used for mixing/specific conversions
 do k=1,nlev
@@ -755,7 +747,7 @@ if (l_tracer) then
 end if
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_4)
 return
 end subroutine init_6a_moist
 

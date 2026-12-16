@@ -44,8 +44,8 @@ use water_tracers_mod,       only: wtrac_info
 use wtrac_bl_mod,            only: bl_wtrac_type
 use bl_option_mod,           only: zero, one_half
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -102,13 +102,11 @@ real(kind=r_bl) :: dz_disc   ! height of ZH below Z_uv(NTML+2)
 real(kind=r_bl) :: qw_lapse  ! Lapse rate of QW above inversion
                                     !  (kg/kg/m)
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter ::  RoutineName = 'CALC_DQW_INV_WTRAC'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 do i_wt = 1, n_wtrac
 !$OMP  PARALLEL do SCHEDULE(STATIC) DEFAULT(SHARED)                            &
@@ -230,7 +228,7 @@ do i_wt = 1, n_wtrac
 end do     ! i_wt
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine calc_dqw_inv_wtrac
 
@@ -253,8 +251,8 @@ use free_tracers_inputs_mod, only: n_wtrac, noniso_class_wtrac
 use water_tracers_mod,       only: wtrac_info
 use wtrac_bl_mod,            only: bl_wtrac_type
 use bl_option_mod,           only: zero, one
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -331,13 +329,11 @@ logical :: moisten_wt(pdims%i_start:pdims%i_end)
                                 !   actual water)
 
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_2
 
 character(len=*), parameter ::  RoutineName = 'CALC_FQW_INV_WTRAC'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_2, ModuleName//':'//RoutineName)
 
 do i_wt = 1, n_wtrac
 !$OMP  PARALLEL do SCHEDULE(STATIC) DEFAULT(SHARED)                            &
@@ -535,7 +531,7 @@ do i_wt = 1, n_wtrac
 !$OMP end PARALLEL do
 end do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_2)
 return
 end subroutine calc_fqw_inv_wtrac
 

@@ -31,8 +31,8 @@ subroutine pc2_bm_initiate(                                                    &
 use conversions_mod,       only: zerodegc
 use water_constants_mod,   only: lc
 use planet_constants_mod,  only: g,r,lcrcp,kappa,repsilon,cp
-use yomhook,               only: lhook, dr_hook
-use parkind1,              only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use atm_fields_bounds_mod, only: pdims, tdims, pdims_l
 use pc2_constants_mod,     only: bm_tiny,                                      &
                                  pc2init_logic_original,                       &
@@ -415,15 +415,13 @@ integer ::                                                                     &
 integer  :: kk, km1, kp1, kkm1, kkp1
 !       indices for bimodal cloud scheme
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real   (kind=jprb)            :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='PC2_BM_INITIATE'
 
 !- End of Header
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! Set up a flag to state whether RHcrit is a single parameter or defined
 ! on all points.
@@ -1112,7 +1110,7 @@ end do !k loop
 
 ! End of the subroutine
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine pc2_bm_initiate
 end module pc2_bm_initiate_mod

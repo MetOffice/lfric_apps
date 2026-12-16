@@ -25,8 +25,8 @@ subroutine bl_lsp( bl_levels,qcf,q,t )
 
 use atm_fields_bounds_mod, only: tdims
 use planet_constants_mod, only: lsrcp
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 implicit none
 
 integer, intent(in) ::                                                         &
@@ -52,14 +52,12 @@ integer ::                                                                     &
         k                ! Counter over boundary layer levels
 real(kind=real_umphys) :: newqcf              ! Temporary variable for QCF
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='BL_LSP'
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 !$OMP PARALLEL do DEFAULT(none) SCHEDULE(STATIC)                               &
 !$OMP          private(i,k,newqcf)                                             &
 !$OMP          SHARED(bl_levels,tdims,q,qcf,t,lsrcp)
@@ -81,7 +79,7 @@ do k = 1, bl_levels
 end do
 !$OMP end PARALLEL do
 ! End the subroutine
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine bl_lsp
 end module bl_lsp_mod

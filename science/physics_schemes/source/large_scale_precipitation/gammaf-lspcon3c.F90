@@ -31,8 +31,8 @@ contains
 
 subroutine gammaf(y,gam)
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 implicit none
 real(kind=real_umphys) ::                                                      &
                             !, intent(in)
@@ -46,14 +46,12 @@ real(kind=real_umphys) ::                                                      &
 integer :: i,m
 real(kind=real_umphys) :: gg,g,pare,x
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='GAMMAF'
 
 ! --------------------------------------------------------------------
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 gg=1.0
 m=floor(y)
 x=y-m
@@ -71,7 +69,7 @@ end if
 pare=-0.5748646*x+0.9512363*x*x-0.6998588*x*x*x                                &
 +0.4245549*x*x*x*x-0.1010678*x*x*x*x*x+1.0
 gam=pare*gg
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine gammaf
 
@@ -80,8 +78,8 @@ end subroutine gammaf
 
 subroutine gammaf_lower_incomp(s_in,x_in,gamma_out,nn)
 
-use yomhook,    only: lhook, dr_hook
-use parkind1,   only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -96,14 +94,12 @@ integer, intent(in) :: nn
 integer :: k
 real(kind=real_umphys) :: factor, BigGamma, tmpsum
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_2
 
 character(len=*), parameter :: RoutineName='GAMMAF_LOWER_INCOMP'
 
 ! --------------------------------------------------------------------
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_2, ModuleName//':'//RoutineName)
 
 call gammaf(s_in, BigGamma)
 
@@ -120,7 +116,7 @@ end do
 
 gamma_out = factor * tmpsum
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_2)
 
 return
 

@@ -27,8 +27,8 @@ subroutine mym_diff_matcoef(bl_levels, coef, z_uv, z_tq, dfm, aa, bb, cc)
 use atm_fields_bounds_mod, only: pdims, tdims_s, tdims
 use mym_option_mod, only:                                                      &
       l_my_extra_level, my_z_extra_fact, tke_levels
-use parkind1, only: jprb, jpim
-use yomhook, only: lhook, dr_hook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 implicit none
 
 ! Intent IN Variables
@@ -87,15 +87,13 @@ real(kind=r_bl) ::                                                      &
                 ! weight to interporate variables on theta levels
                 ! onto rho levels
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='MYM_DIFF_MATCOEF'
 
 ! Calculate and save r_dr and weight
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 k = 1
 do j = tdims%j_start, tdims%j_end
@@ -204,7 +202,7 @@ do j = tdims%j_start, tdims%j_end
   end do
 end do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine mym_diff_matcoef
 end module mym_diff_matcoef_mod

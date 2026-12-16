@@ -28,8 +28,8 @@ subroutine evap_bcb_nodd_6a(npnts, n_nodd, n_wtrac, kct, iccb, index1,         &
                          rain, snow, rain_3d, snow_3d,                         &
                          dt_dd, dq_dd, wtrac_p, wtrac_e)
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 use chg_phse_mod, only: chg_phse
 use pevp_bcb_mod, only: pevp_bcb
@@ -162,13 +162,11 @@ type(conv_ev_wtrac_type) :: wtrac_ev(n_wtrac)
 type(conv_old_wtrac_type) :: wtrac_conv_old
                          ! Store of water values prior to phase change
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='EVAP_BCB_NODD_6A'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! Allocate water tracer arrays
 if (l_wtrac_conv) then
@@ -347,7 +345,7 @@ end if
 
 !----------------------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine evap_bcb_nodd_6a
 end module evap_bcb_nodd_6a_mod

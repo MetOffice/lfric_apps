@@ -68,8 +68,8 @@ contains
 subroutine allocate_easyaerosol_rad(rad, row_length, rows, model_levels,       &
                                     n_wavebands)
 
-use yomhook,         only: lhook, dr_hook
-use parkind1,        only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -79,14 +79,11 @@ integer, intent(in) :: rows
 integer, intent(in) :: model_levels
 integer, intent(in) :: n_wavebands
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character (len=*), parameter :: RoutineName = 'ALLOCATE_EASYAEROSOL_RAD'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,                          &
-                        zhook_in, zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 rad%dim1 = row_length
 rad%dim2 = rows
@@ -151,16 +148,15 @@ end do
 !$OMP end PARALLEL
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,                          &
-                        zhook_out, zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 
 end subroutine allocate_easyaerosol_rad
 
 subroutine allocate_easyaerosol_cdnc(easy_cdnc, row_length, rows, model_levels)
 
-use yomhook,         only: lhook, dr_hook
-use parkind1,        only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -169,14 +165,11 @@ integer, intent(in) :: row_length
 integer, intent(in) :: rows
 integer, intent(in) :: model_levels
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_2
 
 character (len=*), parameter :: RoutineName = 'ALLOCATE_EASYAEROSOL_CDNC'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,                          &
-                        zhook_in, zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_2, ModuleName//':'//RoutineName)
 
 easy_cdnc%dim1 = row_length
 easy_cdnc%dim2 = rows
@@ -197,8 +190,7 @@ do k=1, easy_cdnc%dim3
 end do
 !$OMP end PARALLEL do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,                          &
-                        zhook_out, zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_2)
 return
 
 end subroutine allocate_easyaerosol_cdnc

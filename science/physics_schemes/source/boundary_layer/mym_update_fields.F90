@@ -27,8 +27,8 @@ subroutine mym_update_fields(bl_levels,coef,z_uv,z_tq,dfm,prod,disp_coef,field)
 use atm_fields_bounds_mod, only: pdims, pdims_l, tdims, tdims_s
 use mym_option_mod, only: l_my_extra_level, tke_levels
 use timestep_mod, only: timestep
-use parkind1, only: jprb, jpim
-use yomhook, only: lhook, dr_hook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use mym_diff_matcoef_mod, only: mym_diff_matcoef
 use mym_implic_mod, only: mym_implic
 implicit none
@@ -77,13 +77,11 @@ real(kind=r_bl) ::                                                      &
    qq(pdims%i_start:pdims%i_end,pdims%j_start:pdims%j_end,tke_levels)
                 ! coefficients of tri-diagonal equations
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='MYM_UPDATE_FIELDS'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! Calculate the coefficients of tri-diagonal eqs. due to diffusion
 call mym_diff_matcoef(bl_levels, coef, z_uv, z_tq, dfm, aa, bb, cc)
@@ -116,7 +114,7 @@ do k = k_start, tke_levels
     end do
   end do
 end do
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine mym_update_fields
 end module mym_update_fields_mod

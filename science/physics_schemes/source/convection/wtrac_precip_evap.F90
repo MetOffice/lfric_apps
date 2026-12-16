@@ -47,8 +47,8 @@ use wtrac_conv_store_mod,    only: conv_old_wtrac_type,                        &
                                    wtrac_dealloc_conv_store2
 use wtrac_all_phase_chg_mod, only: wtrac_all_phase_chg
 
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -147,14 +147,12 @@ logical :: l_evap                ! = T if evaporation (rain/snow -> q)
 ! The following is in preparation for isotope code
 character(len=8) :: process_txt
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='WTRAC_PRECIP_EVAP'
 
 ! End of header
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! Code is slightly different depending on whether the phase change has
 ! been calculated in devap or pevp_bcb.  Set up logical to control this.
@@ -355,7 +353,7 @@ if (l_evap) then
   call wtrac_dealloc_conv_store2(wtrac_conv_old)
 end if
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine wtrac_precip_evap
 

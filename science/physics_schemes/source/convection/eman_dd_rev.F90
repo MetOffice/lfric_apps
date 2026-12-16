@@ -31,8 +31,8 @@ use cv_derived_constants_mod, only:                                            &
 use planet_constants_mod, only: r, cp, c_virtual, g
 use water_constants_mod,  only: lc, tm
 
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -182,16 +182,14 @@ real(kind=real_umphys), parameter ::                                           &
 real(kind=real_umphys), parameter :: minloss = tiny(qloss)
                                           ! minimum allowable moisture loss
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='EMAN_DD_REV'
 
 !-----------------------------------------------------------------------
 ! 1.0 Initialisation of arrays
 !-----------------------------------------------------------------------
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ginv = 1.0/g
 
@@ -667,7 +665,7 @@ end do
 
 ! ----------------------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine eman_dd_rev
 

@@ -19,8 +19,8 @@ subroutine flag_wet (np_field, npnts, nlev,                                    &
                      th, exner_layer_centres,                                  &
                      bwater )
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 use cv_run_mod, only:                                                          &
     tice
@@ -67,9 +67,7 @@ logical, intent(out) ::                                                        &
 integer ::                                                                     &
   i,k               ! Loop counters
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='FLAG_WET'
 
@@ -77,7 +75,7 @@ character(len=*), parameter :: RoutineName='FLAG_WET'
 !  Calculate mask
 !----------------------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 do k=1,nlev-1
   do i=1,npnts
@@ -88,7 +86,7 @@ do k=1,nlev-1
   end do  ! npnts
 end do    !  nlev -1
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine flag_wet
 end module flag_wet_mod

@@ -40,8 +40,8 @@ use mphys_inputs_mod,    only: ai_mod => ai, bi_mod => bi
 use conversions_mod,  only: zerodegc
 
 ! Dr Hook modules
-use yomhook,          only: lhook, dr_hook
-use parkind1,         only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use vectlib_mod,      only: powr_v    => powr_v_interface,                     &
                             oneover_v => oneover_v_interface,                  &
                             exp_v     => exp_v_interface
@@ -64,8 +64,8 @@ use mphys_inputs_mod,    only: ai_mod => ai, bi_mod => bi
 use conversions_mod,  only: zerodegc => zerodegc_32
 
 ! Dr Hook modules
-use yomhook,          only: lhook, dr_hook
-use parkind1,         only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use vectlib_mod,      only: powr_v    => powr_v_interface,                     &
                             oneover_v => oneover_v_interface,                  &
                             exp_v     => exp_v_interface

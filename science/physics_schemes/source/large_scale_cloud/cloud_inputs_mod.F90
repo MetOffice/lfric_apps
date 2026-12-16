@@ -29,8 +29,8 @@ module cloud_inputs_mod
 
 use missing_data_mod, only: rmdi, imdi
 use atmos_max_sizes,  only: model_levels_max
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use errormessagelength_mod, only: errormessagelength
 
 use um_types, only: real_umphys, real_eps
@@ -334,8 +334,6 @@ namelist/RUN_Cloud/ rhcrit, i_eacf, forced_cu, forced_cu_fac,                  &
        ez_max_bm, i_bm_ez_opt, l_bm_sigma_s_grad, l_bm_tweaks
 
 !DrHook-related parameters
-integer(kind=jpim), parameter, private :: zhook_in  = 0
-integer(kind=jpim), parameter, private :: zhook_out = 1
 
 character(len=*), parameter, private :: ModuleName='CLOUD_INPUTS_MOD'
 
@@ -369,9 +367,9 @@ integer                       :: icode         ! used for ereport
 character (len=errormessagelength)      :: cmessage      ! used for ereport
 character (len=*), parameter  :: RoutineName = 'CHECK_RUN_CLOUD'
 
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 def_src = RoutineName
 
 ! check the cloud scheme chosen is sensible
@@ -456,7 +454,7 @@ if ( l_pc2_homog_conv_pressure ) then
 end if
 
 def_src = ''
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine check_run_cloud
 
@@ -465,12 +463,12 @@ use nlsizes_namelist_mod, only: model_levels
 use umPrintMgr, only: umPrint
 implicit none
 character(len=50000) :: lineBuffer
-real(kind=jprb)      :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_2
 integer              :: i, rh_lev
 
 character(len=*), parameter :: RoutineName='PRINT_NLIST_RUN_CLOUD'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_2, ModuleName//':'//RoutineName)
 
 call umPrint('Contents of namelist run_cloud',                                 &
     src='cloud_inputs_mod')
@@ -589,7 +587,7 @@ call umPrint(lineBuffer,src='cloud_inputs_mod')
 call umPrint('- - - - - - end of namelist - - - - - -',                        &
     src='cloud_inputs_mod')
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_2)
 
 end subroutine print_nlist_run_cloud
 

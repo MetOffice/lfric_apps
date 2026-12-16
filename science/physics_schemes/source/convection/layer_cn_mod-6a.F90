@@ -72,8 +72,8 @@ use cv_dependent_switch_mod, only: l_new_det,                                  &
 
 use ereport_mod,            only: ereport
 use errormessagelength_mod, only: errormessagelength
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -195,13 +195,11 @@ real(kind=real_umphys) :: entrain_ccp
 
 character (len=errormessagelength) :: cmessage      ! used for ereport
 integer                            :: icode         ! used for ereport
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='LAYER_CN_6A'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 !----------------------------------------------------------------------
 ! Initialise entrainment and detrainment rates to zero and hence they
@@ -749,7 +747,7 @@ else
   end select  ! mdet_opt_md
 end if  ! type of convection scheme
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 
 return
 

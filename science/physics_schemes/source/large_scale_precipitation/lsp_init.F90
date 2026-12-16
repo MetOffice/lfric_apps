@@ -73,8 +73,8 @@ use um_types,             only: real_lsprec
 use qsat_mod, only: qsat, qsat_mix, qsat_wat, qsat_wat_mix
 
 ! Dr Hook Modules
-use yomhook,             only: lhook, dr_hook
-use parkind1,            only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 ! Mathematical modules
 use vectlib_mod,   only: powr_v => powr_v_interface,                           &
@@ -291,14 +291,12 @@ real (kind=real_lsprec) ::                                                     &
   cficei(points)
          ! reciprocal ice cloud fraction
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='LSP_INIT'
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 do i = 1, points
 
@@ -697,7 +695,7 @@ if ( l_mcr_qgraup ) then
   end do
 end if
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine lsp_init
 end module lsp_init_mod

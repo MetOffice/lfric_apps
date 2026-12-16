@@ -32,8 +32,8 @@ contains
 subroutine set_levels_list(levels,len_stlist,stlist,list,stash_levels,         &
                            len_stashlevels)
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 use ereport_mod, only: ereport
 use errormessagelength_mod, only: errormessagelength
@@ -59,13 +59,11 @@ integer :: k,kout
 integer :: errorcode
 character(len=errormessagelength) :: cmessage
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='SET_LEVELS_LIST'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 !  Initialise levels list to false
 do k=1,levels
@@ -108,7 +106,7 @@ else ! Illegal control data
   call ereport(RoutineName, errorcode, cmessage)
 end if
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 
 end subroutine set_levels_list

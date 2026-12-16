@@ -34,8 +34,8 @@ use cv_param_mod, only:                                                        &
 use model_domain_mod, only: model_type, mt_single_column, mt_lfric
 use planet_constants_mod, only: g
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -114,14 +114,12 @@ real(kind=real_umphys) ::                                                      &
  ,c                & !
  ,t                  !
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='DEEP_NGRAD_STRESS'
 !------------------------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 !------------------------------------------------------------------------
 ! Convert cloud-base mass flux from Pa/s to m/s
@@ -257,7 +255,7 @@ do i=1,nterm
   end if
 end do ! nterm
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 
 
 return

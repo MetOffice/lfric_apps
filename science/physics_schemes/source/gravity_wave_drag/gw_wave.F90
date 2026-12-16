@@ -47,8 +47,8 @@ use planet_constants_mod, only: planet_radius, cp
 use conversions_mod, only: pi
 use g_wave_input_mod,     only: i_moist, scale_aware, middle, var
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use c_gwave_mod, only: beta_fix, frac_wl, lambdaz_min, lambdaz_max,            &
                        nsq_neutral
 
@@ -270,16 +270,14 @@ integer :: n_iterate, ii, nwave
 
 logical :: l_cont3(points,levels)
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='GW_WAVE'
 
 !---------------------------------------------------------------------
 ! 1.0 initialisation
 !---------------------------------------------------------------------
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 if (stress_ud_satn_on) then
   do k=0,levels
     do i=1,points
@@ -1196,6 +1194,6 @@ if ( nsq_s_d_on ) then
   end do
 end if
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 end subroutine gw_wave
 end module gw_wave_mod

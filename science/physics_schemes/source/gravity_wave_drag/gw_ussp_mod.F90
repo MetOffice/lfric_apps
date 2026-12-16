@@ -65,8 +65,8 @@ use atm_fields_bounds_mod, only:                                               &
 use level_heights_mod, only:                                                   &
    eta_theta_levels           ! Eta values of theta levels
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 !$    use omp_lib, only: omp_get_num_threads
 use model_domain_mod, only: model_type, mt_global
 
@@ -419,9 +419,7 @@ real(kind=real_usprec), allocatable :: s_fptot(:,:,:)
 type(segment_type),      allocatable  :: segments(:)
 type(meta_segment_type)               :: meta_segments
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 
 character(len=*), parameter :: RoutineName='GW_USSP'
@@ -433,7 +431,7 @@ character(len=*), parameter :: RoutineName='GW_USSP'
 data cosphi/0,-1,0,1/
 data sinphi/1,0,-1,0/
 !
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 call gw_ussp_prec_set_reals()
 ! ----------------------------
@@ -935,7 +933,7 @@ if (gwspec_eflux_on .or. gwspec_eflux_p_on) then
 end if
 
 !
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 !
 end subroutine gw_ussp

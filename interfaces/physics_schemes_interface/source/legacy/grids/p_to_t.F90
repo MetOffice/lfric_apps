@@ -26,8 +26,8 @@ subroutine p_to_t                                                              &
 !   This routine is thread safe and can be called from an
 !   OMP parallel region
 
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 !$ use compute_chunk_size_mod, only: compute_chunk_size  ! Note OpenMP sentinel
 
 implicit none
@@ -65,9 +65,7 @@ real :: weight_1
 real :: weight_2
 real :: weight_3
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName = 'P_TO_T'
 
@@ -75,7 +73,7 @@ character(len=*), parameter :: RoutineName = 'P_TO_T'
 ! Interpolate field_in (on P grid) to T grid (field_out).
 ! ----------------------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! This procedure is now thread safe. i.e. it can be called from an
 ! OMP parallel region. Compute_chunk_size will determine the start and end
@@ -103,7 +101,7 @@ do k=ompt_start, ompt_end
   end do
 end do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 
 end subroutine p_to_t

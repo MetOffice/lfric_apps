@@ -72,8 +72,8 @@ use water_constants_mod,      only: lc, lf
 use cv_derived_constants_mod, only: ls
 use planet_constants_mod,     only: cp
 use cv_param_mod,             only: term_undil
-use yomhook,                  only: lhook, dr_hook
-use parkind1,                 only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use cloud_w_6a_mod,           only: cloud_w_6a
 use thetar_6a_mod,            only: thetar_6a
 use thp_det_6a_mod,           only: thp_det_6a
@@ -323,14 +323,12 @@ logical :: bdetk(npnts)    ! Mask for points under going forced detrainment
 type(conv_old_wtrac_type) :: wtrac_conv_old
                            ! Store water values prior to phase change
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='PARCEL_6A'
 !----------------------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 !---------------------------------------------------------------------
 
 !DIR$ IVDEP
@@ -622,7 +620,7 @@ if (l_wtrac_conv) then
                       prekp1, wtrac_conv_old, wtrac_p)
 end if
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 
 return
 end subroutine parcel_6a

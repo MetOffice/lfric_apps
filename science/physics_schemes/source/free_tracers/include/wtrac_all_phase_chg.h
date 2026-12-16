@@ -62,12 +62,10 @@ real(kind=field_kind) :: qchange_wtrac1(npnts,n_wtrac)
 
 logical :: l_limit_chg1   ! Local version of l_limit_chg
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 ! End of header
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! Set up l_limit_chg1.  When T this ensures that the amount of water tracer
 ! changing phase is not greater than the source amount, which is the default
@@ -129,5 +127,5 @@ if (present(qchange_wtrac)) then
   qchange_wtrac(:,:) = qchange_wtrac1(:,:)
 end if
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 !-- end wtrac_all_phase_chg.h --

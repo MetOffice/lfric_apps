@@ -33,8 +33,8 @@ subroutine btq_int (                                                           &
 
 use atm_fields_bounds_mod, only: pdims,tdims
 use bl_option_mod, only: one
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 implicit none
 
 ! ARGUMENTS WITH intent in. IE: INPUT VARIABLES.
@@ -112,13 +112,11 @@ integer ::                                                                     &
              ! Loop counter (horizontal field index).
  k       ! Loop counter (vertical level index).
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='BTQ_INT'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 !-----------------------------------------------------------------------
 ! 1.  Loop round levels.
 !-----------------------------------------------------------------------
@@ -154,7 +152,7 @@ do k = 2, bl_levels
 end do ! bl_levels
 !$OMP end PARALLEL do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine btq_int
 end module btq_int_mod

@@ -46,8 +46,8 @@ subroutine pc2_environ (   npnts,                                              &
 
 use cv_run_mod, only: eff_dcfl, eff_dcff
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -123,9 +123,7 @@ integer, intent(in)  :: ni
 ! Variables that are defined locally
 !-----------------------------------------------------------------------
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='PC2_ENVIRON'
 
@@ -136,7 +134,7 @@ real(kind=real_umphys) :: denom ! Denominator in cloud increment calculation
 ! Parameters
 real(kind=real_umphys), parameter :: ls0 = 5.0e-5  ! Minimum value for ls - l
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 if (l_q_interact) then
 !DIR$ IVDEP
@@ -216,7 +214,7 @@ else
 
 end if !l_q_interact
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine pc2_environ
 end module pc2_environ_mod

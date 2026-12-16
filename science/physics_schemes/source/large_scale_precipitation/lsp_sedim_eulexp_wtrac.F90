@@ -36,8 +36,8 @@ use lsprec_mod,              only: zero, one
 use free_tracers_inputs_mod, only: n_wtrac
 use wtrac_mphys_mod,         only: mp_cpr_old_wtrac_type, mp_cpr_wtrac_type
 
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -88,14 +88,12 @@ real(kind=real_lsprec) :: flux_out_wtrac      ! Water tracer snow fall rate
                                               ! out of layer
 
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='LSP_SEDIM_EULEXP_WTRAC'
 
 ! End of header
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! Water tracer fields
 if (water_type == 'ice') then
@@ -169,7 +167,7 @@ do i = 1, points
 end do     ! i
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine lsp_sedim_eulexp_wtrac
 

@@ -31,8 +31,8 @@ subroutine mym_solve_simeq_bcgstab(                                            &
    tsq_k, qsq_k, cov_k, endflag)
 
 use mym_option_mod, only: tke_levels
-use parkind1, only: jprb, jpim
-use yomhook, only: lhook, dr_hook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 use mym_simeq_ilud2_decmp_mod, only: mym_simeq_ilud2_decmp
 use mym_simeq_matrix_prod_mod, only: mym_simeq_matrix_prod
@@ -156,13 +156,11 @@ real(kind=r_bl) ::                                                      &
    ppp_cq_k(tke_levels, 0:2)
           ! elements of ILU(2)
           ! the second dimension corresponds to the fill-in level
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='MYM_SOLVE_SIMEQ_BCGSTAB'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 call mym_simeq_ilud2_decmp(                                                    &
    aa_tsq_k, bb_tsq_k, cc_tsq_k, pp_tc_k,                                      &
@@ -342,7 +340,7 @@ outer_m_loop: do m = 1, nitr
   end do
 end do outer_m_loop    ! loop m = 1, max_itr
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 
 end subroutine mym_solve_simeq_bcgstab

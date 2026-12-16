@@ -19,8 +19,8 @@ use level_heights_mod,      only: r_theta_levels
 use trignometric_mod,       only: cos_theta_latitude
 
 ! Dr Hook modules
-use yomhook,                only: lhook, dr_hook
-use parkind1,               only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 use um_types, only: real_umphys
 
@@ -53,9 +53,7 @@ real(kind=real_umphys) :: gbs  ! grid box size (square metres)
 real(kind=real_umphys), pointer :: xx_cos_theta_latitude(:,:)
 
 integer :: i, j
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='FR_GWP'
 
@@ -63,7 +61,7 @@ character(len=*), parameter :: RoutineName='FR_GWP'
 ! Start the subroutine
 !==================================================================
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! Grid box size variable dependent on latitude
 
@@ -92,7 +90,7 @@ do j = tdims%j_start, tdims%j_end
 end do
 !$OMP end PARALLEL do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 
 return
 end subroutine fr_gwp

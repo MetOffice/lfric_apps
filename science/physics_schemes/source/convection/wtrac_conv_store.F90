@@ -45,8 +45,8 @@ contains
 subroutine wtrac_alloc_conv_store1(npnts, ni, idx, qpkp1, qclpkp1, qcfpkp1,    &
                                    wtrac_conv_old)
 
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 !
@@ -72,14 +72,12 @@ type(conv_old_wtrac_type), intent(in out) :: wtrac_conv_old
 
 integer :: i, m       ! Counters
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='WTRAC_ALLOC_CONV_STORE1'
 
 ! End of header
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! Allocate arrays in structure to store old values of 'normal' water
 ! Note, these are compressed fields (convecting points only)
@@ -96,7 +94,7 @@ do m = 1, ni
   wtrac_conv_old%qcfpkp1(m) = qcfpkp1(i)
 end do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine wtrac_alloc_conv_store1
 
@@ -110,28 +108,26 @@ subroutine wtrac_dealloc_conv_store1(wtrac_conv_old)
 ! Deallocate arrays used by water tracers in wtrac_conv_old which were
 ! allocated in wtrac_alloc_conv_store1
 !
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
 ! Subroutine arguments
 type(conv_old_wtrac_type), intent(in out) :: wtrac_conv_old
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_2
 
 character(len=*), parameter :: RoutineName='WTRAC_DEALLOC_CONV_STORE1'
 
 ! End of header
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_2, ModuleName//':'//RoutineName)
 
 deallocate(wtrac_conv_old%qcfpkp1)
 deallocate(wtrac_conv_old%qclpkp1)
 deallocate(wtrac_conv_old%qpkp1)
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_2)
 return
 end subroutine wtrac_dealloc_conv_store1
 
@@ -139,8 +135,8 @@ end subroutine wtrac_dealloc_conv_store1
 ! Subroutine Interface:
 subroutine wtrac_alloc_conv_store2(npnts, q_km1, rain, snow, wtrac_conv_old)
 
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 !
@@ -166,14 +162,12 @@ type(conv_old_wtrac_type), intent(in out) :: wtrac_conv_old
 
 integer :: i    ! Counter
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_3
 
 character(len=*), parameter :: RoutineName='WTRAC_ALLOC_CONV_STORE2'
 
 ! End of header
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_3, ModuleName//':'//RoutineName)
 
 ! Allocate arrays in structure to store old values of 'normal' water
 
@@ -190,7 +184,7 @@ do i = 1, npnts
   wtrac_conv_old%precip_frez(i) = 0.0
 end do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_3)
 return
 end subroutine wtrac_alloc_conv_store2
 
@@ -204,29 +198,27 @@ subroutine wtrac_dealloc_conv_store2(wtrac_conv_old)
 ! Deallocate arrays used by water tracers in wtrac_conv_old which were
 ! allocated in wtrac_alloc_conv_store2
 !
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
 ! Subroutine arguments
 type(conv_old_wtrac_type), intent(in out) :: wtrac_conv_old
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_4
 
 character(len=*), parameter :: RoutineName='WTRAC_DEALLOC_CONV_STORE2'
 
 ! End of header
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_4, ModuleName//':'//RoutineName)
 
 deallocate(wtrac_conv_old%q_km1)
 deallocate(wtrac_conv_old%rain)
 deallocate(wtrac_conv_old%snow)
 deallocate(wtrac_conv_old%precip_frez)
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_4)
 return
 end subroutine wtrac_dealloc_conv_store2
 

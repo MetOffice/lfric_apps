@@ -32,8 +32,8 @@ use lsprec_mod, only: timestep, one
 use um_types,              only: real_lsprec
 
 ! Dr Hook Modules
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 integer ::                                                                     &
@@ -74,15 +74,13 @@ real (kind=real_lsprec) ::                                                     &
 !  (b) Others.
 integer :: i       ! Loop counter (horizontal field index).
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='LSP_SCAV'
 
 
 ! Overall rate = KRAIN*(R) where R is in mm/hr=kg/m2/s*3600.0
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 rrain=krain*timestep*3600.0_real_lsprec
 rsnow=ksnow*timestep*3600.0_real_lsprec
@@ -90,7 +88,7 @@ do i = 1, points
   aerosol(i)=aerosol(i)/                                                       &
         (one+rrain*rain(i)+rrain*droplet_flux(i)+rsnow*snow(i))
 end do
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine lsp_scav
 end module lsp_scav_mod

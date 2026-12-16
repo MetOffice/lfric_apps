@@ -50,8 +50,8 @@ use vistoqt_mod, only: vistoqt
 
 use um_types, only: real_umphys
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -104,9 +104,7 @@ integer :: k,i,j     ! Loop counters: K - vertical level index.
 !                       !                I - horizontal field index.
                         !                J - Vis threshold index.
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='FOG_FR'
 
@@ -115,7 +113,7 @@ character(len=*), parameter :: RoutineName='FOG_FR'
 !  Loop round levels to be processed.
 !-----------------------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 do k = 1, levels
 
   !-----------------------------------------------------------------------
@@ -222,7 +220,7 @@ do k = 1, levels
 
 end do ! Loop over levels
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine fog_fr
 end module fog_fr_mod

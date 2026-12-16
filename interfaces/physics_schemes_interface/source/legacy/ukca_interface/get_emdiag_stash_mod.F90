@@ -38,8 +38,8 @@ function get_emdiag_stash (diag_name)
 
 use ereport_mod,     only: ereport
 use errormessagelength_mod, only: errormessagelength
-use parkind1,        only: jpim,  jprb     ! DrHook
-use yomhook,         only: lhook, dr_hook  ! DrHook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -53,15 +53,13 @@ integer :: get_emdiag_stash
 integer                            :: ierr
 character (len=errormessagelength) :: cmessage
 
-integer (kind=jpim), parameter :: zhook_in  = 0  ! DrHook tracing entry
-integer (kind=jpim), parameter :: zhook_out = 1  ! DrHook tracing exit
-real    (kind=jprb)            :: zhook_handle   ! DrHook tracing
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='GET_EMDIAG_STASH'
 
 ! End of header
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName, zhook_in, zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ierr = 0
 get_emdiag_stash = -99
@@ -186,7 +184,7 @@ if (ierr == 1) then
   call ereport ('GET_EMDIAG_STASH', ierr, cmessage)
 end if
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName, zhook_out, zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 
 return
 

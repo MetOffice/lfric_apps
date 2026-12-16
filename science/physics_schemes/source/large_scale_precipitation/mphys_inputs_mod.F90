@@ -28,8 +28,8 @@
 module mphys_inputs_mod
 
 use missing_data_mod, only: rmdi, imdi
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use errormessagelength_mod, only: errormessagelength
 use ereport_mod, only: ereport
 use umprintmgr,  only: newline
@@ -424,8 +424,6 @@ integer :: casim_iopt_inuc = 1
 logical, parameter :: l_separate_process_rain = .false.
 
 ! DrHook-related parameters
-integer(kind=jpim), parameter, private :: zhook_in  = 0
-integer(kind=jpim), parameter, private :: zhook_out = 1
 
 logical :: l_no_cf = .false.
 ! A temporary logical for an advanced user to turn off the effect of cloud
@@ -441,11 +439,11 @@ subroutine print_nlist_run_precip()
 use umPrintMgr, only: umPrint
 implicit none
 character(len=50000) :: lineBuffer
-real(kind=jprb) :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='PRINT_NLIST_RUN_PRECIP'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 call umPrint('Contents of namelist run_precip',                                &
     src='mphys_inputs_mod')
@@ -574,7 +572,7 @@ call umPrint(lineBuffer,src='mphys_inputs_mod')
 call umPrint('- - - - - - end of namelist - - - - - -',                        &
     src='mphys_inputs_mod')
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 
 end subroutine print_nlist_run_precip
 
@@ -594,9 +592,9 @@ character(len=100) :: ChkStr
 
 integer :: ErrorStatus
 
-real(kind=jprb) :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_2
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_2, ModuleName//':'//RoutineName)
 def_src = RoutineName
 
 ErrorStatus = 0
@@ -878,7 +876,7 @@ if (l_rain) then
 end if ! l_rain
 
 def_src = ''
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_2)
 
 end subroutine check_run_precip
 

@@ -29,8 +29,8 @@ subroutine dd_all_call_6a (npnts, npossdd, klev, nlev, trlev, ntra, n_wtrac    &
                        ,dd_flux, entrain_dwn, detrain_dwn, dt_dd, dq_dd)
 
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 use cv_stash_flg_mod, only:                                                    &
   flg_dwn_flx, flg_entr_dwn, flg_detr_dwn
@@ -299,9 +299,7 @@ type(conv_ev_wtrac_type) :: wtrac_ev(n_wtrac)
                              ! fields needed in phase change and evap of
                              ! precip below cloud base calculations
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='DD_ALL_CALL_6A'
 
@@ -310,7 +308,7 @@ character(len=*), parameter :: RoutineName='DD_ALL_CALL_6A'
 ! Compression to Downdraught points  (all levels even above term level)
 !-----------------------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ndd=npossdd
 
@@ -659,7 +657,7 @@ if (l_wtrac_conv) then
   call wtrac_dealloc_conv_dd(n_wtrac, wtrac_dd)
 end if
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 
 end subroutine dd_all_call_6a

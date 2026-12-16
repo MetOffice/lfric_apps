@@ -29,8 +29,8 @@ module cv_run_mod
   ! Declarations:
 
 use missing_data_mod, only: rmdi, imdi
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use errormessagelength_mod, only: errormessagelength
 
 use um_types, only: real_umphys
@@ -827,8 +827,6 @@ llcs_timescale, llcs_rain_frac
 !------------------------------------------------------------------------------
 
 !DrHook-related parameters
-integer(kind=jpim), parameter, private :: zhook_in  = 0
-integer(kind=jpim), parameter, private :: zhook_out = 1
 
 character(len=*), parameter, private :: ModuleName='CV_RUN_MOD'
 
@@ -852,10 +850,10 @@ character (len=errormessagelength) :: cmessage  ! used for ereport
 character (len=errormessagelength) :: mymessage ! Addtional error message
 character (len=len_cond) :: chkcond             ! Condition for check
 
-real(kind=jprb)                    :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 !---------------------------------------------------------------------------
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 !---------------------------------------------------------------------------
 ! required by chk_var routine
 def_src = ModuleName//':'//RoutineName
@@ -1272,7 +1270,7 @@ if (cnv_cold_pools > ccp_off) then
 end if
 
 !---------------------------------------------------------------------------
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 !---------------------------------------------------------------------------
 return
 end subroutine check_run_convection
@@ -1282,11 +1280,11 @@ subroutine print_nlist_run_convection()
 use umPrintMgr, only: umPrint
 implicit none
 character(len=50000) :: lineBuffer
-real(kind=jprb) :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_2
 
 character(len=*), parameter :: RoutineName='PRINT_NLIST_RUN_CONVECTION'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_2, ModuleName//':'//RoutineName)
 
 call umPrint('Contents of namelist run_convection',                            &
     src='cv_run_mod')
@@ -1569,7 +1567,7 @@ call umPrint(lineBuffer,src='cv_run_mod')
 call umPrint('- - - - - - end of namelist - - - - - -',                        &
     src='cv_run_mod')
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_2)
 
 end subroutine print_nlist_run_convection
 

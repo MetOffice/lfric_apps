@@ -29,8 +29,8 @@ subroutine mym_simeq_matrix_prod(                                              &
       x_tsq_k, x_qsq_k, x_cov_k,                                               &
       y_tsq_k, y_qsq_k, y_cov_k)
 use mym_option_mod, only: tke_levels
-use parkind1, only: jprb, jpim
-use yomhook, only: lhook, dr_hook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 implicit none
 
 real(kind=r_bl), intent(in) ::                                          &
@@ -61,13 +61,11 @@ real(kind=r_bl), intent(out) ::                                         &
 
 integer :: k
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='MYM_SIMEQ_MATRIX_PROD'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! y = A * x
 k = 1
@@ -118,7 +116,7 @@ y_cov_k(k) = aa_cov_k(k) * x_cov_k(k - 1)                                      &
                 + pp_cq_k(k) * x_qsq_k(k)
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 
 end subroutine mym_simeq_matrix_prod

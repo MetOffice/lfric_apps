@@ -52,8 +52,8 @@ use lsprec_mod,           only: zero, one, small_number
 use mphys_inputs_mod,     only: l_subgrid_graupel_frac
 
 ! Dr Hook modules
-use yomhook,              only: lhook, dr_hook
-use parkind1,             only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -102,14 +102,12 @@ real (kind=real_lsprec) :: qprec_sq_bar
 ! Loop counters
 integer :: i
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='LSP_UPDATE_PRECFRAC'
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 
 ! Compute grid-mean total precip mass
@@ -188,7 +186,7 @@ do i = 1, points
 end do
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine lsp_update_precfrac
 end module lsp_update_precfrac_mod

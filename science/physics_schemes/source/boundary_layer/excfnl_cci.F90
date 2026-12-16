@@ -30,8 +30,8 @@ subroutine excfnl_cci (                                                        &
  )
 
 use atm_fields_bounds_mod, only: pdims
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 implicit none
 
 integer, intent(in out) :: c_len
@@ -41,13 +41,11 @@ integer, intent(in out) :: ind_todo(pdims%i_end*pdims%j_end)
 ! local variables
 integer                      :: n,m
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='EXCFNL_CCI'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 m = 0
 !          Compress index for main loops
 !CDIR Nodep
@@ -60,7 +58,7 @@ do n = 1, c_len
 end do
 c_len = m
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 
 end subroutine excfnl_cci

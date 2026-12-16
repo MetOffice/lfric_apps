@@ -27,8 +27,8 @@ subroutine pc2_arcld(                                                          &
  l_mixing_ratio)
 
 use planet_constants_mod,  only: lcrcp
-use yomhook,               only: lhook, dr_hook
-use parkind1,              only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use atm_fields_bounds_mod, only: pdims, tdims, pdims_l
 use level_heights_mod,     only: r_theta_levels
 
@@ -239,16 +239,14 @@ real(kind=real_umphys), parameter :: drat_thresh =3.0e-1
 real(kind=real_umphys), parameter :: tol_test  =1.0e-11
 !       Tolerance for non-zero humidities
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real   (kind=jprb)            :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='PC2_ARCLD'
 
 ! ---------------------------------------------------------------------
 ! Code starts
 ! ---------------------------------------------------------------------
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 inverse_level = 1.0 / levels_per_level
 
 ! Create new arrays for TL and current qcl
@@ -621,7 +619,7 @@ do k = 2, (tdims%k_end - 1)
 
 end do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine pc2_arcld
 ! ======================================================================

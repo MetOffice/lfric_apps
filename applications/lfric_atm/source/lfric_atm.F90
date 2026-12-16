@@ -31,8 +31,8 @@ program lfric_atm
   use driver_modeldb_mod,     only: modeldb_type
   use gungho_driver_mod,      only: initialise, step, finalise
   use lfric_mpi_mod,          only: global_mpi
-  use timing_mod,             only: init_timing, final_timing, &
-                                    start_timing, stop_timing, &
+  use timing_wrapper_mod,     only: init_timing, final_timing
+  use timing_mod,             only: start_timing, stop_timing, &
                                     tik, LPROF
 
   implicit none

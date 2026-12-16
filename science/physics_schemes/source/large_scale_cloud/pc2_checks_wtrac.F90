@@ -34,8 +34,8 @@ use free_tracers_inputs_mod,  only: n_wtrac
 use mphys_inputs_mod,         only: l_mcr_qcf2
 use water_tracers_mod,        only: wtrac_type, wtrac_info
 
-use yomhook,                  only: lhook, dr_hook
-use parkind1,                 only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -46,15 +46,13 @@ type(wtrac_type), intent(in out) :: wtrac(n_wtrac)
 
 integer :: i,j,k,i_wt        ! Loop counters
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real   (kind=jprb)            :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='PC2_CHECKS_WTRAC'
 
 ! End of header
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! Additional checks on water tracers to ensure they remain positive
 do i_wt = 1, n_wtrac
@@ -85,7 +83,7 @@ do i_wt = 1, n_wtrac
 end do
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine pc2_checks_wtrac
 

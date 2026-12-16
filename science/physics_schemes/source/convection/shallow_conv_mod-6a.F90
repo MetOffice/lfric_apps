@@ -108,8 +108,8 @@ use scm_convss_dg_mod, only: scm_convss_dg_type
 use bl_option_mod, only:                                                       &
     kprof_cu, off, max_cu_depth, klcl_entr, rlinfac, linear0
 
-use yomhook,    only: lhook, dr_hook
-use parkind1,   only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 ! Subroutines
 use lift_par_6a_mod,       only: lift_par_6a
@@ -749,13 +749,11 @@ real(kind=real_umphys)   :: zpr         ! method (BL Fluxes) only if
 
 integer :: i,i2,j,k,ktra,kt,i_wt
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='SHALLOW_CONV_6A'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 !-----------------------------------------------------------------------
 ! 2.0  Array Initialisation
@@ -2512,7 +2510,7 @@ end if
 ! 10.0  End Subroutine
 !-----------------------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine shallow_conv_6a
 end module shallow_conv_6a_mod

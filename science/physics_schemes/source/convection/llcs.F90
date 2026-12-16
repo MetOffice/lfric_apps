@@ -52,8 +52,8 @@ subroutine llcs_control(                                                       &
     ! Outputs
     t_f_arr, q_f_arr, qcl_inc_arr, cfl_arr, rain_arr)
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -84,13 +84,11 @@ integer :: i
 integer :: j
 integer :: nlevels
 
-integer(kind=jpim), parameter :: zhook_in = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName = 'LLCS_CONTROL'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 nlevels = model_levels
 
@@ -106,7 +104,7 @@ do j = 1, rows
   end do
 end do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 
 end subroutine llcs_control
 

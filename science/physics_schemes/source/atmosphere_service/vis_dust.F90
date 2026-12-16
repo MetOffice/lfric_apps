@@ -31,7 +31,6 @@ contains
     use um_types, only: real_umphys
     use visbty_constants_mod, only: lnliminalcontrast, recipvisair
     use planet_constants_mod, only: r  ! Gas constant for dry air
-    use parkind1, only: jprb, jpim
     use constants_mod, only : r_def, r_um
 
     implicit none

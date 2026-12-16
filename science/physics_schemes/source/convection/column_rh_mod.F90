@@ -11,8 +11,8 @@
 module column_rh_mod
 
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 ! Model level heights from centre of Earth
 use level_heights_mod, only:                                                   &
@@ -91,13 +91,11 @@ real(kind=r_bl) :: temp_mass            ! column_qsat
 
 integer :: k,ii,i,j          ! loop counters
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='CALC_COLUMN_RH'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 !$OMP PARALLEL do SCHEDULE(STATIC) DEFAULT(none) private(k)                    &
 !$OMP SHARED(model_levels,l_mr_physics,qsat_calc,t,p,npnts)
@@ -138,7 +136,7 @@ do ii=1,npnts
   column_rh(ii)=column_q(ii)/column_qsat
 
 end do
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 
 

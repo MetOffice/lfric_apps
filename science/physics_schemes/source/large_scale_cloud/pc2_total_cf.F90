@@ -23,8 +23,8 @@ subroutine pc2_total_cf(                                                       &
 !      Input Output fields
  cf)
 
-use yomhook,               only: lhook, dr_hook
-use parkind1,              only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -83,15 +83,13 @@ real(kind=real_umphys) ::                                                      &
 !  (b)  Others
 integer :: i ! Loop counter
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real   (kind=jprb)            :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='PC2_TOTAL_CF'
 
 !- End of Header
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! ==Main Block==--------------------------------------------------------
 ! Points_do1:
@@ -174,7 +172,7 @@ end do
 
 ! End of the subroutine
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine pc2_total_cf
 end module pc2_total_cf_mod

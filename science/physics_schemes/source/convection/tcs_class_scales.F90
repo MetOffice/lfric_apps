@@ -10,8 +10,8 @@
 module tcs_class_scales
 
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use ereport_mod, only: ereport
 use um_types, only: real_umphys
 
@@ -96,12 +96,10 @@ integer :: ErrorStatus ! Return code:
                        ! +ve = Fatal Error
                        ! -ve = Warning
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 if (present(n_xx)) var%n_xx => n_xx
 if (.not. associated(var%n_xx)) then
   ErrorStatus=1
@@ -125,7 +123,7 @@ allocate(var%wstar_up3(n_xx))
 allocate(var%wsc_o_mb(n_xx))
 allocate(var%zlcl(n_xx))
 allocate(var%wup2_cb(n_xx))
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 
 end subroutine allocate_scales
@@ -138,13 +136,11 @@ subroutine deallocate_scales(var)
 implicit none
 type(scales_conv) :: var
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_2
 
 character(len=*), parameter :: RoutineName='DEALLOCATE_SCALES'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_2, ModuleName//':'//RoutineName)
 nullify(var%n_xx)
 
 deallocate(var%wup2_cb)
@@ -161,7 +157,7 @@ deallocate(var%mb_new)
 deallocate(var%mb)
 deallocate(var%wstar_dn)
 deallocate(var%wstar_up)
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_2)
 return
 
 end subroutine deallocate_scales

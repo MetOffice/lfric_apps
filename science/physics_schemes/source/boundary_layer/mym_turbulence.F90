@@ -71,9 +71,9 @@ use mym_option_mod, only:                                                      &
 
 use model_domain_mod, only: model_type, mt_single_column
 
-use parkind1, only: jprb, jpim
 use planet_constants_mod, only: vkman
-use yomhook, only: lhook, dr_hook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 use mym_length_mod, only: mym_length
 use mym_level2_mod, only: mym_level2
@@ -446,12 +446,10 @@ integer, parameter ::                                                          &
 
 character(len=*), parameter ::  RoutineName = 'MYM_TURBULENCE'
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 if (l_my_extra_level) then
   k_start = 1
 else
@@ -1251,7 +1249,7 @@ if (BL_diag%l_sh) then
   end do
 end if
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 
 end subroutine mym_turbulence

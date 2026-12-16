@@ -33,8 +33,8 @@ use mphys_constants_mod,   only: mprog_min
 use pc2_constants_mod,     only: cbl_and_cu, forced_cu_cca
 use planet_constants_mod,  only: lcrcp
 use wtrac_pc2_mod,         only: wtrac_pc2
-use yomhook,               only: lhook, dr_hook
-use parkind1,              only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -126,9 +126,7 @@ real, parameter :: cf_top = 0.1
 
 character(len=*), parameter :: RoutineName='PC2_BL_FORCED_CU'
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 
 !initialise the variables to avoid Variables used before definition error with CCE 18.0.1
@@ -140,7 +138,7 @@ qcl_tol = 0.0
 cf_base = 0.0
 
 !----------------------------------------------------------------------
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 !----------------------------------------------------------------------
 
 !$OMP PARALLEL do SCHEDULE(DYNAMIC) DEFAULT(none)                              &
@@ -359,7 +357,7 @@ if ( kprof_cu >= on .and. ( forced_cu == cbl_and_cu                            &
 end if  ! test on forced_cu eq cbl_and_cu
 
 !----------------------------------------------------------------------
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 !----------------------------------------------------------------------
 return
 end subroutine pc2_bl_forced_cu

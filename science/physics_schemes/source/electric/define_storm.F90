@@ -23,8 +23,8 @@ use electric_inputs_mod,    only: storm_definition, graupel_only,              &
                                   graupel_and_ice, gwp_thresh, tiwp_thresh
 
 ! Dr Hook modules
-use yomhook,                only: lhook, dr_hook
-use parkind1,               only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 use um_types, only: real_umphys
 
@@ -57,9 +57,7 @@ integer, intent(out)   :: nspts ! number of storm points
 
 integer :: i, j
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='DEFINE_STORM'
 
@@ -67,7 +65,7 @@ character(len=*), parameter :: RoutineName='DEFINE_STORM'
 ! Start the subroutine
 !==================================================================
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! This is a very simple definition so far ...
 
@@ -116,7 +114,7 @@ case (graupel_and_ice)
 
 end select
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 
 return
 

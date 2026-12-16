@@ -28,8 +28,8 @@ subroutine ap2_init_conv_diag( rows, row_length, ntml, ntpar, nlcl, cumulus,   &
 use nlsizes_namelist_mod, only: model_levels
 use cv_run_mod,  only: cape_bottom, cape_top
 use bl_option_mod, only: zero
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 use um_types, only: r_bl
 
@@ -73,11 +73,9 @@ integer :: i, j, k  ! loop indices
 character(len=*), parameter ::  RoutineName = 'AP2_INIT_CONV_DIAG'
 ! Dr Hook
 !==============================
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb) :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! Initialise conv_diag output arrays
 
@@ -126,7 +124,7 @@ if (L_cape_opt_345) then
 !$OMP end PARALLEL
 end if  ! L_cape_opt_345
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 
 return
 end subroutine ap2_init_conv_diag

@@ -25,8 +25,8 @@ module cv_stash_flg_mod
 
 use science_fixes_mod,  only: l_fix_conv_diags_var
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 save
@@ -228,15 +228,13 @@ use comorph_constants_mod, only: l_cv_cloudfrac, l_par_core,                   &
 
 implicit none
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='SET_CONVECTION_OUTPUT_FLAGS'
 
 !---------------------------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 if ((model_type /= mt_single_column) .and.  (model_type /= mt_lfric)) then
 
@@ -672,7 +670,7 @@ else
 end if
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine set_convection_output_flags
 

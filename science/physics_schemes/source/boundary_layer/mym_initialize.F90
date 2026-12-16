@@ -60,8 +60,8 @@ use mym_option_mod, only:                                                      &
       tke_levels, l_my_lowest_pd_surf_tqc
 use planet_constants_mod, only: vkman
 
-use parkind1, only: jprb, jpim
-use yomhook, only: lhook, dr_hook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use mym_calcphi_mod, only: mym_calcphi
 use mym_diff_matcoef_mod, only: mym_diff_matcoef
 use mym_implic_mod, only: mym_implic
@@ -254,13 +254,11 @@ integer ::                                                                     &
                  ! number of iteration
 integer :: k_start
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='MYM_INITIALIZE'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 my3_itr_ini = tke_levels + 1
 
@@ -498,7 +496,7 @@ do k = k_start, tke_levels
   end do
 end do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 
 end subroutine mym_initialize

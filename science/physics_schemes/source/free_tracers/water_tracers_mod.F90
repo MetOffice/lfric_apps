@@ -35,8 +35,8 @@ use atm_fields_bounds_mod,   only: tdims
 use free_tracers_inputs_mod, only: max_wtrac
 
 ! DrHook parameters
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -169,11 +169,9 @@ integer :: i_wt
 character(len=*), parameter  :: routinename='WTRAC_INIT'
 
 !DrHook variables
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 
 !Fill in metadata in wtrac_info structure
@@ -255,7 +253,7 @@ if (PrintStatus >= PrStatus_Normal .and. mype == 0) then
   end do
 end if
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 end subroutine wtrac_init
 
 

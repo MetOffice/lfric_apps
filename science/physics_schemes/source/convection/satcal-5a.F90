@@ -25,8 +25,8 @@ use cv_derived_constants_mod, only: ls
 
 use qsat_mod, only: qsat
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -89,9 +89,7 @@ real(kind=real_umphys) ::                                                      &
 real(kind=real_umphys) ::                                                      &
   cpexk(npnts)     ! cp * exner
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='SATCAL'
 
@@ -101,7 +99,7 @@ character(len=*), parameter :: RoutineName='SATCAL'
 ! environmental temperature in layer k
 !-----------------------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 do i=1,npnts
   th_fg(i) = the_k(i)
@@ -159,7 +157,7 @@ do ic=1,2
 
 end do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine satcal
 end module satcal_mod

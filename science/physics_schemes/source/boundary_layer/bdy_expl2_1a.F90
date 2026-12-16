@@ -79,8 +79,8 @@ use turb_diff_mod, only:                                                       &
 use umPrintMgr, only: umPrint, umMessage
 use water_constants_mod, only: lc
 
-use parkind1, only: jprb, jpim
-use yomhook, only: lhook, dr_hook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 use ddf_ctl_mod, only: ddf_ctl
 use ex_coef_mod, only: ex_coef
@@ -544,11 +544,9 @@ real(kind=r_bl), parameter :: max_ri = 0.01_r_bl*sqrt(huge(1.0_r_bl))
 
 character(len=*), parameter ::  RoutineName = 'BDY_EXPL2_1A'
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! Parameter check
 ! error checking here moved to readsize/scm_shell
@@ -1286,7 +1284,7 @@ do j = pdims%j_start, pdims%j_end
   end do
 end do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine bdy_expl2_1a
 end module bdy_expl2_1a_mod

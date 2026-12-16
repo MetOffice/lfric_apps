@@ -36,8 +36,8 @@ subroutine lift_par_phase_chg_wtrac(k, npnts, n_wtrac, ni, idx, q1, q2,        &
 use wtrac_conv_mod,          only: conv_p_wtrac_type
 use wtrac_all_phase_chg_mod, only: wtrac_all_phase_chg
 
-use parkind1,       only: jprb, jpim
-use yomhook,        only: lhook, dr_hook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -96,14 +96,12 @@ real(kind=real_umphys) :: qchange_wtrac(ni,n_wtrac)
 
 character(len=3) :: q1_type, q2_type
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='LIFT_PAR_PHASE_CHG_WTRAC'
 
 ! End of header
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! Working arrays for k+1 values
 if (process == 'Frezkp1') then
@@ -205,7 +203,7 @@ if (process == 'Frezkp1') then
   end do
 end if
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine lift_par_phase_chg_wtrac
 

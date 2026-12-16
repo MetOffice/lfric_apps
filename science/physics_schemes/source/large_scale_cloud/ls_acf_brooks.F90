@@ -48,8 +48,8 @@ subroutine ls_acf_brooks (                                                     &
 use atm_fields_bounds_mod, only: tdims_s, tdims
 use cderived_mod, only: delta_lambda, delta_phi
 use level_heights_mod, only:  r_theta_levels
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -125,16 +125,14 @@ real(kind=real_umphys) ::                                                      &
                                       1:tdims%k_end)
 !    area cloud fraction based on frozen parameters
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='LS_ACF_BROOKS'
 
 !-    End of header
 ! ----------------------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! ==Main Block==--------------------------------------------------------
 
@@ -268,7 +266,7 @@ do k = 1, tdims%k_end
   end do
 end do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine ls_acf_brooks
 ! ======================================================================

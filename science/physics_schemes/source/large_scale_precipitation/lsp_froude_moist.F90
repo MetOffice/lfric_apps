@@ -37,8 +37,8 @@ subroutine lsp_froude_moist(levels, points,                                    &
 use planet_constants_mod, only: g
 use mphys_inputs_mod,     only: fcrit
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use c_gwave_mod, only: lambdaz_min, lambdaz_max,                               &
                        nsq_neutral, zav_converge, zav_iterate
 
@@ -100,15 +100,13 @@ logical :: l_sfblock(points),  &   !whether point has a non-zero stress or not
            l_cont3(points)
 
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='LSP_FROUDE_MOIST'
 ! ----------------------------------------
 ! initialise arrays
 ! ----------------------------------------
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! Initialise BV freq profile
 !$OMP PARALLEL DEFAULT(NONE) PRIVATE(i,k) SHARED(levels,points,nsq,hmteff,     &
@@ -375,7 +373,7 @@ do i = 1, points
 
 end do !i = 1, points
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine lsp_froude_moist
 end module lsp_froude_moist_mod

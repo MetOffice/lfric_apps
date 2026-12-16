@@ -27,8 +27,8 @@ subroutine v_to_p                                                              &
 use model_domain_mod,   only: model_type, mt_single_column, mt_lfric
 !$ use compute_chunk_size_mod, only: compute_chunk_size  ! Note OpenMP sentinel
 
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -53,14 +53,12 @@ integer :: ompt_start   ! start of thread's work
 integer :: ompt_end     ! end of thread's work
 
 ! Parameters
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName = 'V_TO_P'
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! this procedure is now thread safe. i.e. it can be called from an
 ! OMP parallel region. Compute_chunk_size will determine the start and end
@@ -98,7 +96,7 @@ else !not scm or lfric
 
 end if !model_type
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 
 end subroutine v_to_p

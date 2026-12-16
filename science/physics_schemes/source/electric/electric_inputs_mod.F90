@@ -24,8 +24,8 @@
 module electric_inputs_mod
 
 use missing_data_mod,       only: imdi, rmdi
-use yomhook,                only: lhook, dr_hook
-use parkind1,               only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use errormessagelength_mod, only: errormessagelength
 use umPrintMgr,             only: umPrint, newline
 use um_types,               only: real_umphys
@@ -91,8 +91,6 @@ electric_method, storm_definition, k1, k2, g1, g2, tiwp_thresh, gwp_thresh,    &
 l_cg_inferno, l_pr_update
 
 !DrHook-related parameters
-integer(kind=jpim), parameter, private :: zhook_in  = 0
-integer(kind=jpim), parameter, private :: zhook_out = 1
 
 character(len=*), parameter, private :: ModuleName='ELECTRIC_INPUTS_MOD'
 
@@ -105,11 +103,11 @@ implicit none
 ! Local variables
 
 character(len=50000) :: lineBuffer
-real(kind=jprb) :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='PRINT_NLIST_RUN_ELECTRIC'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! Start of subroutine printing
 
@@ -149,7 +147,7 @@ call umPrint(lineBuffer,src='electric_inputs_mod')
 call umPrint('- - - - - - end of namelist - - - - - -',                        &
               src='electric_inputs_mod')
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 
 end subroutine print_nlist_run_electric
 
@@ -170,11 +168,11 @@ character(len=*), parameter :: RoutineName='CHECK_RUN_ELECTRIC'
 character(len=errormessagelength) :: comments
 character(len=100) :: ChkStr
 
-real(kind=jprb) :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_2
 
 integer :: ErrorStatus ! Error status 0 = 0K, < 0 = warning, > 0 = error
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_2, ModuleName//':'//RoutineName)
 
 ErrorStatus = 0 ! No error at start of checking
 
@@ -293,7 +291,7 @@ if ( l_fix_gr_autoc .and. storm_definition == graupel_only ) then
   end if
 end if
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_2)
 
 end subroutine check_run_electric
 
