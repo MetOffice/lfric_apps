@@ -357,7 +357,7 @@ do i_cond1 = 1, i_cond_collected
                    dq_frz_cond(:,i_cond_snow), dq_frz_cond(:,i_cond_graup),    &
                    kq_cond(:,i_cond_graup), kt_cond(:,i_cond_graup) )
           end if  ! ( nc_col(i_cond_snow) > 0 )
-        end if  ! ( l_cv_cf )
+        end if  ! ( l_cv_snow )
 
       end if  ! ( i_cond1 == i_cond_rain .AND. l_cv_graup )
 
