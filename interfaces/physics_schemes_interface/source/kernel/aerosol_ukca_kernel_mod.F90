@@ -3516,10 +3516,6 @@ subroutine aerosol_ukca_code( nlayers,                                         &
 
   m_fields = size(env_names_flatpft_real)
   allocate(environ_flatpft_real( seg_len, 1, npft, m_fields ))
-  ! The stomatal conductance is only set below when there are land points, so
-  ! define it for all-sea columns. Otherwise UKCA dry deposition compares
-  ! undefined values (this traps in debug builds).
-  environ_flatpft_real = 0.0_r_um
 
   do m = 1, m_fields
     select case(env_names_flatpft_real(m))
@@ -3530,6 +3526,14 @@ subroutine aerosol_ukca_code( nlayers,                                         &
           do j = 1, npft
             environ_flatpft_real( i, 1, j, m ) =                               &
               real( gc_tile( map_tile(1,i) + j - 1 ), r_um )
+          end do
+        end do
+      else
+        do i = 1, seg_len
+          do j = 1, npft
+            ! UKCA dry deposition also reads stomatal
+            ! conductance for all-sea columns.
+            environ_flatpft_real( i, 1, j, m ) = 0.0_r_um
           end do
         end do
       end if
