@@ -82,9 +82,12 @@
     {% do site_vars.update({"crayhost": "exd"}) %}
 {% else %}
     {# randomly choose either ab or cd #}
-  
-    {% do site_vars.update({"host_ex": "exab"}) %}
-    
+    {% from "random" import randint %}
+    {% if randint(1,2) < 2 %}
+        {% do site_vars.update({"host_ex": "exab"}) %}
+    {% else %}
+        {% do site_vars.update({"host_ex": "excd"}) %}
+    {% endif %}
 {% endif %}
 {% do LOG.info("Host EX: " + site_vars.host_ex) %}
 
