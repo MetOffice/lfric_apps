@@ -3,6 +3,10 @@
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
 !-----------------------------------------------------------------------------
+
+! Some content in this file was generated or refactored with assistance from
+! - Met Office Claude (Claude Sonnet 5.5); PR #993.
+
 !>@brief   The tangent linear test for the pressure gradient bd kernel
 !!         (Taylor remainder convergence).
 !>@details Test whether a section of tangent linear code is tangent linear
@@ -103,6 +107,9 @@ module tl_test_pressure_grad_bd_mod
 
     type(field_type) :: n_exner_big_halo, ls_exner_big_halo
 
+    integer(i_def)              :: random_seed_size
+    integer(i_def), allocatable :: seed(:)
+
     call log_event( "TL Test: " // trim(label), &
                      LOG_LEVEL_INFO )
 
@@ -167,6 +174,14 @@ module tl_test_pressure_grad_bd_mod
                                                    exner_stencil_depth, &
                                                    ls_theta,            &
                                                    ls_moist_dyn, cp, qrf ) )
+
+    ! Use a fixed seed so the perturbations (and hence the convergence rates)
+    ! are reproducible
+    call random_seed(size = random_seed_size)
+    allocate( seed(random_seed_size) )
+    seed = 0
+    call random_seed(put = seed)
+    deallocate( seed )
 
     call invoke( assign_field_random_kernel_type( random_exner, 1.0_r_def ), &
                  assign_field_random_kernel_type( random_theta, 1.0_r_def ) )
