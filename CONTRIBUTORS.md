@@ -23,6 +23,7 @@
 | jirudaya            | Jaffery Irudayasamy | University of Edinburgh          | 2026-03-11 |
 | cjohnson-pi         | Christine Johnson  | Met Office                       | 2026-01-19 |
 | jameskent-metoffice | James Kent         | Met Office                       | 2026-01-21 |
+| atb1995             | Alex Brown         | Met Office                       | 2026-12-16 |
 | Adrian-Lock         | Adrian Lock        | Met Office                       | 2026-01-09 |
 | jasonjunweilyu      | Junwei (Jason) Lyu | Bureau of Meteorology, Australia | 2025-12-17 |
 | mo-jmanners         | James Manners      | Met Office                       | 2026-01-14 |
