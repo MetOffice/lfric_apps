@@ -9,6 +9,8 @@
 
 set -eou pipefail
 
+valid_modes="um2lfric lfric2um scintelapi"
+
 usage(){
     printf "%-s\n" "Usage: ${0##*/} [MODE]
     For use during a cylc workflow, running a rose app.
@@ -17,7 +19,7 @@ usage(){
     Populates a rose-ana.db sql file with the results if kgo-database=.true. in ~/.metomi/rose.conf
 
     Required Option:
-        - MODE, which type of kgo comparison to run. Accepted are um2lfric, lfric2um or scintelapi
+        - MODE, which type of kgo comparison to run. Accepted are: ${valid_modes// /, }
           Can be given as an argument or via the MODE environment variable. The argument takes precedence."
 }
 
@@ -28,7 +30,6 @@ elif test -v MODE; then
 else
     usage; exit 1
 fi
-valid_modes="um2lfric lfric2um scintelapi"
 [[ " $valid_modes " == *" $mode "* ]] || { printf "Error: invalid mode '%s'\n" "$mode" >&2; usage; exit 1; }
 
 # Read required environment variables, printing usage if any are missing
