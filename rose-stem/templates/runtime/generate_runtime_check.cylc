@@ -93,7 +93,7 @@
 {% elif task.startswith("phystest") %}
 {# Phystest Tasks #}
 
-    {% for family in task_values["phystest_families"] %}
+    {% for family in task_values["tech_families"] %}
         {% set inherit.str = inherit.str~family|upper~"," %}
     {% endfor %}
 

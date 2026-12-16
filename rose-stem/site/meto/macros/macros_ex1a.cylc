@@ -110,10 +110,16 @@
     {% if tmpsize %}
         {{ set_memory(tmpsize, directive="tmpsize") }}
     {% endif %}
-            -l select={{ lfric_nodes +
-                         ocean_nodes|int +
-                         river_nodes|int +
-                         xios_nodes|int }}:coretype={{platform}}
+
+    {% set select_str = lfric_nodes +
+                        ocean_nodes|int +
+                        river_nodes|int +
+                        xios_nodes|int %}
+    {% set select_str = select_str~":coretype="~platform %}
+    {% if "crayhost" in site_vars %}
+        {% set select_str = select_str~":crayhost="~site_vars["crayhost"] %}
+    {% endif %}
+            -l select={{select_str}}
 {% endmacro %}
 
 
@@ -134,6 +140,9 @@
     {% endif %}
             -l ncpus={{ cores }}
     {{ set_memory(memory) }}
+    {% if "crayhost" in site_vars %}
+            -l crayhost={{site_vars["crayhost"]}}
+    {% endif %}
 
 {% endmacro %}
 

@@ -7,8 +7,6 @@
 
 module tl_test_transport_control_mod
 
-  use sci_assign_field_random_kernel_mod, &
-                                      only: assign_field_random_kernel_type
   use constants_mod,                  only: i_def, r_def, str_def
   use dycore_constants_mod,           only: stepper_siqn
   use field_array_mod,                only: field_array_type
