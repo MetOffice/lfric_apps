@@ -152,7 +152,7 @@ contains
     procedure(read_interface),             pointer :: read_behaviour
     procedure(checkpoint_write_interface), pointer :: cp_write_behaviour
     procedure(checkpoint_read_interface),  pointer :: cp_read_behaviour
-    
+
     ! Set write behaviour to generic
     write_behaviour    => write_field_generic
     read_behaviour     => read_field_generic

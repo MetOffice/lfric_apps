@@ -42,8 +42,7 @@ module lfric2lfric_init_mod
   !!                                          will hold the source file
   !> @param [in]       context_dst            The name of the XIOS context that
   !!                                          will hold the file to be written
-  !> @param [in]       start_dump_filename    File to get field names from for
-  !!                                          origin field collection
+  !> @param [in]       start_dump_filename    File to get field names from
   !> @param [in]       mode                   Process ics or lbcs
   !> @param [in]       origin_collection_name Holds the origin fields
   !> @param [in]       origin_mesh            Mesh to initialise 3D fields
@@ -108,8 +107,7 @@ module lfric2lfric_init_mod
       prefix = ''
     end if
 
-    ! Get source field names from start dump filename and validate presence
-    ! in iodef.xml
+    ! Get field names from filename and validate presence in iodef.xml
     call get_field_list( num_fields, config_list, start_dump_filename, prefix )
 
     !--------------------------------------------------------------------------
@@ -121,10 +119,10 @@ module lfric2lfric_init_mod
 
     ! Now need to loop over length of config_list make field for each
     do i = 1, num_fields
-      call field_maker( field_collection,   &
-                        config_list(i),     &
-                        origin_mesh,        &
-                        origin_twod_mesh,   &
+      call field_maker( field_collection, &
+                        config_list(i),   &
+                        origin_mesh,      &
+                        origin_twod_mesh, &
                         prefix )
     end do
 
@@ -145,10 +143,10 @@ module lfric2lfric_init_mod
     end if
 
     do i = 1, num_fields
-      call field_maker( field_collection,   &
-                        config_list(i),     &
-                        target_mesh,        &
-                        target_twod_mesh,   &
+      call field_maker( field_collection, &
+                        config_list(i),   &
+                        target_mesh,      &
+                        target_twod_mesh, &
                         prefix )
     end do
 
@@ -177,7 +175,6 @@ module lfric2lfric_init_mod
         prefix = 'lbc_'
       end if
 
-      ! Use the same field list as the source.
       do i = 1, num_fields
         call field_maker( field_collection, &
                           config_list(i),   &
