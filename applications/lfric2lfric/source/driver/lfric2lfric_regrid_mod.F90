@@ -28,10 +28,6 @@ module lfric2lfric_regrid_mod
   use mesh_mod,                 only: mesh_type
   use model_clock_mod,          only: model_clock_type
   use namelist_mod,             only: namelist_type
-  use orography_config_mod,     only: orog_init_option,          &
-                                      orog_init_option_analytic, &
-                                      orog_init_option_ancil,    &
-                                      orog_init_option_start_dump
 
   !------------------------------------
   ! lfric2lfric modules
@@ -126,9 +122,19 @@ contains
                           mesh_collection%get_mesh(mesh_names(dst)), &
                           element_order_h, element_order_v, Wtheta)
 
-    ! Get the geometry and topology of the destination mesh
-    mesh_dst => mesh_collection%get_mesh(trim(mesh_names(dst)))
-
+    call u_in_w3_src%initialise(vector_space=fs_w3_src,   &
+                                name="u_in_w3_src")
+    call v_in_w3_src%initialise(vector_space=fs_w3_src,   &
+                                name="v_in_w3_src")
+    call w_in_wth_src%initialise(vector_space=fs_wth_src, &
+                                name="w_in_wth_src")
+    call u_in_w3_dst%initialise(vector_space=fs_w3_dst,   &
+                                name="u_in_w3_dst")
+    call v_in_w3_dst%initialise(vector_space=fs_w3_dst,   &
+                                name="v_in_w3_dst")
+    call w_in_wth_dst%initialise(vector_space=fs_wth_dst, &
+                                name="w_in_wth_dst")
+    
     select case (regrid_method)
     case (regrid_method_map)
       ! Main loop over fields to be processed
@@ -151,18 +157,6 @@ contains
           ! Convert W2 fields to a set of W3 and Wtheta fields
           fs_id = field_src%which_function_space()
           if (fs_id == W2) then
-            call u_in_w3_src%initialise(vector_space=fs_w3_src,   &
-                                        name="u_in_w3_src")
-            call v_in_w3_src%initialise(vector_space=fs_w3_src,   &
-                                        name="v_in_w3_src")
-            call w_in_wth_src%initialise(vector_space=fs_wth_src, &
-                                        name="w_in_wth_src")
-            call u_in_w3_dst%initialise(vector_space=fs_w3_dst,   &
-                                        name="u_in_w3_dst")
-            call v_in_w3_dst%initialise(vector_space=fs_w3_dst,   &
-                                        name="v_in_w3_dst")
-            call w_in_wth_dst%initialise(vector_space=fs_wth_dst, &
-                                        name="w_in_wth_dst")
 
             call interp_w2_to_w3wth_alg(modeldb%config, field_src, u_in_w3_src, &
                                         v_in_w3_src, w_in_wth_src)
@@ -274,18 +268,6 @@ contains
             ! Convert W2 fields to a set of W3 and Wtheta fields
             fs_id = field_src%which_function_space()
             if (fs_id == W2) then
-              call u_in_w3_src%initialise(vector_space=fs_w3_src,   &
-                                          name="u_in_w3_src")
-              call v_in_w3_src%initialise(vector_space=fs_w3_src,   &
-                                          name="v_in_w3_src")
-              call w_in_wth_src%initialise(vector_space=fs_wth_src, &
-                                          name="w_in_wth_src")
-              call u_in_w3_dst%initialise(vector_space=fs_w3_dst,   &
-                                          name="u_in_w3_dst")
-              call v_in_w3_dst%initialise(vector_space=fs_w3_dst,   &
-                                          name="v_in_w3_dst")
-              call w_in_wth_dst%initialise(vector_space=fs_wth_dst, &
-                                        name="w_in_wth_dst")
 
               call interp_w2_to_w3wth_alg(modeldb%config, field_src, u_in_w3_src, &
                                           v_in_w3_src, w_in_wth_src)

@@ -23,7 +23,7 @@ import xml.etree.ElementTree as ET
 NAMCOUPLE_FILE = "namcouple_masked"
 
 # Name of the iodef file (input)
-IODEF_FILE = "iodef_FULL_DUMP_CF.xml"
+IODEF_FILE = "iodef_for_masked.xml"
 
 # Prefix name for the output fields in the iodef file
 PREFIX_OUT = "checkpoint"

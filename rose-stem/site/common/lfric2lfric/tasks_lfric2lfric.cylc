@@ -180,7 +180,7 @@
 {% elif task_ns.conf_name == "oasis_C12_L70_seuk_masked" %}
 
     {% do task_dict.update({
-        "opt_confs": ["oasis_masked","src_C12_L70_alt","dst_seuk_nomg"],
+        "opt_confs": ["oasis_masked","src_C12_L70","dst_seuk_nomg","orog"],
         "resolution": ["C24_C12", "seuk"],
         "int_method": "conserve2nd, neareststod, masked_conserve2nd, masked_neareststod",
         "dst_mesh": "seuk",

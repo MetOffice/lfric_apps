@@ -181,7 +181,7 @@ contains
           ! write the received layer information in the destination field
           call invoke(name = "insert_layer",                       &
                               level_insert_kernel_type(field_dst,  &
-                              dst_field, l, k))
+                                                       dst_field, l, k))
 
           if ( general ) then
             ! Update the coupling time.
