@@ -51,6 +51,8 @@ jules:
     - src/control/shared/overbank_inundation_mod.F90
     - src/control/shared/p_s_parms.F90
     - src/control/shared/prognostics.F90
+    - src/control/shared/soil_bgc_4pool_field_mod.F90
+    - src/control/shared/soil_bgc_4pool_control_mod.F90
     - src/control/shared/soil_ecosse_vars_mod.F90
     - src/control/shared/surf_couple_explicit_mod.F90
     - src/control/shared/surf_couple_extra_mod.F90
@@ -103,6 +105,7 @@ jules:
     - src/science/params/pftparm_mod.F90
     - src/science/params/check_jules_nml_values_mod.F90
     - src/science/params/red_io_mod.F90
+    - src/science/params/soil_bgc_4pool_param_mod.F90
     - src/science/params/theta_field_sizes_mod.F90
     - src/science/params/trif_mod.F90
     - src/science/params/urban_param_mod.F90
