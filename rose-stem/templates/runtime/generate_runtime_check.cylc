@@ -86,7 +86,7 @@
         inherit = {{task_family|upper}}, {{resource_family|upper}}
         [[[environment]]]
             MODE          = {{task_values["app_name"]}}
-            SUITE_DIR     = ../{{full_kgo_run_task}}
+            SUITE_DIR     = $CYLC_WORKFLOW_WORK_DIR/1/{{full_kgo_run_task}}
             KGO_DIR       = {{site_vars["lfricinputs_kgo_base"]}}/{{task_values["task_family"]}}/{{kgo_vars[task_values["task_family"]]|default("vn2.1")}}
             ROSE_TASK_APP = kgo_compare
 

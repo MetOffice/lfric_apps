@@ -90,10 +90,11 @@ fi
 # Double any single quotes so values are safe inside SQL string literals
 sql_quote(){ printf "'%s'" "${1//\'/\'\'}"; }
 
-# Tasks run in parallel, so serialise access with a lock file as rose-ana does
+# Tasks run in parallel, so serialise access with a lock file as rose-ana does.
+# The sqlite busy timeout makes it wait for locks held by other writers (e.g. rose-ana itself)
 (
     flock 9
-    sqlite3 "$db_file" "
+    sqlite3 -cmd ".timeout 120000" "$db_file" "
         CREATE TABLE IF NOT EXISTS comparisons (
             comp_task TEXT,
             kgo_file TEXT,
