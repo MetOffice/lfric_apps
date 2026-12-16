@@ -180,11 +180,11 @@
 {% elif task_ns.conf_name == "oasis_C12_L70_seuk_masked" %}
 
     {% do task_dict.update({
-        "opt_confs": ["oasis_masked","src_C12_L70_alt","dst_seuk"],
-        "resolution": ["C24_C12", "seuk_MG"],
+        "opt_confs": ["oasis_masked","src_C12_L70_alt","dst_seuk_nomg"],
+        "resolution": ["C24_C12", "seuk"],
         "int_method": "conserve2nd, neareststod, masked_conserve2nd, masked_neareststod",
-        "dst_mesh": "seuk_MG",
-        "dst_name": "dynamics",
+        "dst_mesh": "seuk",
+        "dst_name": "seuk",
         "dst_type": "regional",
 	"dst_mask_path": "$BIG_DATA_DIR/ancils/proto-ral/Ticket3510/seuk/land_sea_mask/qrparm.mask.ugrid.fixed",
 	"dst_mask_name": "land_binary_mask",
