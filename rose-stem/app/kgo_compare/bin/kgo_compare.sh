@@ -5,7 +5,7 @@
 # under which the code may be used.
 # -----------------------------------------------------------------------------
 # Some content in this file was generated or refactored with assistance from
-# - Met Office GitHub Copilot (VS Code, Copilot SDK) ([Agent-selected-model]); PR #[PR number]
+# - Met Office GitHub Copilot (VS Code, Copilot SDK) (Agent-selected-model); PR #1022
 
 set -eou pipefail
 
@@ -29,7 +29,7 @@ else
     usage; exit 1
 fi
 valid_modes="um2lfric lfric2um scintelapi"
-[[ " $valid_modes " == *" $mode "* ]] || { usage; exit 1; }
+[[ " $valid_modes " == *" $mode "* ]] || { printf "Error: invalid mode '%s'\n" "$mode" >&2; usage; exit 1; }
 
 # Read required environment variables, printing usage if any are missing
 for var in KGO_DIR SUITE_DIR CYLC_TASK_NAME; do
