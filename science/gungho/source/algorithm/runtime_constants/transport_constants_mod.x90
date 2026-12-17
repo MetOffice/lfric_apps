@@ -2,6 +2,8 @@
 ! (C) Crown copyright 2024 Met Office. All rights reserved.
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
+! Some content in this file was generated or refactored with assistance from
+! Met Office GitHub Copilot Enterprise [Claude Sonnet] (5.5); PR #1004.
 !-----------------------------------------------------------------------------
 !
 !> @brief Provides various runtime-constants for transport schemes.
@@ -172,7 +174,6 @@ contains
   !> @param[in] mesh   Mesh object to compute remapping weights on
   subroutine initialise_remap_on_extended_mesh(config, mesh)
 
-    use transport_config_mod, only: panel_edge_high_order
     use psykal_lite_transport_mod, &
         only: invoke_init_remap_on_extended_mesh_kernel_type
 
@@ -191,10 +192,13 @@ contains
     type(function_space_type), pointer :: w3_fs
 
     logical(kind=l_def) :: linear_remap
+    logical(kind=l_def) :: panel_edge_high_order
     integer(kind=i_def) :: ndata, halo_depth
     integer(tik)        :: id
 
     if ( LPROF ) call start_timing( id, 'runtime_constants.transport' )
+
+    panel_edge_high_order = config%transport%panel_edge_high_order()
 
     if (.not. ext_mesh_weights_inventory%is_initialised()) then
       call ext_mesh_weights_inventory%initialise(name="extended_mesh_weights")
@@ -325,18 +329,21 @@ contains
 
   !> @brief Computes the coordinates of cubed-sphere panels, extended at the
   !!        panel edges to cross into neighbouring panels
-  !> @param[in] mesh Mesh object to compute the coordinates for
-  subroutine compute_panel_edge_coords(mesh)
+  !> @param[in] config  Application namelist configuration object
+  !> @param[in] mesh    Mesh object to compute the coordinates for
+  subroutine compute_panel_edge_coords(config, mesh)
 
     use panel_edge_coords_kernel_mod,  only: panel_edge_coords_kernel_type
-    use transport_config_mod,          only: ffsl_inner_order, ffsl_outer_order
 
     implicit none
 
-    type(mesh_type), intent(in) :: mesh
+    type(config_type), intent(in) :: config
+    type(mesh_type),   intent(in) :: mesh
 
     integer(kind=i_def)                   :: depth
     integer(kind=i_def)                   :: field_depth
+    integer(kind=i_def)                   :: ffsl_inner_order
+    integer(kind=i_def)                   :: ffsl_outer_order
 
     type(mesh_type),              pointer :: twod_mesh
     type(local_mesh_type),        pointer :: local_mesh
@@ -366,6 +373,8 @@ contains
     fs => chi(1)%get_function_space()
     panel_id => get_panel_id(mesh)
     field_depth = mesh%get_halo_depth()
+    ffsl_inner_order = config%transport%ffsl_inner_order()
+    ffsl_outer_order = config%transport%ffsl_outer_order()
     depth = MAX(ffsl_inner_order, ffsl_outer_order)
 
     call panel_edge_coords_x_inventory%add_field_array(                        &
@@ -387,16 +396,15 @@ contains
 
   !> @brief Compute weights and indices for remapping fields to neighbouring
   !!        panels at the edges of cubed-sphere mesh panels
+  !> @param[in] config   Application namelist configuration object
   !> @param[in] mesh_id  ID of mesh to compute weights and indices on
-  subroutine compute_panel_edge_weights(mesh_id)
+  subroutine compute_panel_edge_weights(config, mesh_id)
 
-    use transport_config_mod,          only: ffsl_inner_order,                 &
-                                             ffsl_outer_order,                 &
-                                             panel_edge_high_order
     use panel_edge_weights_kernel_mod, only: panel_edge_weights_kernel_type
 
     implicit none
 
+    type(config_type),   intent(in) :: config
     integer(kind=i_def), intent(in) :: mesh_id
 
     type(mesh_type),           pointer :: mesh
@@ -414,9 +422,16 @@ contains
     type(function_space_type), pointer :: w3_fs
 
     integer(kind=i_def) :: ndata, max_halo_depth, remap_depth, cross_depth
+    integer(kind=i_def) :: ffsl_inner_order
+    integer(kind=i_def) :: ffsl_outer_order
+    logical(kind=l_def) :: panel_edge_high_order
     integer(kind=tik)   :: id
 
     if ( LPROF ) call start_timing( id, 'runtime_constants.transport' )
+
+    ffsl_inner_order = config%transport%ffsl_inner_order()
+    ffsl_outer_order = config%transport%ffsl_outer_order()
+    panel_edge_high_order = config%transport%panel_edge_high_order()
 
     ! Set up fields on 2D mesh in multidata W3 space
     mesh => mesh_collection%get_mesh(mesh_id)
@@ -427,8 +442,8 @@ contains
     chi => get_coordinates(mesh)
     panel_id => get_panel_id(mesh)
     panel_edge_dist => get_panel_edge_dist(mesh_id)
-    panel_edge_coords_x => get_panel_edge_coords_x(mesh_id)
-    panel_edge_coords_y => get_panel_edge_coords_y(mesh_id)
+    panel_edge_coords_x => get_panel_edge_coords_x(config, mesh_id)
+    panel_edge_coords_y => get_panel_edge_coords_y(config, mesh_id)
 
     ! Various depths are used in this algorithm:
     ! - cross depth:    specifies the size of the stencil to use in remapping,
@@ -620,8 +635,7 @@ contains
 
     use sci_geometric_constants_mod,    only: get_detj_at_w3_fe, &
                                               get_detj_at_w3_fv
-    use transport_config_mod,           only: panel_edge_treatment,            &
-                                              panel_edge_treatment_extended_mesh
+    use transport_config_mod,           only: panel_edge_treatment_extended_mesh
     use sci_calc_detj_at_w3_kernel_mod, only: calc_detj_at_w3_kernel_type
 
     implicit none
@@ -641,9 +655,11 @@ contains
 
     integer(i_def) :: coord_system
     real(r_def)    :: scaled_radius
+    integer(i_def) :: panel_edge_treatment
 
     coord_system  = config%finite_element%coord_system()
     scaled_radius = config%planet%scaled_radius()
+    panel_edge_treatment = config%transport%panel_edge_treatment()
 
     ! Check inventory is initialised
     if (.not. detj_at_w3_r_tran_inventory%is_initialised()) then
@@ -655,8 +671,8 @@ contains
 
     if (.not. constant_exists) then
       ! Get relevant element orders
-      element_order_h = get_element_order_h_transport()
-      element_order_v = get_element_order_v_transport()
+      element_order_h = get_element_order_h_transport(config)
+      element_order_v = get_element_order_v_transport(config)
       if (panel_edge_treatment == panel_edge_treatment_extended_mesh) then
         chi => get_extended_coordinates(config, mesh)
       else
@@ -742,8 +758,8 @@ contains
 
     if (.not. constant_exists) then
       ! Get relevant element orders
-      element_order_h = get_element_order_h_transport()
-      element_order_v = get_element_order_v_transport()
+      element_order_h = get_element_order_h_transport(config)
+      element_order_v = get_element_order_v_transport(config)
 
       chi => get_coordinates(mesh)
       panel_id => get_panel_id(mesh)
@@ -824,8 +840,8 @@ contains
 
     if (.not. constant_exists) then
       ! Get relevant element orders
-      element_order_h = get_element_order_h_transport()
-      element_order_v = get_element_order_v_transport()
+      element_order_h = get_element_order_h_transport(config)
+      element_order_v = get_element_order_v_transport(config)
       chi => get_coordinates(mesh)
       panel_id => get_panel_id(mesh)
       if (element_order_h == 0 .and. element_order_v == 0) then
@@ -1030,8 +1046,8 @@ contains
 
     if (.not. constant_exists) then
       ! Get relevant element orders
-      element_order_h = get_element_order_h_transport()
-      element_order_v = get_element_order_v_transport()
+      element_order_h = get_element_order_h_transport(config)
+      element_order_v = get_element_order_v_transport(config)
 
       ! Create constant if it doesn't already exist
       if (element_order_h == 0 .and. element_order_v == 0) then
@@ -1105,8 +1121,8 @@ contains
 
     if (.not. constant_exists) then
       ! Get relevant element orders
-      element_order_h = get_element_order_h_transport()
-      element_order_v = get_element_order_v_transport()
+      element_order_h = get_element_order_h_transport(config)
+      element_order_v = get_element_order_v_transport(config)
 
       ! Create constant if it doesn't already exist
       if (element_order_h == 0 .and. element_order_v == 0) then
@@ -1159,8 +1175,8 @@ contains
 
     select case (direction)
     case (direction_3d)
-      element_order_h = get_element_order_h_transport()
-      element_order_v = get_element_order_v_transport()
+      element_order_h = get_element_order_h_transport(config)
+      element_order_v = get_element_order_v_transport(config)
       if (element_order_h == 0 .and. element_order_v == 0) then
         div_op => get_im3_div_fv(config, mesh)
       else
@@ -1256,8 +1272,8 @@ contains
           fs_id = W2V
       end select
 
-      element_order_h = get_element_order_h_transport()
-      element_order_v = get_element_order_v_transport()
+      element_order_h = get_element_order_h_transport(config)
+      element_order_v = get_element_order_v_transport(config)
 
       chi => get_coordinates(mesh)
       panel_id => get_panel_id(mesh)
@@ -1404,12 +1420,14 @@ contains
 
   !> @brief Returns a pointer to the "extended" panel coordinates for cells at
   !!        the edges of cubed-sphere panels
+  !> @param[in] config  Application namelist configuration object
   !> @param[in] mesh_id The ID of the mesh to get the object for
   !> @return The coords for cells on cubed-sphere panel edges
-  function get_panel_edge_coords_x(mesh_id) result(panel_edge_coords)
+  function get_panel_edge_coords_x(config, mesh_id) result(panel_edge_coords)
 
     implicit none
 
+    type(config_type),               intent(in) :: config
     integer(kind=i_def),             intent(in) :: mesh_id
     type(mesh_type),                    pointer :: mesh
     type(local_mesh_type),              pointer :: local_mesh
@@ -1427,7 +1445,7 @@ contains
     constant_exists = panel_edge_coords_x_inventory%paired_object_exists(local_mesh%get_id())
 
     if (.not. constant_exists) then
-      call compute_panel_edge_coords(mesh)
+      call compute_panel_edge_coords(config, mesh)
     end if
 
     ! Return existing constant
@@ -1437,12 +1455,14 @@ contains
 
   !> @brief Returns a pointer to the "extended" panel coordinates for cells at
   !!        the edges of cubed-sphere panels
+  !> @param[in] config  Application namelist configuration object
   !> @param[in] mesh_id The ID of the mesh to get the object for
   !> @return The coords for cells on cubed-sphere panel edges
-  function get_panel_edge_coords_y(mesh_id) result(panel_edge_coords)
+  function get_panel_edge_coords_y(config, mesh_id) result(panel_edge_coords)
 
     implicit none
 
+    type(config_type),               intent(in) :: config
     integer(kind=i_def),             intent(in) :: mesh_id
     type(mesh_type),                    pointer :: mesh
     type(local_mesh_type),              pointer :: local_mesh
@@ -1460,7 +1480,7 @@ contains
     constant_exists = panel_edge_coords_y_inventory%paired_object_exists(local_mesh%get_id())
 
     if (.not. constant_exists) then
-      call compute_panel_edge_coords(mesh)
+      call compute_panel_edge_coords(config, mesh)
     end if
 
     ! Return existing constant
@@ -1470,12 +1490,14 @@ contains
 
   !> @brief Returns a pointer to the weights for remapping fields near the
   !!        edges of cubed-sphere panels
+  !> @param[in] config  Application namelist configuration object
   !> @param[in] mesh_id The ID of the mesh to get the object for
   !> @return Weights for remapping fields neighbouring cubed-sphere panel edges
-  function get_panel_edge_weights_x(mesh_id) result(panel_edge_weights)
+  function get_panel_edge_weights_x(config, mesh_id) result(panel_edge_weights)
 
     implicit none
 
+    type(config_type),               intent(in) :: config
     integer(kind=i_def),             intent(in) :: mesh_id
     type(mesh_type),                    pointer :: mesh
     type(local_mesh_type),              pointer :: local_mesh
@@ -1493,7 +1515,7 @@ contains
     constant_exists = panel_edge_weights_x_inventory%paired_object_exists(local_mesh%get_id())
 
     if (.not. constant_exists) then
-      call compute_panel_edge_weights(mesh%get_id())
+      call compute_panel_edge_weights(config, mesh%get_id())
     end if
 
     ! Return existing constant
@@ -1503,12 +1525,14 @@ contains
 
   !> @brief Returns a pointer to the weights for remapping fields near the
   !!        edges of cubed-sphere panels
+  !> @param[in] config  Application namelist configuration object
   !> @param[in] mesh_id The ID of the mesh to get the object for
   !> @return Weights for remapping fields neighbouring cubed-sphere panel edges
-  function get_panel_edge_weights_y(mesh_id) result(panel_edge_weights)
+  function get_panel_edge_weights_y(config, mesh_id) result(panel_edge_weights)
 
     implicit none
 
+    type(config_type),               intent(in) :: config
     integer(kind=i_def),             intent(in) :: mesh_id
     type(mesh_type),                    pointer :: mesh
     type(local_mesh_type),              pointer :: local_mesh
@@ -1526,7 +1550,7 @@ contains
     constant_exists = panel_edge_weights_y_inventory%paired_object_exists(local_mesh%get_id())
 
     if (.not. constant_exists) then
-      call compute_panel_edge_weights(mesh%get_id())
+      call compute_panel_edge_weights(config, mesh%get_id())
     end if
 
     ! Return existing constant
@@ -1536,12 +1560,14 @@ contains
 
   !> @brief Returns a pointer to the indices for remapping fields near the
   !!        edges of cubed-sphere panels
+  !> @param[in] config  Application namelist configuration object
   !> @param[in] mesh_id The ID of the mesh to get the object for
   !> @return Indices for remapping fields neighbouring cubed-sphere panel edges
-  function get_panel_edge_indices_x(mesh_id) result(panel_edge_indices)
+  function get_panel_edge_indices_x(config, mesh_id) result(panel_edge_indices)
 
     implicit none
 
+    type(config_type),               intent(in) :: config
     integer(kind=i_def),             intent(in) :: mesh_id
     type(mesh_type),                    pointer :: mesh
     type(local_mesh_type),              pointer :: local_mesh
@@ -1559,7 +1585,7 @@ contains
     constant_exists = panel_edge_indices_x_inventory%paired_object_exists(local_mesh%get_id())
 
     if (.not. constant_exists) then
-      call compute_panel_edge_weights(mesh%get_id())
+      call compute_panel_edge_weights(config, mesh%get_id())
     end if
 
     ! Return existing constant
@@ -1569,12 +1595,14 @@ contains
 
   !> @brief Returns a pointer to the indices for remapping fields near the
   !!        edges of cubed-sphere panels
+  !> @param[in] config  Application namelist configuration object
   !> @param[in] mesh_id The ID of the mesh to get the object for
   !> @return Indices for remapping fields neighbouring cubed-sphere panel edges
-  function get_panel_edge_indices_y(mesh_id) result(panel_edge_indices)
+  function get_panel_edge_indices_y(config, mesh_id) result(panel_edge_indices)
 
     implicit none
 
+    type(config_type),               intent(in) :: config
     integer(kind=i_def),             intent(in) :: mesh_id
     type(mesh_type),                    pointer :: mesh
     type(local_mesh_type),              pointer :: local_mesh
@@ -1592,7 +1620,7 @@ contains
     constant_exists = panel_edge_indices_y_inventory%paired_object_exists(local_mesh%get_id())
 
     if (.not. constant_exists) then
-      call compute_panel_edge_weights(mesh%get_id())
+      call compute_panel_edge_weights(config, mesh%get_id())
     end if
 
     ! Return existing constant
@@ -1688,16 +1716,17 @@ contains
     use sci_compute_mass_matrix_kernel_w_scalar_mod, &
                                     only: compute_mass_matrix_kernel_w_scalar_type
     use sci_mm_diagonal_kernel_mod, only: mm_diagonal_kernel_type
-    use transport_config_mod,       only: panel_edge_treatment,                &
-                                          panel_edge_treatment_extended_mesh,  &
-                                          fv_horizontal_order,                 &
-                                          oned_reconstruction
+    use transport_config_mod,       only: panel_edge_treatment_extended_mesh
 
     implicit none
 
 
     type(config_type), intent(in) :: config
     type(mesh_type),   intent(in) :: mesh
+
+    integer(kind=i_def) :: panel_edge_treatment
+    integer(kind=i_def) :: fv_horizontal_order
+    logical(kind=l_def) :: oned_reconstruction
 
     type(mesh_type),            pointer :: twod_mesh
     type(r_tran_field_type),    pointer :: mol_coeffs
@@ -1734,6 +1763,9 @@ contains
 
     coord_system  = config%finite_element%coord_system()
     scaled_radius = config%planet%scaled_radius()
+    panel_edge_treatment = config%transport%panel_edge_treatment()
+    fv_horizontal_order = config%transport%fv_horizontal_order()
+    oned_reconstruction = config%transport%oned_reconstruction()
 
     ! Initialise inventory if it hasn't been done so already
     if (.not. hori_w3_mol_coeffs_inventory%is_initialised()) then
@@ -1746,8 +1778,8 @@ contains
     if (.not. constant_exists) then
 
       ! Get the relevant element orders
-      element_order_h = get_element_order_h_transport()
-      element_order_v = get_element_order_v_transport()
+      element_order_h = get_element_order_h_transport(config)
+      element_order_v = get_element_order_v_transport(config)
 
       extended_mesh = (panel_edge_treatment == panel_edge_treatment_extended_mesh)
 
@@ -1851,8 +1883,8 @@ contains
       ! Set up function space and coefficient field ----------------------------
       twod_mesh => mesh_collection%get_mesh(mesh, TWOD)
       multidata_fs => function_space_collection%get_fs(                        &
-              twod_mesh, get_element_order_h_transport(),                      &
-              get_element_order_v_transport(), W3, ndata_h,                    &
+              twod_mesh, get_element_order_h_transport(config),                &
+              get_element_order_v_transport(config), W3, ndata_h,              &
               ndata_first=.false.                                              &
       )
       call hori_w3_mol_coeffs_inventory%add_field(                             &
@@ -1911,12 +1943,13 @@ contains
 
     use poly1d_vert_flux_coeffs_kernel_mod, &
                                     only: poly1d_vert_flux_coeffs_kernel_type
-    use transport_config_mod,       only: fv_vertical_order
 
     implicit none
 
     type(config_type), intent(in) :: config
     type(mesh_type),   intent(in) :: mesh
+
+    integer(kind=i_def) :: fv_vertical_order
 
     type(r_tran_field_type),    pointer :: mol_coeffs
     type(field_type),           pointer :: height
@@ -1927,6 +1960,8 @@ contains
     type(quadrature_rule_gaussian_type) :: gaussian_quadrature
     type(quadrature_xyoz_type)          :: qr
     integer(tik)                        :: id
+
+    fv_vertical_order = config%transport%fv_vertical_order()
 
     ! Initialise inventory if it hasn't been done so already
     if (.not. vert_w3_mol_coeffs_inventory%is_initialised()) then
@@ -1974,12 +2009,13 @@ contains
 
     use poly1d_vert_flux_coeffs_kernel_mod, &
                                     only: poly1d_vert_flux_coeffs_kernel_type
-    use transport_config_mod,       only: fv_vertical_order
 
     implicit none
 
     type(config_type), intent(in) :: config
     type(mesh_type),   intent(in) :: mesh
+
+    integer(kind=i_def) :: fv_vertical_order
 
     type(r_tran_field_type),    pointer :: mol_coeffs
     type(field_type),           pointer :: height
@@ -1991,6 +2027,8 @@ contains
     type(quadrature_rule_gaussian_type) :: gaussian_quadrature
     type(quadrature_xyoz_type)          :: qr
     integer(tik)                        :: id
+
+    fv_vertical_order = config%transport%fv_vertical_order()
 
     ! Initialise inventory if it hasn't been done so already
     if (.not. rev_vert_w3_mol_coeffs_inventory%is_initialised()) then
@@ -2048,15 +2086,16 @@ contains
     use sci_compute_mass_matrix_kernel_w_scalar_mod, &
                                     only: compute_mass_matrix_kernel_w_scalar_type
     use sci_mm_diagonal_kernel_mod, only: mm_diagonal_kernel_type
-    use transport_config_mod,       only: panel_edge_treatment,                &
-                                          panel_edge_treatment_extended_mesh,  &
-                                          fv_horizontal_order,                 &
-                                          oned_reconstruction
+    use transport_config_mod,       only: panel_edge_treatment_extended_mesh
 
     implicit none
 
     type(config_type), intent(in) :: config
     type(mesh_type),   intent(in) :: mesh
+
+    integer(kind=i_def) :: panel_edge_treatment
+    integer(kind=i_def) :: fv_horizontal_order
+    logical(kind=l_def) :: oned_reconstruction
 
     type(mesh_type),            pointer :: twod_mesh
     type(r_tran_field_type),    pointer :: mol_coeffs
@@ -2094,6 +2133,9 @@ contains
 
     coord_system  = config%finite_element%coord_system()
     scaled_radius = config%planet%scaled_radius()
+    panel_edge_treatment = config%transport%panel_edge_treatment()
+    fv_horizontal_order = config%transport%fv_horizontal_order()
+    oned_reconstruction = config%transport%oned_reconstruction()
 
     ! Initialise inventory if it hasn't been done so already
     if (.not. hori_wt_mol_coeffs_inventory%is_initialised()) then
@@ -2106,8 +2148,8 @@ contains
     if (.not. constant_exists) then
 
       ! Get the relevant element orders
-      element_order_h = get_element_order_h_transport()
-      element_order_v = get_element_order_v_transport()
+      element_order_h = get_element_order_h_transport(config)
+      element_order_v = get_element_order_v_transport(config)
 
       extended_mesh = (panel_edge_treatment == panel_edge_treatment_extended_mesh)
 
@@ -2209,8 +2251,8 @@ contains
       ! Set up function space and coefficient field ----------------------------
       twod_mesh => mesh_collection%get_mesh(mesh, TWOD)
       multidata_fs => function_space_collection%get_fs(                        &
-              twod_mesh, get_element_order_h_transport(),                      &
-              get_element_order_v_transport(), W3, ndata_h,                    &
+              twod_mesh, get_element_order_h_transport(config),                &
+              get_element_order_v_transport(config), W3, ndata_h,              &
               ndata_first=.false.                                              &
       )
       call hori_wt_mol_coeffs_inventory%add_field(                             &
@@ -2273,12 +2315,13 @@ contains
 
     use poly1d_vert_adv_coeffs_kernel_mod, &
                                     only: poly1d_vert_adv_coeffs_kernel_type
-    use transport_config_mod,       only: fv_vertical_order
 
     implicit none
 
     type(config_type), intent(in) :: config
     type(mesh_type),   intent(in) :: mesh
+
+    integer(kind=i_def) :: fv_vertical_order
 
     type(r_tran_field_type),   pointer :: mol_coeffs
     type(field_type),          pointer :: height
@@ -2287,6 +2330,8 @@ contains
     integer(kind=i_def)                :: ndata_v
     logical(kind=l_def)                :: constant_exists
     integer(tik)                       :: id
+
+    fv_vertical_order = config%transport%fv_vertical_order()
 
     ! Initialise inventory if it hasn't been done so already
     if (.not. vert_wt_mol_coeffs_inventory%is_initialised()) then
@@ -2331,12 +2376,13 @@ contains
 
     use poly1d_vert_adv_coeffs_kernel_mod, &
                                     only: poly1d_vert_adv_coeffs_kernel_type
-    use transport_config_mod,       only: fv_vertical_order
 
     implicit none
 
     type(config_type), intent(in) :: config
     type(mesh_type),   intent(in) :: mesh
+
+    integer(kind=i_def) :: fv_vertical_order
 
     type(r_tran_field_type),   pointer :: mol_coeffs
     type(field_type),          pointer :: height
@@ -2344,6 +2390,8 @@ contains
     integer(kind=i_def)                :: ndata_v
     logical(kind=l_def)                :: constant_exists
     integer(tik)                       :: id
+
+    fv_vertical_order = config%transport%fv_vertical_order()
 
     ! Initialise inventory if it hasn't been done so already
     if (.not. rev_vert_wt_mol_coeffs_inventory%is_initialised()) then
@@ -2383,17 +2431,20 @@ contains
 
   !> @brief Returns the horizontal element order for initialisation of
   !!        transport fields dependent on choice of operator
-  function get_element_order_h_transport() result(transport_element_order_h)
+  !> @param[in] config  Application namelist configuration object
+  function get_element_order_h_transport(config) result(transport_element_order_h)
 
     use finite_element_config_mod, only: element_order_h
-    use transport_config_mod,      only: operators, operators_fem
+    use transport_config_mod,      only: operators_fem
 
     implicit none
+
+    type(config_type), intent(in) :: config
 
     integer(kind=i_def) :: transport_element_order_h
 
     ! Select the element order based on the operator
-    select case (operators)
+    select case (config%transport%operators())
       case (operators_fem)
         transport_element_order_h = element_order_h
       case default
@@ -2404,16 +2455,19 @@ contains
 
   !> @brief Returns the vertical element order for initialisation of
   !!        transport fields dependent on choice of operator
-  function get_element_order_v_transport() result(transport_element_order_v)
+  !> @param[in] config  Application namelist configuration object
+  function get_element_order_v_transport(config) result(transport_element_order_v)
 
     use finite_element_config_mod, only: element_order_v
-    use transport_config_mod,      only: operators, operators_fem
+    use transport_config_mod,      only: operators_fem
 
     implicit none
 
+    type(config_type), intent(in) :: config
+
     integer(kind=i_def) :: transport_element_order_v
 
-    select case (operators)
+    select case (config%transport%operators())
       case (operators_fem)
         transport_element_order_v = element_order_v
       case default

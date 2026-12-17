@@ -2,6 +2,8 @@
 ! (C) Crown copyright 2025 Met Office. All rights reserved.
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
+! Some content in this file was generated or refactored with assistance from
+! Met Office GitHub Copilot Enterprise [Claude Sonnet] (5.5); PR #1004.
 !-----------------------------------------------------------------------------
 !> @brief Module containing adjoint test for tl_semi_implicit_alg_step
 
@@ -328,7 +330,7 @@ contains
       call log_event( log_scratch_space, LOG_LEVEL_ERROR )
     end if
 
-    call tl_semi_implicit_alg_final()
+    call tl_semi_implicit_alg_final(modeldb%config)
     call atl_si_timestep%finalise()
 
     if ( LPROF ) call stop_timing( id, 'atlt_si_timestep_alg' )

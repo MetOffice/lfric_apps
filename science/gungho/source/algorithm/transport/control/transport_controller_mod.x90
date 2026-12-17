@@ -2,6 +2,8 @@
 ! (c) Crown copyright 2025 Met Office. All rights reserved.
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
+! Some content in this file was generated or refactored with assistance from
+! Met Office GitHub Copilot Enterprise [Claude Sonnet] (5.5); PR #1004.
 !-----------------------------------------------------------------------------
 !> @brief Defines an object to control different transport options
 !> @details This module defines the transport_controller object, which is an
@@ -65,7 +67,6 @@ module transport_controller_mod
 
   ! Config
   use departure_points_config_mod,    only: share_stencil_extent
-  use transport_config_mod,           only: dep_pt_stencil_extent
 
   implicit none
 
@@ -166,13 +167,9 @@ contains
 
     use split_transport_utils_mod,      only: get_dry_config,                  &
                                               get_splitting_name
-    use transport_config_mod,           only: ffsl_unity_3d,                   &
-                                              adjust_vhv_wind,                 &
-                                              substep_transport,               &
-                                              substep_transport_two,           &
+    use transport_config_mod,           only: substep_transport_two,           &
                                               substep_transport_four,          &
-                                              substep_transport_adaptive,      &
-                                              splitting
+                                              substep_transport_adaptive
     use transport_enumerated_types_mod, only: splitting_strang_vhv
 
     implicit none
@@ -187,6 +184,12 @@ contains
     type(field_type),       optional, intent(in)    :: wind_np1_rdef
     integer(kind=i_def),    optional, intent(in)    :: outer
     logical(kind=l_def),    optional, intent(in)    :: cheap_update_step
+
+    ! Configuration options retrieved from the config object
+    logical(kind=l_def)              :: ffsl_unity_3d
+    logical(kind=l_def)              :: adjust_vhv_wind
+    integer(kind=i_def)              :: substep_transport
+    integer(kind=i_def), allocatable :: splitting(:)
 
     ! Internal variables
     type(r_tran_field_type)            :: wind_flux
@@ -226,6 +229,11 @@ contains
 
     self%config => config
 
+    ffsl_unity_3d = config%transport%ffsl_unity_3d()
+    adjust_vhv_wind = config%transport%adjust_vhv_wind()
+    substep_transport = config%transport%substep_transport()
+    splitting = config%transport%splitting()
+
     ! Set options, to be passed to objects initialised later
     if (present(outer)) then
       self%outer_set = .true.
@@ -250,7 +258,7 @@ contains
                       "initialise method", LOG_LEVEL_ERROR )
     end select
 
-    self%reference_splitting = splitting(get_dry_config())
+    self%reference_splitting = splitting(get_dry_config(config))
 
     ! Start with assumption of one substep
     self%dt_substep = dt_rtran
@@ -593,14 +601,9 @@ contains
   !> @return ref_field safe  Reference fields are safe to use
   function check_reference_field(self, fail_on_neg) result(ref_field_safe)
 
-    use transport_config_mod,           only: ffsl_unity_3d,                   &
-                                              adjust_vhv_wind,                 &
-                                              adjust_tracer_equation,          &
-                                              substep_transport,               &
-                                              substep_transport_two,           &
+    use transport_config_mod,           only: substep_transport_two,           &
                                               substep_transport_four,          &
-                                              substep_transport_adaptive,      &
-                                              splitting
+                                              substep_transport_adaptive
     use transport_enumerated_types_mod, only: splitting_strang_vhv
 
     implicit none
@@ -609,6 +612,12 @@ contains
     logical(kind=l_def),                      intent(in)    :: fail_on_neg
 
     type(flux_precomputations_type), pointer :: flux_precomputations
+
+    ! Configuration options retrieved from the config object
+    logical(kind=l_def) :: ffsl_unity_3d
+    logical(kind=l_def) :: adjust_vhv_wind
+    logical(kind=l_def) :: adjust_tracer_equation
+    integer(kind=i_def) :: substep_transport
 
     ! Internal variables
     real(kind=r_tran)                  :: dt_one, factor
@@ -637,6 +646,11 @@ contains
 
     flux_precomputations => self%get_flux_precomputations()
     ref_field_safe = flux_precomputations%check_all_reference_field()
+
+    ffsl_unity_3d = self%config%transport%ffsl_unity_3d()
+    adjust_vhv_wind = self%config%transport%adjust_vhv_wind()
+    adjust_tracer_equation = self%config%transport%adjust_tracer_equation()
+    substep_transport = self%config%transport%substep_transport()
 
     if (.not. ref_field_safe) then
       fixed_multiple_substeps = (                                              &
@@ -808,8 +822,8 @@ contains
     ! Initialise counter
     if (self%outer_set) then
       call self%metadata%update_metadata(                                      &
-              self%outer, self%adaptive_splitting, self%reference_splitting,   &
-              self%make_tracers_Advective                                      &
+              self%config, self%outer, self%adaptive_splitting,                &
+              self%reference_splitting, self%make_tracers_Advective            &
       )
       call self%counter%initialise(                                            &
               self%metadata, self%dt_substep, self%num_substeps, self%outer    &
@@ -1074,8 +1088,7 @@ contains
   !> @param[in] ref_flux     The reference flux field
   subroutine initialise_flux_precomputations(self, ref_flux)
 
-    use transport_config_mod,           only: substep_transport,               &
-                                              substep_transport_adaptive
+    use transport_config_mod,           only: substep_transport_adaptive
 
     implicit none
 
@@ -1085,6 +1098,9 @@ contains
     type(mesh_type), pointer :: mesh
     logical(kind=l_def)      :: safe_ref
     integer(kind=i_def)      :: i, start_substeps, end_substeps
+    integer(kind=i_def)      :: substep_transport
+
+    substep_transport = self%config%transport%substep_transport()
 
     if (self%flux_precomputations%is_initialised()) then
       call log_event(                                                          &

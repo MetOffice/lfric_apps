@@ -2,18 +2,20 @@
 ! (C) Crown copyright 2022 Met Office. All rights reserved.
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
+! Some content in this file was generated or refactored with assistance from
+! Met Office GitHub Copilot Enterprise [Claude Sonnet] (5.5); PR #1004.
 !-----------------------------------------------------------------------------
 
 !> @brief Algorithm to update age-of-air tracer field
 module ageofair_alg_mod
 
   use clock_mod,                      only: clock_type
-  use constants_mod,                  only: r_def
+  use constants_mod,                  only: r_def, i_def
   use field_mod,                      only: field_type
   use timing_mod,                     only: start_timing, stop_timing, &
                                             tik, LPROF
   use ageofair_kernel_mod,            only: ageofair_kernel_type
-  use transport_config_mod,           only: ageofair_reset_level
+  use config_mod,                     only: config_type
 
   implicit none
 
@@ -39,22 +41,27 @@ contains
 
   !===========================================================================!
   !> @details Algorithm to update age-of-air tracer field
+  !> @param[in]         config              Application namelist configuration
+  !!                                        object
   !> @param[in,out]     ageofair            Age-of-air tracer field
   !> @param[in]         clock               The model clock
-  subroutine ageofair_update( ageofair, clock )
+  subroutine ageofair_update( config, ageofair, clock )
 
     implicit none
 
-    type(field_type), intent(inout) :: ageofair
-    class(clock_type), intent(in)   :: clock
+    type(config_type), intent(in)    :: config
+    type(field_type),  intent(inout) :: ageofair
+    class(clock_type), intent(in)    :: clock
 
     type(field_type) :: ones
     real(r_def)      :: dt
+    integer(i_def)   :: ageofair_reset_level
     integer(tik)  :: id
 
     if ( LPROF ) call start_timing( id, 'dynamics.ageofair' )
 
     dt = real(clock%get_seconds_per_step(), r_def)
+    ageofair_reset_level = config%transport%ageofair_reset_level()
 
     ! Add dt to all levels of ageofair
     call ones%initialise( vector_space = ageofair%get_function_space() )

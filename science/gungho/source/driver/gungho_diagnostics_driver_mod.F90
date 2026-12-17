@@ -9,6 +9,7 @@
 ! - Met Office Claude Code via AI Foundry (Claude Opus 5.5); PR #768.
 ! - Met Office Claude Code via AI Foundry (Claude Opus 4.8); PR #715.
 ! - Met Office Claude Code via AI Foundry (Claude Opus 5.5); PR #715.
+! - Met Office GitHub Copilot Enterprise [Claude Sonnet] (5.5); PR #1004.
 
 !> @brief Outputs diagnostics from gungho/lfric_atm
 
@@ -57,7 +58,6 @@ module gungho_diagnostics_driver_mod
   use io_config_mod,             only : use_xios_io, write_fluxes
   use timer_mod,                 only : timer
   use timing_mod,                only : start_timing, stop_timing, tik, LPROF
-  use transport_config_mod,      only : transport_ageofair
   use driver_modeldb_mod,        only : modeldb_type
 
 #ifdef UM_PHYSICS
@@ -212,7 +212,7 @@ contains
     deallocate(fs_names)
     deallocate(fs_ids)
 
-    if (transport_ageofair) then
+    if (modeldb%config%transport%transport_ageofair()) then
       call pos_tracer_last_outer%get_field('ageofair',ageofair)
       call write_scalar_diagnostic(modeldb%config, mesh, &
                                    'ageofair', ageofair, &

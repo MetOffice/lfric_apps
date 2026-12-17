@@ -2,6 +2,8 @@
 ! (c) Crown copyright 2025 Met Office. All rights reserved.
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
+! Some content in this file was generated or refactored with assistance from
+! Met Office GitHub Copilot Enterprise [Claude Sonnet] (5.5); PR #1004.
 !-----------------------------------------------------------------------------
 !> @brief Module controlling the tangent linear transport.
 
@@ -18,14 +20,13 @@ module atl_transport_control_alg_mod
                                                LOG_LEVEL_ERROR
   use mesh_mod,                          only: mesh_type
   use model_clock_mod,                   only: model_clock_type
-  use transport_config_mod,              only: cheap_update
   use tl_transport_controller_mod,       only: tl_transport_controller_type
   use adj_trans_lookup_cache_mod,        only: adj_trans_lookup_cache_type
   use transport_controller_mod,          only: transport_controller_type
   use flux_precomputations_alg_mod,      only: flux_precomputations_type
   use wind_precomputations_alg_mod,      only: wind_precomputations_type
   use transport_metadata_mod,            only: transport_metadata_type
-  use transport_metadata_collection_mod, only: transport_metadata_collection
+  use transport_metadata_collection_mod, only: get_transport_metadata
 
   implicit none
 
@@ -133,7 +134,7 @@ contains
     call set_bundle_scalar(0.0_r_def, fields_np1, bundle_size)
 
     cheap_update_step = .false.
-    if (cheap_update) then
+    if (config%transport%cheap_update()) then
       call log_event(                                                           &
               "Transport cheap update not available for TLM", LOG_LEVEL_ERROR   &
       )
@@ -167,8 +168,7 @@ contains
     ! NB: moisture not passed through as theta_vd transport not yet implemented
     ! Note: theta increment is pointwise
     call log_event( "Transporting potential temperature...", LOG_LEVEL_INFO)
-    transport_metadata =>                                                       &
-        transport_metadata_collection%get_transport_metadata('potential_temperature')
+    transport_metadata => get_transport_metadata(config, 'potential_temperature')
 
     call init_zero_flux_pc( ls_wind_pert_rho_controller,                        &
                             transport_metadata,                                 &
@@ -189,8 +189,7 @@ contains
       call log_event(                                                           &
               "Transporting moisture mixing ratio fields...", LOG_LEVEL_INFO    &
       )
-      transport_metadata =>                                                     &
-          transport_metadata_collection%get_transport_metadata('moisture')
+      transport_metadata => get_transport_metadata(config, 'moisture')
 
       call init_zero_flux_pc( ls_wind_pert_rho_controller,                      &
                               transport_metadata,                               &
@@ -213,8 +212,7 @@ contains
     ! ------------------------------------------------------------------------- !
     ! Transport wind field
     call log_event( "Transporting wind...", LOG_LEVEL_INFO)
-    transport_metadata =>                                                       &
-        transport_metadata_collection%get_transport_metadata('wind')
+    transport_metadata => get_transport_metadata(config, 'wind')
 
     call init_zero_flux_pc( ls_wind_pert_rho_controller,                        &
                             transport_metadata,                                 &
@@ -238,8 +236,7 @@ contains
     ! ------------------------------------------------------------------------- !
     ! Transport dry density
     call log_event( "Transporting density...", LOG_LEVEL_INFO)
-    transport_metadata =>                                                       &
-        transport_metadata_collection%get_transport_metadata('density')
+    transport_metadata => get_transport_metadata(config, 'density')
 
     call init_zero_flux_pc( ls_wind_pert_rho_controller,                        &
                             transport_metadata,                                 &

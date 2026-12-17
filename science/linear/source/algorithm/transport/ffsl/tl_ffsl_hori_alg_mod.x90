@@ -2,6 +2,8 @@
 ! (C) Crown copyright 2026 Met Office. All rights reserved.
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
+! Some content in this file was generated or refactored with assistance from
+! Met Office GitHub Copilot Enterprise [Claude Sonnet] (5.5); PR #1004.
 !-----------------------------------------------------------------------------
 !> @brief Module for horizontal (2D) FFSL transport for the linear model.
 !> @details Contains algorithms for first and final horizontal FFSL transport
@@ -52,13 +54,9 @@ module tl_ffsl_hori_alg_mod
   use base_mesh_config_mod,             only: topology, geometry
   use linear_config_mod,                only: transport_efficiency
   use transport_config_mod,             only:                                  &
-                                          panel_edge_treatment,                &
                                           panel_edge_treatment_extended_mesh,  &
                                           panel_edge_treatment_special_edges,  &
-                                          panel_edge_treatment_remapping,      &
-                                          panel_edge_high_order,               &
-                                          ffsl_inner_order,                    &
-                                          ffsl_outer_order
+                                          panel_edge_treatment_remapping
 
   implicit none
 
@@ -206,7 +204,8 @@ contains
     ! Compute first_increment_x and first_increment_y
     call tl_ffsl_hori_inner_alg( first_increment_x, first_increment_y,         &
                                  field_n, ls_field_n, step_dt,                 &
-                                 ffsl_inner_order, ls_transport_controller,    &
+                                 config%transport%ffsl_inner_order(),          &
+                                 ls_transport_controller,                      &
                                  pert_transport_controller )
     call invoke( X_minus_bY(field_x, field_n, half_dt, first_increment_x),     &
                  X_minus_bY(field_y, field_n, half_dt, first_increment_y) )
@@ -222,7 +221,8 @@ contains
     call tl_ffsl_hori_outer_alg( mass_flux_pert, mass_flux_ls, field_x,        &
                                  field_y, ls_field_x, ls_field_y, step_dt,     &
                                  ls_transport_controller,                      &
-                                 pert_transport_controller, ffsl_outer_order )
+                                 pert_transport_controller,                    &
+                                 config%transport%ffsl_outer_order() )
 
     ! Compute advective update, if required -----------------------------------
     if (to_compute_adv_inc) then
@@ -281,7 +281,8 @@ contains
         call ffsl_hori_outer_alg(                                              &
                 mass_flux_ls_field, dummy_x, dummy_y, dummy_np1, ls_field_n,   &
                 ls_field_x, ls_field_y, step_dt, transport_controller,         &
-                ffsl_outer_order, compute_adv_inc=.false.,                     &
+                config%transport%ffsl_outer_order(),                           &
+                compute_adv_inc=.false.,                                       &
                 compute_field_np1=.false.                                      &
         )
         call invoke( fv_divergence_2d_kernel_type(ls_increment,                &
@@ -416,8 +417,14 @@ contains
     logical(kind=l_def) :: is_cubed_sphere
     integer(tik)        :: id
 
+    ! Configuration options retrieved from the config object
+    integer(kind=i_def) :: panel_edge_treatment
+    logical(kind=l_def) :: panel_edge_high_order
+
     ! Get pre-computed objects and set pointers --------------------------------
     config => ls_transport_controller%get_config()
+    panel_edge_treatment = config%transport%panel_edge_treatment()
+    panel_edge_high_order = config%transport%panel_edge_high_order()
     mesh_id = field_n%get_mesh_id()
     mesh => field_n%get_mesh()
     transport_counter => pert_transport_controller%get_transport_counter()
@@ -686,8 +693,14 @@ contains
 
     type(config_type), pointer :: config
 
+    ! Configuration options retrieved from the config object
+    integer(kind=i_def) :: panel_edge_treatment
+    logical(kind=l_def) :: panel_edge_high_order
+
     ! Get pre-computed objects and set pointers --------------------------------
     config => ls_transport_controller%get_config()
+    panel_edge_treatment = config%transport%panel_edge_treatment()
+    panel_edge_high_order = config%transport%panel_edge_high_order()
     mesh_id = field_x%get_mesh_id()
     mesh => field_x%get_mesh()
     transport_counter => pert_transport_controller%get_transport_counter()

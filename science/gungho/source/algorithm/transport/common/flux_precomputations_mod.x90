@@ -2,6 +2,8 @@
 ! (c) Crown copyright 2025 Met Office. All rights reserved.
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
+! Some content in this file was generated or refactored with assistance from
+! Met Office GitHub Copilot Enterprise [Claude Sonnet] (5.5); PR #1004.
 !-----------------------------------------------------------------------------
 !> @brief Defines the "flux precomputation" object, used in transport schemes
 !> @details This module controls the pre-computation of various fields relating
@@ -75,11 +77,7 @@ module flux_precomputations_alg_mod
                                             get_num_split_steps
   use timing_mod,                     only: start_timing, stop_timing, &
                                             tik, LPROF
-  use transport_config_mod,           only: panel_edge_treatment,              &
-                                            panel_edge_treatment_extended_mesh,&
-                                            ffsl_inner_order,                  &
-                                            ffsl_outer_order,                  &
-                                            dep_pt_stencil_extent
+  use transport_config_mod,           only: panel_edge_treatment_extended_mesh
   use transport_constants_mod,        only: get_detj_at_w3_r_tran
   use transport_enumerated_types_mod, only: direction_h,                       &
                                             direction_v,                       &
@@ -234,9 +232,6 @@ contains
     use split_transport_utils_mod,  only: use_shifted_mesh,                    &
                                           get_splitting_factor,                &
                                           get_first_hori_step
-    use transport_config_mod,       only: horizontal_monotone,                 &
-                                          enforce_min_value,                   &
-                                          min_value
     use transport_enumerated_types_mod,                                        &
                                     only: splitting_none, monotone_none
 
@@ -286,9 +281,18 @@ contains
     type(r_tran_field_type),   target  :: ref_flux_restricted
     integer(tik)                       :: id
 
+    ! Configuration options retrieved from the config object
+    integer(kind=i_def)              :: panel_edge_treatment
+    integer(kind=i_def)              :: dep_pt_stencil_extent
+    integer(kind=i_def), allocatable :: horizontal_monotone(:)
+    logical(kind=l_def), allocatable :: enforce_min_value(:)
+    real(kind=r_def),    allocatable :: min_value(:)
+
     if ( LPROF ) call start_timing( id, 'transport.flux_precomp_init' )
 
     self%config => config
+    panel_edge_treatment = config%transport%panel_edge_treatment()
+    dep_pt_stencil_extent = config%transport%dep_pt_stencil_extent()
     self%splitting = splitting
     self%num_substeps = num_substeps
     self%to_initialise_by_step = present(flux)
@@ -298,7 +302,10 @@ contains
 
     ! Determine settings for extended mesh remapping of density
     if (panel_edge_treatment == panel_edge_treatment_extended_mesh) then
-      ref_config = get_dry_config()
+      horizontal_monotone = config%transport%horizontal_monotone()
+      enforce_min_value = config%transport%enforce_min_value()
+      min_value = config%transport%min_value()
+      ref_config = get_dry_config(config)
       self%ref_monotone = (horizontal_monotone(ref_config) /= monotone_none)
       self%ref_enforce_min_value = enforce_min_value(ref_config)
       self%ref_min_value = real(min_value(ref_config), r_tran)
@@ -334,7 +341,7 @@ contains
     local_mesh => prime_mesh%get_local_mesh()
     self%local_mesh_id = local_mesh%get_id()
 
-    if (use_shifted_mesh()) then
+    if (use_shifted_mesh(config)) then
       num_meshes = 2
       shifted_mesh => mesh_collection%get_mesh(prime_mesh, SHIFTED)
       allocate(self%mesh_ids(num_meshes))
@@ -961,7 +968,9 @@ contains
     type(r_tran_field_type),   pointer :: detj_w3
     character(len=str_def)             :: field_name
     integer(tik)                       :: id
+    integer(kind=i_def)                :: panel_edge_treatment
 
+    panel_edge_treatment = self%config%transport%panel_edge_treatment()
     mesh_idx = self%idx_from_mesh_id(mesh_id)
 
     if (step > self%num_steps + 1) then
@@ -1067,7 +1076,9 @@ contains
     type(r_tran_field_type)            :: tmp_field
     character(len=str_def)             :: field_name
     integer(tik)                       :: id
+    integer(kind=i_def)                :: panel_edge_treatment
 
+    panel_edge_treatment = self%config%transport%panel_edge_treatment()
     mesh_idx = self%idx_from_mesh_id(mesh_id)
 
     if (step > self%num_steps + 1) then
@@ -1248,6 +1259,9 @@ contains
     type(r_tran_field_type),   pointer :: detj_w3
     type(r_tran_field_type),   pointer :: ref_field
     integer(tik)                       :: id
+    integer(kind=i_def)                :: panel_edge_treatment
+
+    panel_edge_treatment = self%config%transport%panel_edge_treatment()
 
     ! If substepping, step can exceed num_steps, so take that into account here
     step_idx = MOD(step - 1, self%num_steps) + 1
@@ -1313,6 +1327,9 @@ contains
     type(r_tran_field_type),   pointer :: detj_w3
     type(r_tran_field_type),   pointer :: ref_field
     integer(tik)                       :: id
+    integer(kind=i_def)                :: panel_edge_treatment
+
+    panel_edge_treatment = self%config%transport%panel_edge_treatment()
 
     ! If substepping, step can exceed num_steps, so take that into account here
     step_idx = MOD(step - 1, self%num_steps) + 1
@@ -1664,10 +1681,13 @@ contains
     integer(kind=i_def)              :: mesh_idx, step_idx
     logical(kind=l_def)              :: outer_step_local
     integer(kind=i_def)              :: stencil_extent
+    integer(kind=i_def)              :: dep_pt_stencil_extent
     real(kind=r_tran)                :: dep_min, dep_max
     type(mesh_type),         pointer :: mesh
     type(r_tran_field_type), pointer :: dep_dist
     integer(tik)                     :: id
+
+    dep_pt_stencil_extent = self%config%transport%dep_pt_stencil_extent()
 
     ! If substepping, step can exceed num_steps, so take that into account here
     step_idx = MOD(step - 1, self%num_steps) + 1
@@ -1829,6 +1849,10 @@ contains
     type(r_tran_field_type)            :: tmp_mass
     type(r_tran_field_type)            :: tmp_field
     integer(tik)                       :: id
+    integer(kind=i_def)                :: panel_edge_treatment
+
+    panel_edge_treatment = self%config%transport%panel_edge_treatment()
+
     ! If substepping, step can exceed num_steps, so take that into account here
     step_idx = MOD(step - 1, self%num_steps) + 1
     mesh_idx = self%idx_from_mesh_id(mesh_id)
@@ -2221,7 +2245,7 @@ contains
       step_of_substep = MOD(step - 1, get_num_split_steps(self%splitting)) + 1
       hori_step = (                                                            &
         get_splitting_direction(self%splitting,step_of_substep) == direction_h &
-        .and. check_any_hori_scheme_ffsl()                                     &
+        .and. check_any_hori_scheme_ffsl(self%config)                          &
       )
       if (hori_step) then
         ref_mass => self%get_ref_mass_x(mesh_id, step, negative_check_flag=.false.)
@@ -2265,6 +2289,9 @@ contains
 
     integer(kind=i_def)      :: max_depth
     type(mesh_type), pointer :: mesh
+    integer(kind=i_def)      :: dep_pt_stencil_extent
+
+    dep_pt_stencil_extent = self%config%transport%dep_pt_stencil_extent()
 
     if (self%max_stencil_extent_computed) then
       max_depth = self%max_stencil_extent

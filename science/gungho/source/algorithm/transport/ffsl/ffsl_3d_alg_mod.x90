@@ -2,6 +2,8 @@
 ! (C) Crown copyright 2023 Met Office. All rights reserved.
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
+! Some content in this file was generated or refactored with assistance from
+! Met Office GitHub Copilot Enterprise [Claude Sonnet] (5.5); PR #1004.
 !-----------------------------------------------------------------------------
 !> @brief Module for 3D FFSL.
 !> @details Solves the 3D transport equation using the flux-form semi-Lagrangian
@@ -9,6 +11,7 @@
 module ffsl_3d_alg_mod
 
   ! Constants and types
+  use config_mod,                       only: config_type
   use constants_mod,                    only: r_tran, i_def, l_def
   use field_mod,                        only: field_type
   use fs_continuity_mod,                only: W2, W2H, W2V
@@ -42,8 +45,6 @@ module ffsl_3d_alg_mod
   use combine_w2_field_kernel_mod,      only: combine_w2_field_kernel_type
 
   ! Configuration options
-  use transport_config_mod,             only: ffsl_inner_order, &
-                                              ffsl_outer_order
 
   implicit none
 
@@ -136,9 +137,17 @@ contains
     integer(kind=i_def) :: vertical_order
     integer(tik)        :: id
 
+    ! Configuration options retrieved from the config object
+    type(config_type), pointer :: config
+    integer(kind=i_def)        :: ffsl_inner_order
+    integer(kind=i_def)        :: ffsl_outer_order
+
     if ( LPROF ) call start_timing( id, 'ffsl_3d_transport_alg' )
 
     ! Get pre-computed objects and set pointers --------------------------------
+    config => transport_controller%get_config()
+    ffsl_inner_order = config%transport%ffsl_inner_order()
+    ffsl_outer_order = config%transport%ffsl_outer_order()
     mesh => field_n%get_mesh()
     transport_metadata => transport_controller%get_transport_metadata()
 

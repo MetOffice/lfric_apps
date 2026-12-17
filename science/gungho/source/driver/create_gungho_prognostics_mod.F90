@@ -2,6 +2,8 @@
 ! (C) Crown copyright 2019 Met Office. All rights reserved.
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
+! Some content in this file was generated or refactored with assistance from
+! Met Office GitHub Copilot Enterprise [Claude Sonnet] (5.5); PR #1004.
 !-----------------------------------------------------------------------------
 
 !> @brief Create empty fields for use by the gungho model
@@ -41,8 +43,8 @@ module create_gungho_prognostics_mod
   use initialization_config_mod,      only: init_option,               &
                                             init_option_checkpoint_dump
   use io_config_mod,                  only: checkpoint_read, checkpoint_write
-  use transport_config_mod,           only : transport_ageofair
   use clock_mod,                      only : clock_type
+  use config_mod,                     only : config_type
   implicit none
 
   private
@@ -57,13 +59,15 @@ contains
   !> These two operations have to be separate because they have to happen
   !> at different times. The enabling of checkpoint fields has to happen
   !> before the io context closes, and this is too early for field creation.
+  !> @param  config Application namelist configuration object
   !> @param  proc   Processor to be applied to selected field specifiers
   !> @param  legacy Logical flag to enable/disable legacy checkpointing
-  subroutine process_gungho_prognostics(proc, legacy)
+  subroutine process_gungho_prognostics(config, proc, legacy)
     use field_spec_mod,            only : main => main_coll_dict, &
                                           adv => adv_coll_dict
     implicit none
 
+    type(config_type), intent(in) :: config
     class(processor_type) :: proc
     logical(l_def), intent(in) :: legacy
     class(clock_type), pointer :: clock
@@ -149,7 +153,7 @@ contains
         moist_idx=imr, order_h=ord_h, order_v=ord_v, ckp=checkpoint_flag))
     end do
 
-    if (transport_ageofair) then
+    if (config%transport%transport_ageofair()) then
       call proc%apply(make_spec('ageofair', main%none, &
         W3, adv_coll=adv%last_pos, order_h=ord_h, order_v=ord_v, ckp=.true., &
         legacy=legacy))
@@ -158,17 +162,20 @@ contains
 
   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
   !> @brief Create empty fields to be used as prognostics by the gungho model
+  !> @param[in]    config     Application namelist configuration object
   !> @param[in]    mesh       The current 3d mesh
   !> @param[in]    twod_mesh  The current 2d mesh
   !> @param[in]    mapper     Provides access to the field collections
   !> @param[in]    clock      The model clock
-  subroutine create_gungho_prognostics(mesh,                                  &
+  subroutine create_gungho_prognostics(config,                                &
+                                       mesh,                                  &
                                        twod_mesh,                             &
                                        mapper,                                &
                                        clock)
 
     implicit none
 
+    type(config_type), intent(in)             :: config
     type(mesh_type), intent(in), pointer      :: mesh
     type(mesh_type), intent(in), pointer      :: twod_mesh
     type( field_mapper_type ), intent(in)     :: mapper
@@ -183,7 +190,7 @@ contains
 
     legacy = (mesh%is_geometry_planar() .and. mesh%is_topology_periodic())
 
-    call process_gungho_prognostics(creator, legacy)
+    call process_gungho_prognostics(config, creator, legacy)
 
   end subroutine create_gungho_prognostics
 

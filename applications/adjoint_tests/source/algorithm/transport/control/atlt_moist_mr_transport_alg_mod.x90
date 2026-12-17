@@ -2,6 +2,8 @@
 ! (c) Crown copyright 2025 Met Office. All rights reserved.
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be brief.
+! Some content in this file was generated or refactored with assistance from
+! Met Office GitHub Copilot Enterprise [Claude Sonnet] (5.5); PR #1004.
 !-----------------------------------------------------------------------------
 !> @brief Module containing adjoint test for atl_moist_mr_transport_alg
 module atlt_moist_mr_transport_alg_mod
@@ -24,7 +26,6 @@ module atlt_moist_mr_transport_alg_mod
   use fs_continuity_mod,                   only : Wtheta
   use mr_indices_mod,                      only : nummr
   use function_space_collection_mod,       only : function_space_collection
-  use transport_metadata_collection_mod,   only : transport_metadata_collection
   use transport_metadata_mod,              only : transport_metadata_type
   use tl_transport_controller_mod,         only : tl_transport_controller_type
   use transport_controller_mod,            only : transport_controller_type

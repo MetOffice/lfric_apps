@@ -2,6 +2,8 @@
 ! (c) Crown copyright 2025 Met Office. All rights reserved.
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
+! Some content in this file was generated or refactored with assistance from
+! Met Office GitHub Copilot Enterprise [Claude Sonnet] (5.5); PR #1004.
 !-----------------------------------------------------------------------------
 !>
 !> @brief Drives the execution of the name_transport miniapp.
@@ -332,7 +334,7 @@ contains
     mesh => mesh_collection%get_mesh(prime_mesh_name)
 
     ! Set transport metadata for primal mesh
-    call name_transport_prerun_setup( num_base_meshes )
+    call name_transport_prerun_setup( modeldb%config, num_base_meshes )
 
     ! Initialise prognostic variables
     call name_transport_init_fields_alg( modeldb%config, mesh, wind, density, tracer_con )

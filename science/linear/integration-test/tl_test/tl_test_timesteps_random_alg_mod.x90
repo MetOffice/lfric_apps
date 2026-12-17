@@ -2,6 +2,8 @@
 ! (C) Crown copyright 2026 Met Office. All rights reserved.
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
+! Some content in this file was generated or refactored with assistance from
+! Met Office GitHub Copilot Enterprise [Claude Sonnet] (5.5); PR #1004.
 !-----------------------------------------------------------------------------
 
 ! Some content in this file was generated or refactored with assistance from
@@ -354,7 +356,7 @@ module tl_test_timesteps_random_alg_mod
           call moist_dyn_factors_alg( ls_moist_dyn, ls_mr )
         endif
 
-        call finalise_linear_model()
+        call finalise_linear_model( modeldb%config )
         call initialise_linear_model( mesh,  &
                                       modeldb )
 
@@ -363,7 +365,7 @@ module tl_test_timesteps_random_alg_mod
                           modeldb,    &
                           model_clock )
 
-        call finalise_linear_model()
+        call finalise_linear_model( modeldb%config )
 
 
         call invoke( setval_X( p_u, u ),         &

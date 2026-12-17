@@ -2,6 +2,8 @@
 ! (C) Crown copyright 2023 Met Office. All rights reserved.
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
+! Some content in this file was generated or refactored with assistance from
+! Met Office GitHub Copilot Enterprise [Claude Sonnet] (5.5); PR #1004.
 !-----------------------------------------------------------------------------
 !> @brief Module for controlling 1D vertical FFSL steps.
 !> @details Solves the 1D transport equation using the flux-form semi-Lagrangian
@@ -48,11 +50,6 @@ module ffsl_vert_alg_mod
                                         only: ffsl_flux_z_rev_nirvana_kernel_type
   use fv_difference_z_kernel_mod,       only: fv_difference_z_kernel_type
   use fv_divergence_z_kernel_mod,       only: fv_divergence_z_kernel_type
-
-  ! Configuration modules
-  use transport_config_mod, only: ffsl_unity_3d, &
-                                  wind_mono_top, &
-                                  wind_mono_top_depth
 
   implicit none
 
@@ -135,9 +132,13 @@ contains
 
     type(config_type), pointer :: config
 
+    ! Configuration option retrieved from the config object
+    logical(kind=l_def) :: ffsl_unity_3d
+
     if ( LPROF ) call start_timing( id, 'transport.ffsl_vertical' )
 
     config => transport_controller%get_config()
+    ffsl_unity_3d = config%transport%ffsl_unity_3d()
 
     transport_counter => transport_controller%get_transport_counter()
     transport_metadata => transport_controller%get_transport_metadata()
@@ -277,8 +278,16 @@ contains
 
     type(config_type), pointer :: config
 
+    ! Configuration options retrieved from the config object
+    logical(kind=l_def) :: ffsl_unity_3d
+    logical(kind=l_def) :: wind_mono_top
+    integer(kind=i_def) :: wind_mono_top_depth
+
     ! Get pre-computed objects and set pointers --------------------------------
     config => transport_controller%get_config()
+    ffsl_unity_3d = config%transport%ffsl_unity_3d()
+    wind_mono_top = config%transport%wind_mono_top()
+    wind_mono_top_depth = config%transport%wind_mono_top_depth()
     mesh => field_n%get_mesh()
     mesh_id = field_n%get_mesh_id()
 

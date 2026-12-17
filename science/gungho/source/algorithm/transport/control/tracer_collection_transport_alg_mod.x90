@@ -2,6 +2,8 @@
 ! (C) Crown copyright 2021 Met Office. All rights reserved.
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
+! Some content in this file was generated or refactored with assistance from
+! Met Office GitHub Copilot Enterprise [Claude Sonnet] (5.5); PR #1004.
 !-----------------------------------------------------------------------------
 !> @brief Contains routine for transporting a field collection of tracers.
 
@@ -237,8 +239,8 @@ contains
         coarse_mesh => mesh_collection%get_mesh(aerosol_mesh_name)
         coarse_fs => function_space_collection%get_fs(                         &
             coarse_mesh,                                                       &
-            get_element_order_h_transport(),                                   &
-            get_element_order_v_transport(),                                   &
+            get_element_order_h_transport(transport_controller%get_config()),  &
+            get_element_order_v_transport(transport_controller%get_config()),  &
             single_field_in%which_function_space()                             &
         )
         call coarse_field_in%initialise(coarse_fs)

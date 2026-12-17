@@ -2,6 +2,8 @@
 ! (c) Crown copyright 2021 Met Office. All rights reserved.
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
+! Some content in this file was generated or refactored with assistance from
+! Met Office GitHub Copilot Enterprise [Claude Sonnet] (5.5); PR #1004.
 !-------------------------------------------------------------------------------
 !
 !> @brief Compute theta and moisture mixing ratios for a saturated atmosphere.
@@ -36,8 +38,7 @@ use norm_alg_mod,                    only: rel_l2_error_alg
 use physics_mappings_alg_mod,        only: map_physics_scalars
 use planet_config_mod,               only: rd, p_zero, kappa, cp, recip_epsilon
 use theta_e_kernel_mod,              only: theta_e_kernel_type
-use transport_config_mod,            only: theta_variable, &
-                                           theta_variable_moist
+use transport_config_mod,            only: theta_variable_moist
 
 implicit none
 
@@ -136,7 +137,8 @@ subroutine init_saturated_profile_alg( config, theta, mr, exner, rho, moist_dyn 
   call mr_t%initialise( vector_space = wt_fs )
   call theta_pert%initialise( vector_space = wt_fs )
 
-  if (theta_moist_source .or. theta_variable == theta_variable_moist) then
+  if (theta_moist_source .or.                                                  &
+      config%transport%theta_variable() == theta_variable_moist) then
     cpv = heat_capacity_h2o_vapour
     cpl = heat_capacity_h2o
   else

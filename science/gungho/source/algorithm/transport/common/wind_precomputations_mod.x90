@@ -2,6 +2,8 @@
 ! (c) Crown copyright 2025 Met Office. All rights reserved.
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
+! Some content in this file was generated or refactored with assistance from
+! Met Office GitHub Copilot Enterprise [Claude Sonnet] (5.5); PR #1004.
 !-----------------------------------------------------------------------------
 !> @brief Defines the "wind precomputation" object, used in transport schemes
 !> @details This module controls the pre-computation of various fields relating
@@ -24,8 +26,8 @@
 module wind_precomputations_alg_mod
 
   use config_mod,                     only: config_type
-  use constants_mod,                  only: i_def, l_def, str_def, imdi,       &
-                                            r_tran, EPS_R_TRAN
+  use constants_mod,                  only: i_def, l_def, r_def, str_def,      &
+                                            imdi, r_tran, EPS_R_TRAN
   use extrusion_mod,                  only: SHIFTED, TWOD
   use sci_field_minmax_alg_mod,       only: get_field_minmax,                  &
                                             log_field_minmax
@@ -59,7 +61,7 @@ module wind_precomputations_alg_mod
                                             direction_3d
   use transport_constants_mod,        only: get_element_order_h_transport,     &
                                             get_element_order_v_transport
-  use transport_config_mod,           only: native_w2_wind_transport
+
 
 
   implicit none
@@ -132,6 +134,7 @@ module wind_precomputations_alg_mod
     procedure, public  :: get_prime_extrusion_mesh_id
     procedure, public  :: is_initialised
     procedure, public  :: get_mesh_id_from_idx
+    procedure, public  :: get_config
     procedure, public  :: get_wind
     procedure, public  :: get_wind_npdt
     procedure, public  :: get_number_mol_substeps
@@ -220,8 +223,8 @@ contains
     ! ------------------------------------------------------------------------ !
     ! Get correct element order arguments
     ! ------------------------------------------------------------------------ !
-    k_h = get_element_order_h_transport()
-    k_v = get_element_order_v_transport()
+    k_h = get_element_order_h_transport(config)
+    k_v = get_element_order_v_transport(config)
 
     ! ------------------------------------------------------------------------ !
     ! Set mesh IDs and indices
@@ -232,7 +235,7 @@ contains
     self%dt_substep = dt_substep
     self%config => config
 
-    if (use_shifted_mesh()) then
+    if (use_shifted_mesh(config)) then
       num_meshes = 2
       shifted_mesh => mesh_collection%get_mesh(prime_mesh, SHIFTED)
       allocate(self%mesh_ids(num_meshes))
@@ -247,7 +250,7 @@ contains
     ! ------------------------------------------------------------------------ !
     ! Allocate fields based on possible splittings
     ! ------------------------------------------------------------------------ !
-    num_fractions = get_max_num_fractions()
+    num_fractions = get_max_num_fractions(config)
 
     ! Core variables for just prime/shifted mesh
     allocate( self%wind_3d( num_meshes ) )
@@ -282,7 +285,7 @@ contains
     allocate( self%vert_wt_quintic_coeff( num_meshes, num_fractions, 6 ) )
     allocate( self%vert_wt_quintic_index( num_meshes, num_fractions, 6 ) )
 
-    if ( native_w2_wind_transport ) then
+    if ( config%transport%native_w2_wind_transport() ) then
       allocate( self%vert_w2h_linear_coeff( num_meshes, num_fractions, 2 ) )
       allocate( self%vert_w2h_cubic_coeff( num_meshes, num_fractions, 4 ) )
       allocate( self%vert_w2h_cubic_index( num_meshes, num_fractions, 4 ) )
@@ -471,6 +474,19 @@ contains
 
   end function get_mesh_id_from_idx
 
+  !> @brief Returns the configuration object for the object
+  !> @return Pointer to the application namelist configuration object
+  function get_config(self) result(config)
+
+    implicit none
+
+    class(wind_precomputations_type), target, intent(in) :: self
+    type(config_type),                       pointer     :: config
+
+    config => self%config
+
+  end function get_config
+
   !> @brief Returns the local mesh id for the object
   !> @return The identifier for the underlying local mesh
   function get_local_mesh_id(self) result(local_mesh_id)
@@ -614,11 +630,11 @@ contains
       num_mol_substeps = self%num_mol_3d_substeps(mesh_idx)
 
     case (direction_h)
-      frac_idx = get_fraction_idx(splitting, step)
+      frac_idx = get_fraction_idx(self%config, splitting, step)
       num_mol_substeps = self%num_mol_hori_substeps(mesh_idx, frac_idx)
 
     case (direction_v)
-      frac_idx = get_fraction_idx(splitting, step)
+      frac_idx = get_fraction_idx(self%config, splitting, step)
       num_mol_substeps = self%num_mol_vert_substeps(mesh_idx, frac_idx)
 
     case default
@@ -694,7 +710,7 @@ contains
 
     ! Get indices of the stored coefficients
     mesh_idx = self%idx_from_mesh_id(mesh_id)
-    frac_idx = get_fraction_idx(splitting, step)
+    frac_idx = get_fraction_idx(self%config, splitting, step)
 
     ! Point to the appropriate SL coefficients depending on the provided args
     select case (space)
@@ -789,7 +805,7 @@ contains
 
     ! Get indices of the stored coefficients
     mesh_idx = self%idx_from_mesh_id(mesh_id)
-    frac_idx = get_fraction_idx(splitting, step)
+    frac_idx = get_fraction_idx(self%config, splitting, step)
 
     ! Point to the appropriate SL coefficients depending on the provided args
     select case (space)
@@ -863,8 +879,6 @@ contains
     use calc_dep_pts_alg_mod,           only: calc_hori_dep_pts
     use departure_points_config_mod,    only: horizontal_method,               &
                                               horizontal_method_ffsl
-    use transport_config_mod,           only: dep_pt_stencil_extent
-
     implicit none
 
     class(wind_precomputations_type), target, intent(inout) :: self
@@ -877,6 +891,7 @@ contains
     integer(kind=i_def)                                     :: flux_step
     integer(kind=i_def)                                     :: mesh_idx
     integer(kind=i_def)                                     :: frac_idx
+    integer(kind=i_def)                                     :: dep_pt_stencil_extent
     type(mesh_type),                          pointer       :: mesh
     type(mesh_type),                          pointer       :: twod_mesh
     type(function_space_type),                pointer       :: w2h_fs
@@ -907,7 +922,7 @@ contains
 
       ! Check if they have been computed, based on if they are initialised
       mesh_idx = self%idx_from_mesh_id(mesh_id)
-      frac_idx = get_fraction_idx(splitting, step)
+      frac_idx = get_fraction_idx(self%config, splitting, step)
       if (.not. self%dep_dist_xy(mesh_idx, frac_idx)%is_initialised()) then
         frac = get_splitting_fraction(splitting, step)
         dt_split_step = self%dt_substep / REAL(frac, r_tran)
@@ -918,6 +933,7 @@ contains
         call self%dep_dist_xy(mesh_idx, frac_idx)%initialise(w2h_fs)
         call dummy_frac_wind%initialise(w2h_fs)
 
+        dep_pt_stencil_extent = self%config%transport%dep_pt_stencil_extent()
         ndata = 2*dep_pt_stencil_extent + 1
         twod_mesh => mesh_collection%get_mesh(mesh, TWOD)
         depk_fs => function_space_collection%get_fs(twod_mesh, 0, 0, W2H, ndata)
@@ -988,7 +1004,7 @@ contains
 
       ! Check if they have been computed, based on if they are initialised
       mesh_idx = self%idx_from_mesh_id(mesh_id)
-      frac_idx = get_fraction_idx(splitting, step)
+      frac_idx = get_fraction_idx(self%config, splitting, step)
       if (.not. self%dep_dist_z(mesh_idx, frac_idx)%is_initialised()) then
         compute_dep_cfl = .false.
         frac = get_splitting_fraction(splitting, step)
@@ -1300,7 +1316,7 @@ contains
       ! Check if they have been computed, based on whether the horizontal
       ! departure distances are initialised
       mesh_idx = self%idx_from_mesh_id(mesh_id)
-      frac_idx = get_fraction_idx(splitting, step)
+      frac_idx = get_fraction_idx(self%config, splitting, step)
 
       ! Try to get the departure distance, which will force it to be created,
       ! and the stencil extent to be calculated
@@ -1344,8 +1360,8 @@ contains
       ! Calculate vertical departure distance
       mesh => mesh_collection%get_mesh(mesh_id)
       mesh_idx = self%idx_from_mesh_id(mesh_id)
-      k_h = get_element_order_h_transport()
-      k_v = get_element_order_v_transport()
+      k_h = get_element_order_h_transport(self%config)
+      k_v = get_element_order_v_transport(self%config)
       w2v_fs => function_space_collection%get_fs(                              &
           mesh, k_h, k_v, W2V                                                  &
       )
@@ -1379,7 +1395,6 @@ contains
   !> @param[in] step      The step of the splitting to get the object for
   function get_split_ffsl_precomputations(self, splitting, step) result(split_ffsl_precomp)
 
-    use transport_config_mod,           only: dep_pt_stencil_extent
     use transport_enumerated_types_mod, only: splitting_hv
 
     implicit none
@@ -1392,11 +1407,14 @@ contains
     type(mesh_type),                 pointer :: mesh
     integer(kind=i_def)                      :: mesh_idx, frac_idx
     integer(kind=i_def)                      :: frac
+    integer(kind=i_def)                      :: dep_pt_stencil_extent
     real(kind=r_tran)                        :: dt_precomp
     type(r_tran_field_type)                  :: wind_flux
 
+    dep_pt_stencil_extent = self%config%transport%dep_pt_stencil_extent()
+
     mesh_idx = 1
-    frac_idx = get_fraction_idx(splitting, step)
+    frac_idx = get_fraction_idx(self%config, splitting, step)
 
     if (.not. self%split_ffsl_precomputations(frac_idx)%is_initialised()) then
       mesh => mesh_collection%get_mesh(self%mesh_ids(1))
@@ -1431,18 +1449,18 @@ contains
 
     use calc_dep_pts_alg_mod,      only: select_detj_at_w2
     use calc_max_cfl_kernel_mod,   only: calc_max_cfl_kernel_type
-    use transport_config_mod,      only: max_vert_cfl_calc,                    &
-                                         max_vert_cfl_calc_uniform,            &
-                                         max_vert_cfl_calc_dep_point,          &
-                                         cfl_mol_1d_stab,                      &
-                                         cfl_mol_2d_stab,                      &
-                                         cfl_mol_3d_stab
+    use transport_config_mod,      only: max_vert_cfl_calc_uniform,            &
+                                         max_vert_cfl_calc_dep_point
 
     implicit none
 
     class(wind_precomputations_type), target, intent(inout) :: self
     integer(kind=i_def),                      intent(in)    :: mesh_id
 
+    integer(kind=i_def)                :: max_vert_cfl_calc
+    real(kind=r_def)                   :: cfl_mol_1d_stab
+    real(kind=r_def)                   :: cfl_mol_2d_stab
+    real(kind=r_def)                   :: cfl_mol_3d_stab
     integer(kind=i_def)                :: mesh_idx, frac_idx
     integer(kind=i_def)                :: k_h, k_v
     real(kind=r_tran)                  :: frac_real
@@ -1462,8 +1480,12 @@ contains
 
     mesh => mesh_collection%get_mesh(mesh_id)
     mesh_idx = self%idx_from_mesh_id(mesh_id)
-    k_h = get_element_order_h_transport()
-    k_v = get_element_order_v_transport()
+    max_vert_cfl_calc = self%config%transport%max_vert_cfl_calc()
+    cfl_mol_1d_stab = self%config%transport%cfl_mol_1d_stab()
+    cfl_mol_2d_stab = self%config%transport%cfl_mol_2d_stab()
+    cfl_mol_3d_stab = self%config%transport%cfl_mol_3d_stab()
+    k_h = get_element_order_h_transport(self%config)
+    k_v = get_element_order_v_transport(self%config)
     w2_fs => function_space_collection%get_fs(                                 &
         mesh, k_h, k_v, W2                                                     &
     )
@@ -1570,7 +1592,7 @@ contains
     ! Vertical Courant number
     cfl_limit = REAL(cfl_mol_1d_stab, r_tran) + EPS_R_TRAN
     do frac_idx = 1, SIZE(self%num_mol_vert_substeps(mesh_idx,:))
-      frac_real = REAL(get_fraction_from_idx(frac_idx), r_tran)
+      frac_real = REAL(get_fraction_from_idx(self%config, frac_idx), r_tran)
       self%max_courant_vert(mesh_idx, frac_idx) = max_courant_vert / frac_real
       self%num_mol_vert_substeps(mesh_idx, frac_idx) =                         &
           1 + INT(self%max_courant_vert(mesh_idx, frac_idx) / cfl_limit, i_def)
@@ -1579,7 +1601,7 @@ contains
     ! Horizontal Courant number
     cfl_limit = REAL(cfl_mol_2d_stab, r_tran) + EPS_R_TRAN
     do frac_idx = 1, SIZE(self%num_mol_hori_substeps(mesh_idx,:))
-      frac_real = REAL(get_fraction_from_idx(frac_idx), r_tran)
+      frac_real = REAL(get_fraction_from_idx(self%config, frac_idx), r_tran)
       self%max_courant_hori(mesh_idx, frac_idx) =  max_courant_hori / frac_real
       self%num_mol_hori_substeps(mesh_idx, frac_idx) =                         &
           1 + INT(self%max_courant_hori(mesh_idx, frac_idx) / cfl_limit, i_def)
@@ -1634,7 +1656,7 @@ contains
 
     ! Get indices of the stored coefficients
     mesh_idx = self%idx_from_mesh_id(mesh_id)
-    frac_idx = get_fraction_idx(splitting, step)
+    frac_idx = get_fraction_idx(self%config, splitting, step)
     dep_dist_z => self%get_dep_dist_z(mesh_id, splitting, step)
 
     if ( LPROF ) call start_timing( id, 'transport.wind_precomp' )

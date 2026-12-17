@@ -2,6 +2,8 @@
 ! (c) Crown copyright 2022 Met Office. All rights reserved.
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
+! Some content in this file was generated or refactored with assistance from
+! Met Office GitHub Copilot Enterprise [Claude Sonnet] (5.5); PR #1004.
 !-----------------------------------------------------------------------------
 !> @brief Computes the flux F of a density by a wind U: F = density*U, as
 !!        well as the advective increment U.grad(density)
@@ -66,10 +68,8 @@ contains
     use sci_fem_constants_mod,           only: get_rmultiplicity_fe, &
                                                get_rmultiplicity_fv
     use sample_field_kernel_mod,         only: sample_field_kernel_type
-    use transport_config_mod,            only: operators,     &
-                                               operators_fv,  &
-                                               operators_fem, &
-                                               fv_horizontal_order
+    use transport_config_mod,            only: operators_fv,  &
+                                               operators_fem
     use wt_advective_update_alg_mod,     only: wt_advective_update_alg
     use monotonic_update_kernel_mod,     only: monotonic_update_kernel_type
     use transport_constants_mod,         only: get_element_order_h_transport, &
@@ -106,10 +106,17 @@ contains
                                           do_vertical_monotone
     logical(kind=l_def)                :: use_fe
 
+    ! Configuration options retrieved from the config object
+    integer(kind=i_def)                :: operators
+    integer(kind=i_def)                :: fv_horizontal_order
+
+    operators = config%transport%operators()
+    fv_horizontal_order = config%transport%fv_horizontal_order()
+
     mesh => density%get_mesh()
 
-    k_h = get_element_order_h_transport()
-    k_v = get_element_order_v_transport()
+    k_h = get_element_order_h_transport(config)
+    k_v = get_element_order_v_transport(config)
     use_fe = k_h > 0 .or. k_v > 0
 
     select case ( density%which_function_space() )

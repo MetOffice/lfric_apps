@@ -2,6 +2,8 @@
 ! (c) Crown copyright 2025 Met Office. All rights reserved.
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
+! Some content in this file was generated or refactored with assistance from
+! Met Office GitHub Copilot Enterprise [Claude Sonnet] (5.5); PR #1004.
 !-----------------------------------------------------------------------------
 !> @brief Module containing adjoint test for adj_poly2d_recon_lookup_kernel
 
@@ -23,7 +25,6 @@ module adjt_poly2d_recon_lookup_alg_mod
                                                    LOG_LEVEL_INFO,  &
                                                    LOG_LEVEL_DEBUG, &
                                                    log_scratch_space
-  use transport_config_mod,                 only : fv_horizontal_order
   use transport_constants_mod,              only : get_hori_wt_mol_coeffs
   use adj_lookup_table_mod,                 only : adj_lookup_table_type
 
@@ -95,9 +96,13 @@ module adjt_poly2d_recon_lookup_alg_mod
     real(kind=r_tran)                   :: machine_tol
     real(kind=r_tran)                   :: relative_diff
 
+    ! Configuration option retrieved from the config object
+    integer(kind=i_def)                 :: fv_horizontal_order
+
     nullify(coeff, vector_space_wt_md_ptr, vector_space_wtheta_ptr, &
             lookup, lookup_field, num_sets_field)
 
+    fv_horizontal_order = config%transport%fv_horizontal_order()
     if (mod(fv_horizontal_order, 2) == 0) then
       stencil_size = 1 + 2*fv_horizontal_order + fv_horizontal_order**2
     else
