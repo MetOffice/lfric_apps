@@ -38,9 +38,10 @@ module create_gungho_prognostics_mod
                                              mr_names
   use moist_dyn_mod,                  only : num_moist_factors, &
                                              moist_dyn_names
-  use initialization_config_mod,      only: init_option,               &
-                                            init_option_checkpoint_dump
-  use io_config_mod,                  only: checkpoint_read, checkpoint_write
+  use initialization_config_mod,      only : init_option,                 &
+                                             init_option_checkpoint_dump, &
+                                             init_option_shallow_lfric_start_dump
+  use io_config_mod,                  only : checkpoint_read, checkpoint_write
   use transport_config_mod,           only : transport_ageofair
   use clock_mod,                      only : clock_type
   implicit none
@@ -100,8 +101,9 @@ contains
     checkpoint_flag =                                                &
       mod(clock%get_first_step()-1, reference_reset_freq) /= 0 .or.  &
       mod(clock%get_last_step(),    reference_reset_freq) /= 0
-    if (checkpoint_read .or. &
-         init_option == init_option_checkpoint_dump) then
+    if ( checkpoint_read .or.                            &
+         init_option == init_option_checkpoint_dump .or. &
+         init_option == init_option_shallow_lfric_start_dump ) then
       ! If the first timestep of this run IS an operator calc timestep, but the
       ! first timestep of the next run IS NOT, then checkpoint_flag
       ! must be false to allow model to start running, as the operator

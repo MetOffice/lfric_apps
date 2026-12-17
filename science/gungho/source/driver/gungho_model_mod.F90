@@ -162,7 +162,8 @@ contains
   subroutine persistor_init(self, clock)
 
     use initialization_config_mod, only: init_option, &
-                                         init_option_checkpoint_dump
+                                         init_option_checkpoint_dump, &
+                                         init_option_shallow_lfric_start_dump
     use io_config_mod,             only: checkpoint_read, &
                                          checkpoint_write, &
                                          checkpoint_times, &
@@ -209,7 +210,9 @@ contains
       end select
     end if
 
-    if (checkpoint_read .or. init_option == init_option_checkpoint_dump) then
+    if (checkpoint_read .or. &
+        init_option == init_option_checkpoint_dump .or. &
+        init_option == init_option_shallow_lfric_start_dump) then
       allocate(self%ckp_inp(1))
       call self%ckp_inp(1)%init(ckp_inp_id)
     end if
@@ -223,7 +226,8 @@ contains
   subroutine persistor_apply(self, spec)
 
     use initialization_config_mod, only: init_option, &
-                                         init_option_checkpoint_dump
+                                         init_option_checkpoint_dump, &
+                                         init_option_shallow_lfric_start_dump
     use io_config_mod,             only: checkpoint_read, &
                                          checkpoint_write, checkpoint_times
     use files_config_mod,          only: checkpoint_stem_name
@@ -240,7 +244,9 @@ contains
         call add_field(self%ckp_out, spec%name, mode=CHECKPOINTING, &
           operation=operation, id_as_name=.true., legacy=spec%legacy)
       end if
-      if (checkpoint_read .or. init_option == init_option_checkpoint_dump) &
+      if (checkpoint_read .or. &
+          init_option == init_option_checkpoint_dump .or. &
+          init_option == init_option_shallow_lfric_start_dump) &
         call add_field(self%ckp_inp, spec%name, mode=RESTARTING, &
           operation=operation, id_as_name=.true., legacy=spec%legacy)
     end if
@@ -270,7 +276,8 @@ contains
     use section_choice_config_mod,      only: stochastic_physics, &
                                               stochastic_physics_um
     use initialization_config_mod, only: init_option, &
-                                         init_option_checkpoint_dump
+                                         init_option_checkpoint_dump, &
+                                         init_option_shallow_lfric_start_dump
     use io_config_mod,                  only: checkpoint_read, checkpoint_write
 
     implicit none
@@ -368,7 +375,9 @@ contains
       end if
 #endif
     end if
-    if (checkpoint_read .or. init_option == init_option_checkpoint_dump) then
+    if (checkpoint_read .or. &
+        init_option == init_option_checkpoint_dump .or. &
+        init_option == init_option_shallow_lfric_start_dump) then
       if ( encorr_usage /= encorr_usage_none ) then
         call add_field( persistor%ckp_inp, "temperature_correction_rate", &
                         mode=RESTARTING, operation="once",                &
