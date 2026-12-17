@@ -28,6 +28,7 @@
         "lfric_atm_nwp_gal10-pert-C12_azspice_gnu_fast-debug-32bit",
         "lfric_atm_nwp_gal10-tr_bdf2-C12_azspice_gnu_fast-debug-32bit",
         "lfric_atm_nwp_gal10_regrav-C12_azspice_gnu_fast-debug-32bit",
+        "lfric_atm_nwp_gal10_moist_cp_bl-C12_azspice_gnu_fast-debug-32bit",
         "lfric_atm_nwp_casim-C12_azspice_gnu_fast-debug-32bit",
         "lfric_atm_clim_casim_ukca-C12_azspice_gnu_fast-debug-32bit",
         "lfric_atm_nwp_coma9-C12_azspice_gnu_fast-debug-32bit",

@@ -31,3 +31,15 @@ class vnXX_txxx(MacroUpgrade):
         # Add settings
         return config, self.reports
 """
+
+
+class vn33_tXXX(MacroUpgrade):
+    """Upgrade macro for ticket #XXX by Thomas Bendall."""
+
+    BEFORE_TAG = "vn3.3"
+    AFTER_TAG = "vn3.3_tXXX"
+
+    def upgrade(self, config, meta_config=None):
+        # Commands From: interfaces/physics_schemes_interface/rose-meta/um-boundary_layer
+        self.add_setting(config, ["namelist:blayer", "bl_cp"], "'none'")
+        return config, self.reports

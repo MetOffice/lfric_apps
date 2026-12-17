@@ -27,6 +27,9 @@ module planet_constants_mod
             etar_32b, lcrcp_32b, ls_32b, lsrcp_32b, planet_radius_bl,         &
             recip_kappa_bl, power, ex_power, lcrcp_def, lsrcp_def,            &
             recip_kappa_def, g_over_r, g_over_r_def
+  ! Latent heat of sublimation at the reference temperature. Same value as
+  ! ls, which uses the legacy naming convention.
+  public :: L_sub_ref, L_sub_ref_32b, L_sub_ref_bl
 
   ! The following variables have been hidden as they are not currently
   ! required to build the extracted UM code. They have been left in
@@ -104,8 +107,9 @@ module planet_constants_mod
   real(r_um), protected :: grcp                ! g/cp
   real(r_um), protected :: lcrcp               ! lc/cp
   real(r_um), protected :: lfrcp               ! lf/cp
-  real(r_um), protected :: ls                  ! lc+lf
+  real(r_um), protected :: ls                  ! lc+lf (legacy convention)
   real(r_um), protected :: lsrcp               ! (lc+lf)/cp
+  real(r_um), protected :: L_sub_ref           ! lc+lf
   real(r_um), protected :: cv                  ! cp-r
   real(r_um), protected :: recip_a2            ! 1.0/(planet_radius*planet_radius)
   real(r_um), protected :: g_over_r            ! g/r
@@ -118,6 +122,7 @@ module planet_constants_mod
   real(real32), protected :: etar_32b
   real(real32), protected :: lcrcp_32b
   real(real32), protected :: ls_32b
+  real(real32), protected :: L_sub_ref_32b
   real(real32), protected :: lsrcp_32b
 
   ! BL precision versions
@@ -133,7 +138,8 @@ module planet_constants_mod
   real(r_bl), protected :: etar_bl                ! 1.0/(1.0-repsilon)
   real(r_bl), protected :: rd_bl
   real(r_bl), protected :: repsilon_bl
-  real(r_bl), protected :: ls_bl                  ! lc+lf
+  real(r_bl), protected :: ls_bl                  ! lc+lf (legacy convention)
+  real(r_bl), protected :: L_sub_ref_bl           ! lc+lf
   real(r_bl), protected :: planet_radius_bl
 
   ! Versions at native r_def precision
@@ -199,6 +205,7 @@ subroutine set_planet_constants()
   lcrcp    = real( latent_heat_h2o_condensation / lfric_cp, r_um )
   lfrcp    = real( latent_heat_h2o_fusion / lfric_cp, r_um )
   ls       = real( latent_heat_h2o_condensation + latent_heat_h2o_fusion, r_um )
+  L_sub_ref = ls
   lsrcp    = real( (latent_heat_h2o_condensation + latent_heat_h2o_fusion) / &
                    lfric_cp, r_um )
 
@@ -216,6 +223,7 @@ subroutine set_planet_constants()
   etar_32b = real(etar, real32)
   lcrcp_32b = real(lcrcp, real32)
   ls_32b = real(ls, real32)
+  L_sub_ref_32b = ls_32b
   lsrcp_32b = real(lsrcp, real32)
 
   ! Set BL precision versions
@@ -232,6 +240,7 @@ subroutine set_planet_constants()
   etar_bl = real(etar, r_bl)
   repsilon_bl = real(repsilon, r_bl)
   ls_bl = real(ls, r_bl)
+  L_sub_ref_bl = ls_bl
   planet_radius_bl = real(planet_radius, r_bl)
 
   ! Set BL precision versions
