@@ -386,7 +386,7 @@ contains
       call invoke( X_plus_Y(tr_and_bdf2_flux, total_dry_flux, flux_this_outer) )
 
     ! If we are in final outer iteration store dry flux if we are using TR or coarse aerosol transport
-    else if (outer == outer_iterations .and.(stepper == stepper_tr .or.
+    else if (outer == outer_iterations .and.(stepper == stepper_tr .or.        &
             (use_multires_coupling .and. coarse_aerosol_transport))) then
       flux_precomputations => transport_controller%get_flux_precomputations()
       flux_this_outer => flux_precomputations%get_total_ref_flux()
