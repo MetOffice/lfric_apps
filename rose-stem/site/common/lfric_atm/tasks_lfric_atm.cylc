@@ -760,6 +760,20 @@
         "plot_str": "plot_map.py -encorr $NODAL_DATA_DIR/lfric_diagnostics.nc  $PLOT_DIR",
     }) %}
 
+{% elif task_ns.conf_name == "clim_gal10_chem_asad-C12" %}
+
+    {% do task_dict.update({
+        "opt_confs": ["climate","reynolds","chemistry","asad_full","lowres_stp","um_dump"],
+        "resolution": "C12",
+        "DT": 1800,
+        "tsteps": 144,
+        "crun": 2,
+        "crun_compare": false,
+        "mpi_parts": 6,
+        "kgo_checks": ["checksum"],
+        "plot_str": "plot_map.py -encorr $NODAL_DATA_DIR/lfric_diagnostics.nc  $PLOT_DIR",
+    }) %}
+
 {% elif task_ns.conf_name == "clim_gal10_chem-tr_bdf2-C12" %}
 
     {% do task_dict.update({
