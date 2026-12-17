@@ -89,7 +89,8 @@ contains
                                              tik, LPROF
     use log_mod,                       only: log_event, LOG_LEVEL_DEBUG
 
-    use chemistry_config_mod,          only: chem_scheme,                      &
+    use chemistry_config_mod,          only: chemistry_is_loaded,              &
+                                             chem_scheme,                      &
                                              chem_scheme_strattrop,            &
                                              chem_timestep,                    &
                                              photol_scheme, photol_scheme_off, &
@@ -1047,9 +1048,11 @@ contains
                        setval_c(surf_albedo, 0.0_r_def) )
 
     ! Set isoprene and monoterpene ancillary emissions if using interactive
-    if ( config%chemistry%l_ukca_ibvoc() ) then
-      call invoke ( setval_c(emiss_c5h8, 0.0_r_def),                           &
-                    setval_c(emiss_monoterp, 0.0_r_def) )
+    if ( chemistry_is_loaded() ) then
+      if ( config%chemistry%l_ukca_ibvoc() ) then
+        call invoke ( setval_c(emiss_c5h8, 0.0_r_def),                         &
+                      setval_c(emiss_monoterp, 0.0_r_def) )
+      end if
     end if
 
     ! Multi-dimensional field: photol_rates
