@@ -16,9 +16,11 @@
 
       <!-- File definition for LFRic diagnostic file read -->
       <file id="lfric_checkpoint_read" name="lfric_checkpoint_read" mode="read" output_freq="1ts" convention="UGRID" cyclic="true" enabled=".TRUE.">
-        <!-- Atmosphere fields -->
-        <field id="restart_theta" name="theta" long_name="air_potential_temperature" standard_name="air_potential_temperature" unit="K" grid_ref="full_level_face_grid" operation="once" />
-	<field id="restart_rho" name="rho" long_name="air_density" standard_name="air_density" unit="kg m-3" grid_ref="half_level_face_grid" operation="once" />
+        <field_group id="lfric_checkpoint_read_field_group">
+          <!-- Atmosphere fields -->
+          <field id="restart_theta" name="theta" long_name="air_potential_temperature" standard_name="air_potential_temperature" unit="K" grid_ref="full_level_face_grid" operation="once" />
+          <field id="restart_rho" name="rho" long_name="air_density" standard_name="air_density" unit="kg m-3" grid_ref="half_level_face_grid" operation="once" />
+        </field_group>
       </file>
 
     </file_definition>
@@ -55,11 +57,13 @@
       </variable_group>
 
       <variable_group id = "parameters" >
+        <variable id = "transport_protocol" type="string" >p2p</variable>
+        <variable id = "services_use_window_manager" type="bool">false</variable>
         <variable id = "using_server" type = "bool" >false</variable>
-        <variable id = "using_oasis" type = "bool">false</variable>
-        <variable id = "info_level" type = "int" >50</variable>
-        <variable id = "print_file" type="bool">true</variable>
-        <variable id = "oasis_codes_id" type="string" >lfric2lfric lfric2lfric</variable>
+        <variable id = "using_oasis" type = "bool">true</variable>
+        <variable id = "clients_code_id" type = "string">lfric</variable>
+        <variable id = "info_level" type = "int" >$XIOS_INFO_LEVEL</variable>
+        <variable id = "print_file" type="bool">$XIOS_PRINT_FILE</variable>
       </variable_group>
     </variable_definition>
   </context>

@@ -1,7 +1,7 @@
 Inner product checksum conv_prog_dtheta =                0
 Inner product checksum snow_soot =                0
-Inner product checksum unfrozen_soil_moisture = 40A0FD6AFFA0A8ED
-Inner product checksum sea_ice_temperature = 444C5B001B7C7A2D
+Inner product checksum unfrozen_soil_moisture = 40A0FD6AFFA0A8EE
+Inner product checksum sea_ice_temperature = 444C5B001B7C7A2E
 Inner product checksum m_g =                0
 Inner product checksum lbc_m_g =                0
 Inner product checksum m_ci = 3E1390C1652D7D73
