@@ -1030,6 +1030,7 @@ contains
            nrsteps=45,                                                         &
            l_ukca_asad_columns=.true.,                                         &
            l_ukca_asad_full=l_ukca_asad_full,                                  &
+           ukca_chem_full_chunk_size=ukca_chem_full_chunk_size,                &
            l_ukca_intdd=.true.,                                                &
            l_ukca_ddep_lev1=.false.,                                           &
            l_ukca_ddepo3_ocean=.false.,                                        &
@@ -1925,7 +1926,6 @@ contains
            !
            i_mode_nzts=15,                                                     &
            ukca_mode_seg_size=i_ukca_mode_seg_size,                            &
-           ukca_chem_full_chunk_size=ukca_chem_full_chunk_size,                &
            ! i_mode_setup hard coded to ukca_i_du_2mode (6) for dust_and_clim
            i_mode_setup=ukca_i_du_2mode,                                       &
            i_mode_nucscav=i_mode_nucscav,                                      &
