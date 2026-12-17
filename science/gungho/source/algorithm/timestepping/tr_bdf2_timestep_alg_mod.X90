@@ -124,6 +124,7 @@ module tr_bdf2_timestep_alg_mod
                                         blend_frequency_final
   use formulation_config_mod,     only: moisture_formulation_dry
   use initialization_config_mod,  only: init_option_checkpoint_dump,           &
+                                        init_option_shallow_lfric_start_dump,  &
                                         lbc_option_um2lfric_file
   use physics_config_mod,         only: smagorinsky_placement_outer
   use section_choice_config_mod,  only: cloud_um, aerosol_um, cloud_none,      &
@@ -940,7 +941,9 @@ contains
           mod(model_clock%get_last_step(),    reference_reset_freq) /= 0       &
       )
 
-      if (checkpoint_read .or. init_option == init_option_checkpoint_dump) then
+      if (checkpoint_read .or.                            &
+          init_option == init_option_checkpoint_dump .or. &
+          init_option == init_option_shallow_lfric_start_dump) then
         ! If the first timestep of this run IS an operator calc timestep, but
         ! the first timestep of the next run IS NOT, then checkpoint_flag
         ! must be false to allow model to start running, as the operator

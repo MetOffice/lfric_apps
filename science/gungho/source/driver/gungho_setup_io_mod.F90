@@ -103,27 +103,28 @@ module gungho_setup_io_mod
                                        ls_directory,              &
                                        coarse_ancil_directory,    &
                                        internal_flux_ancil_path
-  use initialization_config_mod, only: init_option,               &
-                                       init_option_fd_start_dump, &
-                                       init_option_checkpoint_dump,&
-                                       ancil_option,              &
-                                       ancil_option_start_dump,   &
-                                       ancil_option_fixed,        &
-                                       ancil_option_idealised,    &
-                                       ancil_option_updating,     &
-                                       lbc_option,                &
-                                       lbc_option_gungho_file,    &
-                                       lbc_option_um2lfric_file,  &
-                                       ls_option,                 &
-                                       ls_option_file,            &
-                                       sst_source,                &
-                                       sst_source_start_dump,     &
-                                       sea_ice_source,            &
-                                       sea_ice_source_start_dump, &
-                                       coarse_aerosol_ancil,      &
-                                       coarse_orography_ancil,    &
-                                       coarse_ozone_ancil,        &
-                                       snow_source,               &
+  use initialization_config_mod, only: init_option,                          &
+                                       init_option_fd_start_dump,            &
+                                       init_option_checkpoint_dump,          &
+                                       init_option_shallow_lfric_start_dump, &
+                                       ancil_option,                         &
+                                       ancil_option_start_dump,              &
+                                       ancil_option_fixed,                   &
+                                       ancil_option_idealised,               &
+                                       ancil_option_updating,                &
+                                       lbc_option,                           &
+                                       lbc_option_gungho_file,               &
+                                       lbc_option_um2lfric_file,             &
+                                       ls_option,                            &
+                                       ls_option_file,                       &
+                                       sst_source,                           &
+                                       sst_source_start_dump,                &
+                                       sea_ice_source,                       &
+                                       sea_ice_source_start_dump,            &
+                                       coarse_aerosol_ancil,                 &
+                                       coarse_orography_ancil,               &
+                                       coarse_ozone_ancil,                   &
+                                       snow_source,                          &
                                        snow_source_surf
   use io_config_mod,             only: use_xios_io,               &
                                        diagnostic_frequency,      &
@@ -916,7 +917,8 @@ module gungho_setup_io_mod
     end if
 
     ! Read checkpoint file as though it were start dump
-    if ( init_option == init_option_checkpoint_dump .and. &
+    if ( ( init_option == init_option_checkpoint_dump .or.             &
+           init_option == init_option_shallow_lfric_start_dump ) .and. &
          .not. checkpoint_read ) then
       ! Create dump filename from stem
       write(dump_fname,'(A)') trim(start_dump_directory)//'/'// &

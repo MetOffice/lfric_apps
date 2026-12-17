@@ -56,8 +56,9 @@ module semi_implicit_timestep_alg_mod
   use io_config_mod,              only: write_conservation_diag, write_diag,  &
                                         use_xios_io, diagnostic_frequency,    &
                                         checkpoint_read
-  use initialization_config_mod,  only: init_option,                 &
-                                        init_option_checkpoint_dump, &
+  use initialization_config_mod,  only: init_option,                          &
+                                        init_option_checkpoint_dump,          &
+                                        init_option_shallow_lfric_start_dump, &
                                         lbc_option_um2lfric_file
   use mixed_solver_config_mod,    only: guess_np1, reference_reset_time
   use stochastic_physics_config_mod, only : use_spt, use_skeb, stph_spectral_dim
@@ -820,7 +821,9 @@ contains
       checkpoint_reference_fields = &
            mod(model_clock%get_first_step()-1, reference_reset_freq) /= 0 .or. &
            mod(model_clock%get_last_step(),    reference_reset_freq) /= 0
-      if (checkpoint_read .or. init_option == init_option_checkpoint_dump) then
+      if ( checkpoint_read .or.                            &
+           init_option == init_option_checkpoint_dump .or. &
+           init_option == init_option_shallow_lfric_start_dump ) then
         ! If the first timestep of this run IS an operator calc timestep, but
         ! the first timestep of the next run IS NOT, then checkpoint_flag
         ! must be false to allow model to start running, as the operator
