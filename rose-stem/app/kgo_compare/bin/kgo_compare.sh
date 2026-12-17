@@ -69,8 +69,9 @@ kgo_database=false
 rose_conf="$HOME/.metomi/rose.conf"
 if [[ -f "$rose_conf" ]]; then
     kgo_database_value=$(awk -F= '
-        /^\[/ { section = $0 }
-        section == "[rose-ana]" && $1 == "kgo-database" { gsub(/[[:space:]]/, "", $2); value = $2 }
+        /^\[/ { section = $0; gsub(/[[:space:]]/, "", section) }
+        { key = $1; gsub(/[[:space:]]/, "", key) }
+        section == "[rose-ana]" && key == "kgo-database" { gsub(/[[:space:]]/, "", $2); value = $2 }
         END { print value }
     ' "$rose_conf")
     [[ "$kgo_database_value" == ".true." ]] && kgo_database=true
