@@ -265,9 +265,7 @@
                 application_run_task]) %}
         {% endfor %}
     {% endif %}
-{#Maybe emulate one of these for the perftools? We could do the whole thing this way round#}
-{#but that would require a slight rewrite of the build susystem checks#}
-{#but thats doable - always ref the same thing#}
+
     {% if checksum_kgo %}
         {% set checksum_task = "check_"~
                                task_ns.application~"_"~
@@ -280,8 +278,9 @@
         {% endif %}
         {% do graph_sections.append([
             application_run_task,
-            checksum_task~"?"]) %}
+            checksum_task]) %}
     {% endif %}
+
     {% if full_kgo %}
         {% set full_kgo_task = "kgo_compare_"~
                                 task_ns.application~"_"~
@@ -296,6 +295,7 @@
             application_run_task, full_kgo_task
         ]) %}
     {% endif %}
+
     {% if plot %}
         {% set plot_task = "plot_"~
                            task_ns.application~"_"~
