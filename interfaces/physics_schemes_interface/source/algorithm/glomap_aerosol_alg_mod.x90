@@ -10,6 +10,7 @@
 module glomap_aerosol_alg_mod
 
   ! Derived Types
+  use config_mod,                      only: config_type
   use constants_mod,                   only: i_def, l_def
   use field_mod,                       only: field_type
   use field_collection_mod,            only: field_collection_type
