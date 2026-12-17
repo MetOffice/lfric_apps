@@ -2,6 +2,8 @@
 # (C) Crown copyright Met Office. All rights reserved.
 # The file LICENCE, distributed with this code, contains details of the terms
 # under which the code may be used.
+# Some content in this file was generated or refactored with assistance from
+# Met Office GitHub Copilot Enterprise [Claude Opus] (5.5); PR #1016.
 # -----------------------------------------------------------------------------
 """
 OMP CPU transform script for UKCA GLOMAP.
@@ -39,6 +41,7 @@ Future work:
 from psyclone.psyir.nodes import Loop
 from psyclone.transformations import OMPParallelLoopTrans, TransformationError
 from psyclone.psyir.symbols import DataSymbol
+from transmute_psytrans.transmute_functions import first_priv_red_init
 
 OMP_TRANS = OMPParallelLoopTrans()
 RESOLVE_IMPORTS = True
@@ -94,9 +97,17 @@ def trans(psyir):
                 symbols_to_add.extend(
                     ["i_end", "i_end_cp", "j", "nbs_index", "y"]
                 )
+                parent, position = loop.parent, loop.position
                 OMPParallelLoopTrans(omp_schedule="dynamic").apply(
                     loop, force_private=symbols_to_add, **opts
                 )
+                # CCE fix: PSyclone makes these FIRSTPRIVATE (many CodeBlocks
+                # in the region), so they must be initialised beforehand
+                directive = parent.children[position]
+                _, fprivate, _ = directive.infer_sharing_attributes()
+                first_priv_red_init(
+                    directive, sorted(sym.name for sym in fprivate),
+                    insert_at_start=True)
 
             except TransformationError as err:
                 raise TransformationError(
