@@ -166,7 +166,7 @@ class vn32_t240(MacroUpgrade):
         self.add_setting(config, [nml,"coef_auto_cl"], cfauto)
 
         # Add new ice-to-snow autoconversion settings
-        self.add_setting(config, [nml,"autoc_cf_opt"], "quadratic")
+        self.add_setting(config, [nml,"autoc_cf_opt"], "'quadratic'")
         self.add_setting(config, [nml,"coef_auto_cf"], "0.025")
 
         # Also need to add autoconversion thresholds to the namelist
