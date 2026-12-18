@@ -60,22 +60,11 @@ case "$mode" in
         ;;
 esac
 
-# Check whether kgo-database is set to .true. in the [rose-ana] section of the user's rose.conf, defaulting to false
-kgo_database=false
-rose_conf="$HOME/.metomi/rose.conf"
-if [[ -f "$rose_conf" ]]; then
-    kgo_database_value=$(awk -F= '
-        /^\[/ { section = $0; gsub(/[[:space:]]/, "", section) }
-        { key = $1; gsub(/[[:space:]]/, "", key) }
-        section == "[rose-ana]" && key == "kgo-database" { gsub(/[[:space:]]/, "", $2); value = $2 }
-        END { print value }
-    ' "$rose_conf")
-    [[ "$kgo_database_value" == ".true." ]] && kgo_database=true
-fi
-
-if [[ "$kgo_database" == false ]]; then
+# Check whether kgo-database is set to .true. in the user's rose.conf, using rose
+[[ "$(rose config rose-ana kgo-database 2>/dev/null)" == ".true." ]] || {
+    printf "WARN: kgo-database is not set to .true. in rose.conf; skipping KGO database update.\n" >&2
     exit "$comparison_status"
-fi
+}
 
 # Replicate the rose-ana comparisons database, in the workflow log directory
 db_file="${CYLC_WORKFLOW_RUN_DIR:-$(dirname "$SUITE_DIR")}/log/rose-ana-comparisons.db"
