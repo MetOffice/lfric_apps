@@ -94,9 +94,10 @@ do k = 1, bl_levels
     ! a delta from the maintained "before" value
     cpm_dag = cpm(i,k) + (ci_cpm - cpv_cpm) * qcf(i,k)
     ! Adjust T from T liquid ice to T liquid
-    t(i,k) = (cpm(i,k)/cpm_dag) * t(i,k)                                       &
+    t(i,k) = t(i,k)                                                            &
              + real( real(L_sub_0, r_def) / real(cpm_dag, r_def),              &
-                     real_umphys ) * qcf(i,k)
+                     real_umphys ) * qcf(i,k)                                  &
+             + ((cpm(i,k) - cpm_dag)/cpm_dag) * t(i,k)
     ! Persist the updated moist heat capacity for downstream use
     cpm(i,k) = cpm_dag
   end do

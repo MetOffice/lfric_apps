@@ -1411,8 +1411,10 @@ if ( .not. sc_diag_opt == sc_diag_all_rh_max ) then
               ! the parcel.
               q_liq_parc = q_liq_parc + qcl(i,k) + qcf(i,k)                    &
                               - q_liq_env
-              t_parc = (cpm_dag/cpm)*(sl_plume - grcp_moist * z_tq(i,k))       &
-                     + (L_con_0_bl/cpm)*q_liq_parc
+              t_parc = sl_plume - grcp_moist * z_tq(i,k)                       &
+                     + (L_con_0_bl/cpm)*q_liq_parc                             &
+                     + ((cpm_dag - cpm)/cpm)                                   &
+                       * (sl_plume - grcp_moist * z_tq(i,k))
             else
               q_liq_parc = max( zero, ( qw_plume - qs(i,k) -                   &
                 dqsdt(i,k)*                                                    &
@@ -1425,8 +1427,10 @@ if ( .not. sc_diag_opt == sc_diag_all_rh_max ) then
               ! RH_CRIT=1
               q_liq_parc = q_liq_parc + qcl(i,k) + qcf(i,k)                    &
                               - q_liq_env
-              t_parc = (cpm_dag/cpm)*(sl_plume - grcp_moist * z_tq(i,k))       &
-                     + (L_sub_0_bl/cpm)*q_liq_parc
+              t_parc = sl_plume - grcp_moist * z_tq(i,k)                       &
+                     + (L_sub_0_bl/cpm)*q_liq_parc                             &
+                     + ((cpm_dag - cpm)/cpm)                                   &
+                       * (sl_plume - grcp_moist * z_tq(i,k))
             end if
             q_vap_parc=qw_plume - q_liq_parc
 

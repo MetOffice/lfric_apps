@@ -685,10 +685,12 @@ contains
                         + cl_cpm*m_r(map_wth(1,i)+k)                           &
                         + ci_cpm*(m_ci(map_wth(1,i)+k) + m_s(map_wth(1,i)+k)   &
                                   + m_g(map_wth(1,i)+k))
-          t_latest(i,k) = (cpm/cpm_dag)                                        &
-                            * ( theta_latest(map_wth(1,i) + k)                 &
-                              * exner_in_wth(map_wth(1,i) + k) )               &
-                            - (L_con_0*m_cl(map_wth(1,i)+k))/cpm_dag
+          t_latest(i,k) = theta_latest(map_wth(1,i) + k)                       &
+                            * exner_in_wth(map_wth(1,i) + k)                   &
+                            - (L_con_0*m_cl(map_wth(1,i)+k))/cpm_dag           &
+                            + ((cpm - cpm_dag)/cpm_dag)                        &
+                              * ( theta_latest(map_wth(1,i) + k)               &
+                                * exner_in_wth(map_wth(1,i) + k) )
           q_latest(i,k) = m_v(map_wth(1,i) + k) + m_cl(map_wth(1,i) + k)
         end do
       end do

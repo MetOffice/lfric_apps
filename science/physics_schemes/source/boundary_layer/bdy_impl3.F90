@@ -258,9 +258,10 @@ if ( l_correct ) then
           + cl_cpm_bl*qrain_latest(i,k) + ci_cpm_bl*qgraupel_latest(i,k)
 
       ! For now store TL_latest in dtl_nt
-      dtl_nt(i,k) = (cpm/cpm_dag)*t_latest(i,k)                            &
-            - (L_con_0_bl/cpm_dag)*qcl_latest(i,k)                           &
-            - (L_sub_0_bl/cpm_dag)*qcf_latest(i,k)
+      dtl_nt(i,k) = t_latest(i,k)                                          &
+            - (L_con_0_bl/cpm_dag)*qcl_latest(i,k)                         &
+            - (L_sub_0_bl/cpm_dag)*qcf_latest(i,k)                         &
+            + ((cpm - cpm_dag)/cpm_dag)*t_latest(i,k)
 
       ! Heat capacity at old time level
       cpm = cp_bl + q(i,k)*cpv_cpm_bl                                        &
@@ -271,9 +272,10 @@ if ( l_correct ) then
 
       ! Now subtract original TL so that dtl_nt is the difference in TL
       dtl_nt(i,k) = dtl_nt(i,k)                                            &
-            - ( (cpm/cpm_dag)*t(i,k)                                         &
-            - (L_con_0_bl/cpm_dag)*qcl(i,k)                                  &
-            - (L_sub_0_bl/cpm_dag)*qcf(i,k) )
+            - ( t(i,k)                                                     &
+            - (L_con_0_bl/cpm_dag)*qcl(i,k)                                &
+            - (L_sub_0_bl/cpm_dag)*qcf(i,k)                                &
+            + ((cpm - cpm_dag)/cpm_dag)*t(i,k) )
     end do
   end do
 !$OMP end do NOWAIT
@@ -305,9 +307,10 @@ else
       cpm_dag = cp_bl + cpv_cpm_bl*(q(i,k)+qcl(i,k)+qcf(i,k))            &
                       + cl_cpm_bl*qrain(i,k) + ci_cpm_bl*qgraupel(i,k)
 
-      tl(i,k) = (cpm/cpm_dag)*t(i,k)                                       &
-                - (L_con_0_bl/cpm_dag)*qcl(i,k)                              &
-                - (L_sub_0_bl/cpm_dag)*qcf(i,k)
+      tl(i,k) = t(i,k)                                                     &
+                - (L_con_0_bl/cpm_dag)*qcl(i,k)                            &
+                - (L_sub_0_bl/cpm_dag)*qcf(i,k)                            &
+                + ((cpm - cpm_dag)/cpm_dag)*t(i,k)
       dqw_nt(i,k) = q_latest(i,k) + qcl_latest(i,k)                      &
                       + qcf_latest(i,k) - qw(i,k)
 
@@ -319,9 +322,10 @@ else
           + cpv_cpm_bl*(q_latest(i,k)+qcl_latest(i,k)+qcf_latest(i,k))   &
           + cl_cpm_bl*qrain_latest(i,k) + ci_cpm_bl*qgraupel_latest(i,k)
 
-      dtl_nt(i,k) = (cpm/cpm_dag)*t_latest(i,k)                            &
-                    - (L_con_0_bl/cpm_dag)*qcl_latest(i,k)                   &
-                    - (L_sub_0_bl/cpm_dag)*qcf_latest(i,k)                   &
+      dtl_nt(i,k) = t_latest(i,k)                                          &
+                    - (L_con_0_bl/cpm_dag)*qcl_latest(i,k)                 &
+                    - (L_sub_0_bl/cpm_dag)*qcf_latest(i,k)                 &
+                    + ((cpm - cpm_dag)/cpm_dag)*t_latest(i,k)              &
                     - tl(i,k)
     end do
   end do

@@ -695,9 +695,10 @@ contains
                         + cl_cpm_bl*qrain(i,k) + ci_cpm_bl*qgraupel(i,k)
         cpm = cpm_bl(i,k)
         cpm_dag = cpm_dag_bl(i,k)
-        tl(i,k) = (cpm/cpm_dag)*temperature(i,k)                               &
+        tl(i,k) = temperature(i,k)                                             &
                 - (L_con_0_bl/cpm_dag)*qcl(i,k)                                &
-                - (L_sub_0_bl/cpm_dag)*qcf(i,k)
+                - (L_sub_0_bl/cpm_dag)*qcf(i,k)                                &
+                + ((cpm - cpm_dag)/cpm_dag)*temperature(i,k)
         ! Total moisture (sum of all species)
         q_tot_bl(i,k) = q(i,k) + qcl(i,k) + qcf(i,k)                           &
                       + qrain(i,k) + qgraupel(i,k)

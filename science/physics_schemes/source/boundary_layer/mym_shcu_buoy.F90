@@ -339,12 +339,14 @@ do k = 1, shcu_levels
       th(i, j, k) = t(i, j, k) / exner(i, j, k)
       cpm = cpm_bl(i,j,k)
       cpm_dag = cpm_dag_bl(i,j,k)
-      tl(i,j,k) = (cpm/cpm_dag)*t(i,j,k)                                       &
+      tl(i,j,k) = t(i,j,k)                                                     &
                 - (L_con_0_bl/cpm_dag)*qcl(i,j,k)                              &
-                - (L_sub_0_bl/cpm_dag)*qcf(i,j,k)
-      thl(i, j, k) = (cpm/cpm_dag)*th(i, j, k)                                 &
+                - (L_sub_0_bl/cpm_dag)*qcf(i,j,k)                              &
+                + ((cpm - cpm_dag)/cpm_dag)*t(i,j,k)
+      thl(i, j, k) = th(i, j, k)                                               &
            - ( (L_con_0_bl/cpm_dag)*qcl(i,j,k)                                 &
-             + (L_sub_0_bl/cpm_dag)*qcf(i,j,k) ) / exner(i, j, k)
+             + (L_sub_0_bl/cpm_dag)*qcf(i,j,k) ) / exner(i, j, k)              &
+           + ((cpm - cpm_dag)/cpm_dag)*th(i, j, k)
       qw(i,j,k) = q(i,j,k) + qcl(i,j,k) + qcf(i,j,k)
       thvl(i,j,k)= thl(i,j,k) * ( 1.0 + c_virtual*qw(i,j,k) )
       virt_factor = 1.0 + c_virtual*q(i,j,k)                                   &
@@ -521,8 +523,10 @@ do k = 1, shcu_levels
               - (tl(i,j,k)-t_ref(i,j)) *dqsatdt ) )
         qc_par(i,j,k)  = qc_par(i,j,k) + qcl(i,j,k) + qcf(i,j,k)               &
                              - qc_env
-        t_par = (cpm_dag/cpm) * (sl_par(i,j) - grcp_moist * z_tq(i,j,k))       &
-                  + (l_heat_0/cpm) * qc_par(i,j,k)
+        t_par = sl_par(i,j) - grcp_moist * z_tq(i,j,k)                         &
+                  + (l_heat_0/cpm) * qc_par(i,j,k)                             &
+                  + ((cpm_dag - cpm)/cpm)                                      &
+                    * (sl_par(i,j) - grcp_moist * z_tq(i,j,k))
         ! recalculate if signs of T_REF and T_PAR are different
         if (t_ref(i,j) <= tm .and. t_par > tm) then
           lrcp_c = L_con / cpm
@@ -533,9 +537,10 @@ do k = 1, shcu_levels
                      *dqsatdt ) )
           qc_par(i,j,k)  = qc_par(i,j,k) + qcl(i,j,k) + qcf(i,j,k)             &
                                - qc_env
-          t_par = (cpm_dag/cpm)                                                &
-                    * (sl_par(i,j) - grcp_moist * z_tq(i,j,k))                 &
-                    + (L_con_0_bl/cpm) * qc_par(i,j,k)
+          t_par = sl_par(i,j) - grcp_moist * z_tq(i,j,k)                       &
+                    + (L_con_0_bl/cpm) * qc_par(i,j,k)                         &
+                    + ((cpm_dag - cpm)/cpm)                                    &
+                      * (sl_par(i,j) - grcp_moist * z_tq(i,j,k))
         end if
         th_par = t_par / exner(i,j,k)
         thv_par(i,j,k) = th_par *                                              &

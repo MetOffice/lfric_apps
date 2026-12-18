@@ -88,7 +88,8 @@ contains
     use interp_bl_kernel_mod, only: interp_bl_kernel_type
     use bl_exp_du_kernel_mod, only: bl_exp_du_kernel_type
     use bl_cpm_mod,           only: cpv_cpm_bl, cl_cpm_bl, ci_cpm_bl
-    use planet_constants_mod, only: cpd => cp
+    use planet_constants_mod, only: cpd => cp, lcrcp_def, lsrcp_def
+    use blayer_config_mod,    only: bl_cp, bl_cp_none
     use water_constants_mod,  only: L_con_ref, L_fus_ref, tm
 
     implicit none
@@ -405,69 +406,87 @@ contains
     Lrs0_rdef = Lc_rdef + Lf_rdef - ( cpv_cpm_rdef - ci_cpm_rdef ) * Tm_rdef
 
     ! TL calculation, requiring latent heat and heat capacity
-    call invoke(                                                               &
-        ! cpm = cpd + cpv*mv + cl*(mcl + mr) + ci*(mci + ms + mg)
-        aX_plus_bY(                                                            &
-            cp_moist_field, cpv_cpm_rdef, mr_n(imr_v),                         &
-            cl_cpm_rdef, mr_n(imr_cl)                                          &
-        ),                                                                     &
-        inc_X_plus_bY(cp_moist_field, cl_cpm_rdef, mr_n(imr_r)),               &
-        inc_X_plus_bY(cp_moist_field, ci_cpm_rdef, mr_n(imr_ci)),              &
-        inc_X_plus_bY(cp_moist_field, ci_cpm_rdef, mr_n(imr_s)),               &
-        inc_X_plus_bY(cp_moist_field, ci_cpm_rdef, mr_n(imr_g)),               &
-        inc_a_plus_X(cpd_rdef, cp_moist_field),                                &
-        ! cpm_dag common part = cpd + cpv*(mv + mcl) + cl*mr
-        ! (ice-phase contribution added per-branch below: ci for liquid TL,
-        !  cpv for ice-liquid TL)
-        a_times_X(cpm_dag_field, cpv_cpm_rdef, mr_n(imr_v)),                   &
-        inc_X_plus_bY(cpm_dag_field, cpv_cpm_rdef, mr_n(imr_cl)),              &
-        inc_X_plus_bY(cpm_dag_field, cl_cpm_rdef, mr_n(imr_r)),                &
-        inc_a_plus_X(cpd_rdef, cpm_dag_field),                                 &
-        X_times_Y(temperature, dtheta_mphys, exner_in_wth)                     &
-    )
-    if (.not. l_noice_in_turb) then
-      ! Ice-liquid TL: cpm_dag_ice = ... + cpv*(mci + ms + mg)
-      ! (ice species treated as vapour in dag-world)
-      call invoke(                                                             &
-          inc_X_plus_bY(cpm_dag_field, cpv_cpm_rdef, mr_n(imr_ci)),            &
-          inc_X_plus_bY(cpm_dag_field, cpv_cpm_rdef, mr_n(imr_s)),             &
-          inc_X_plus_bY(cpm_dag_field, cpv_cpm_rdef, mr_n(imr_g))              &
-      )
+    if (bl_cp == bl_cp_none) then
+      ! Original calculation with constant coefficients, retained so that
+      ! answers are unchanged when water species do not contribute to cp
+      call invoke( X_times_Y(dtl_mphys, dtheta_mphys, exner_in_wth),           &
+                   inc_X_minus_bY(dtl_mphys, lcrcp_def, dmr_mphys(imr_cl)),    &
+                   ! And mt = mv + mcl
+                   X_plus_Y(dmt_mphys, dmr_mphys(imr_v), dmr_mphys(imr_cl)) )
+      if (.not. l_noice_in_turb) then
+        ! Add in ice increments
+        call invoke(inc_X_minus_bY(dtl_mphys, lsrcp_def, dmr_mphys(imr_s)),    &
+                    inc_X_minus_bY(dtl_mphys, lsrcp_def, dmr_mphys(imr_ci)),   &
+                    inc_X_plus_Y(dmt_mphys, dmr_mphys(imr_s)),                 &
+                    inc_X_plus_Y(dmt_mphys, dmr_mphys(imr_ci)) )
+      end if
     else
-      ! Liquid TL: cpm_dag_liq = ... + ci*(mci + ms + mg)
-      ! (ice species retain their ice heat capacity in dag-world)
       call invoke(                                                             &
-          inc_X_plus_bY(cpm_dag_field, ci_cpm_rdef, mr_n(imr_ci)),             &
-          inc_X_plus_bY(cpm_dag_field, ci_cpm_rdef, mr_n(imr_s)),              &
-          inc_X_plus_bY(cpm_dag_field, ci_cpm_rdef, mr_n(imr_g))               &
+          ! cpm = cpd + cpv*mv + cl*(mcl + mr) + ci*(mci + ms + mg)
+          aX_plus_bY(                                                          &
+              cp_moist_field, cpv_cpm_rdef, mr_n(imr_v),                       &
+              cl_cpm_rdef, mr_n(imr_cl)                                        &
+          ),                                                                   &
+          inc_X_plus_bY(cp_moist_field, cl_cpm_rdef, mr_n(imr_r)),             &
+          inc_X_plus_bY(cp_moist_field, ci_cpm_rdef, mr_n(imr_ci)),            &
+          inc_X_plus_bY(cp_moist_field, ci_cpm_rdef, mr_n(imr_s)),             &
+          inc_X_plus_bY(cp_moist_field, ci_cpm_rdef, mr_n(imr_g)),             &
+          inc_a_plus_X(cpd_rdef, cp_moist_field),                              &
+          ! cpm_dag common part = cpd + cpv*(mv + mcl) + cl*mr
+          ! (ice-phase contribution added per-branch below: ci for liquid TL,
+          !  cpv for ice-liquid TL)
+          a_times_X(cpm_dag_field, cpv_cpm_rdef, mr_n(imr_v)),                 &
+          inc_X_plus_bY(cpm_dag_field, cpv_cpm_rdef, mr_n(imr_cl)),            &
+          inc_X_plus_bY(cpm_dag_field, cl_cpm_rdef, mr_n(imr_r)),              &
+          inc_a_plus_X(cpd_rdef, cpm_dag_field),                               &
+          X_times_Y(temperature, dtheta_mphys, exner_in_wth)                   &
       )
-    end if
+      if (.not. l_noice_in_turb) then
+        ! Ice-liquid TL: cpm_dag_ice = ... + cpv*(mci + ms + mg)
+        ! (ice species treated as vapour in dag-world)
+        call invoke(                                                           &
+            inc_X_plus_bY(cpm_dag_field, cpv_cpm_rdef, mr_n(imr_ci)),          &
+            inc_X_plus_bY(cpm_dag_field, cpv_cpm_rdef, mr_n(imr_s)),           &
+            inc_X_plus_bY(cpm_dag_field, cpv_cpm_rdef, mr_n(imr_g))            &
+        )
+      else
+        ! Liquid TL: cpm_dag_liq = ... + ci*(mci + ms + mg)
+        ! (ice species retain their ice heat capacity in dag-world)
+        call invoke(                                                           &
+            inc_X_plus_bY(cpm_dag_field, ci_cpm_rdef, mr_n(imr_ci)),           &
+            inc_X_plus_bY(cpm_dag_field, ci_cpm_rdef, mr_n(imr_s)),            &
+            inc_X_plus_bY(cpm_dag_field, ci_cpm_rdef, mr_n(imr_g))             &
+        )
+      end if
 
-    ! dTL = (cpm/cpm_dag)*dT - (L_con_0/cpm_dag)*dqcl [- (L_sub_0/cpm_dag)*dqcf]
-    ! Latent heat terms are divided by cpm_dag before multiplying by the
-    ! increments, to keep the operation order of the original calculation
-    call invoke(                                                               &
-        inc_X_divideby_Y(cp_moist_field, cpm_dag_field),                       &
-        X_times_Y(dtl_mphys, cp_moist_field, temperature),                     &
-        setval_c(Lc_field, Lrv0_rdef),                                         &
-        X_divideby_Y(lcrcp, Lc_field, cpm_dag_field),                          &
-        X_times_Y(lrcp_dmr, lcrcp, dmr_mphys(imr_cl)),                         &
-        inc_X_minus_Y(dtl_mphys, lrcp_dmr),                                    &
-        ! dmt = dmv + dmcl
-        X_plus_Y(dmt_mphys, dmr_mphys(imr_v), dmr_mphys(imr_cl))               &
-    )
-    if (.not. l_noice_in_turb) then
-      ! Add in ice increments
+      ! dTL = dT + ((cpm - cpm_dag)/cpm_dag)*dT - (L_con_0/cpm_dag)*dqcl
+      !          [- (L_sub_0/cpm_dag)*dqcf]
       call invoke(                                                             &
-          setval_c(Ls_field, Lrs0_rdef),                                       &
-          X_divideby_Y(lsrcp, Ls_field, cpm_dag_field),                        &
-          X_times_Y(lrcp_dmr, lsrcp, dmr_mphys(imr_s)),                        &
+          inc_X_minus_Y(cp_moist_field, cpm_dag_field),                        &
+          inc_X_divideby_Y(cp_moist_field, cpm_dag_field),                     &
+          X_times_Y(lrcp_dmr, cp_moist_field, temperature),                    &
+          X_plus_Y(dtl_mphys, temperature, lrcp_dmr),                          &
+          setval_c(Lc_field, Lrv0_rdef),                                       &
+          X_divideby_Y(lcrcp, Lc_field, cpm_dag_field),                        &
+          X_times_Y(lrcp_dmr, lcrcp, dmr_mphys(imr_cl)),                       &
           inc_X_minus_Y(dtl_mphys, lrcp_dmr),                                  &
-          X_times_Y(lrcp_dmr, lsrcp, dmr_mphys(imr_ci)),                       &
-          inc_X_minus_Y(dtl_mphys, lrcp_dmr),                                  &
-          inc_X_plus_Y(dmt_mphys, dmr_mphys(imr_s)),                           &
-          inc_X_plus_Y(dmt_mphys, dmr_mphys(imr_ci))                           &
+          ! dmt = dmv + dmcl
+          X_plus_Y(dmt_mphys, dmr_mphys(imr_v), dmr_mphys(imr_cl))             &
       )
+      if (.not. l_noice_in_turb) then
+        ! Add in ice increments
+        call invoke(                                                           &
+            setval_c(Ls_field, Lrs0_rdef),                                     &
+            X_divideby_Y(lsrcp, Ls_field, cpm_dag_field),                      &
+            X_times_Y(lrcp_dmr, lsrcp, dmr_mphys(imr_s)),                      &
+            inc_X_minus_Y(dtl_mphys, lrcp_dmr),                                &
+            X_times_Y(lrcp_dmr, lsrcp, dmr_mphys(imr_ci)),                     &
+            inc_X_minus_Y(dtl_mphys, lrcp_dmr),                                &
+            inc_X_plus_Y(dmt_mphys, dmr_mphys(imr_s)),                         &
+            inc_X_plus_Y(dmt_mphys, dmr_mphys(imr_ci))                         &
+        )
+      end if
+
     end if
 
     ! Switch UM to running i-first on whole domain
