@@ -196,7 +196,7 @@
 	"src_mask_name": "land_binary_mask",
 	"log_level": "debug",
         "xios_min_buffer_size": 2097152,
-	"plot_str": "plot_lfric2lfric.py -masked $NODAL_DATA_DIR/lfric_checkpoint_write.nc $PLOT_DIR",
+	"plot_str": "plot_lfric2lfric.py -masked -orog $NODAL_DATA_DIR/lfric_checkpoint_write.nc $PLOT_DIR",
     }) %}
 
 {% elif task_ns.conf_name == "oasis_C12_to_seuk" %}
@@ -243,7 +243,7 @@
 {% elif task_ns.conf_name == "oasis_C224_to_seuk" %}
 
     {% do task_dict.update({
-        "opt_confs": ["oasis_masked","src_C224_L70","dst_seuk_nomg","orog"],
+        "opt_confs": ["oasis_masked","src_C224_L70","dst_seuk_nomg"],
         "resolution": ["seuk","C224_MG"],
         "int_method": "conserve2nd, neareststod, masked_conserve2nd, masked_neareststod",
         "dst_mesh": "seuk",
@@ -260,6 +260,7 @@
         "xios_min_buffer_size": 2097152,
         "kgo_checks": [],
         "log_level": "debug",
+	"plot_str": "plot_lfric2lfric.py -masked $NODAL_DATA_DIR/lfric_checkpoint_write.nc $PLOT_DIR",
     }) %}
 
 {% elif task_ns.conf_name == "oasis_C224_to_Melbourne" %}

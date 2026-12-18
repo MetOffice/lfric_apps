@@ -34,7 +34,7 @@ module lfric2lfric_init_coupler_mod
             lfric2lfric_init_coupler_dst, &
             lfric2lfric_end_coupler_init, &
             read_nfields,                 &
-            parse_namcouple
+            define_cpl_lists_from_namcouple
 
   contains
 
@@ -42,6 +42,8 @@ module lfric2lfric_init_coupler_mod
   !> @details Initialises coupling partitions and variables for the
   !>          source fields
   !> @param[in]     name_cpl_list   List of field names to be coupled
+  !> @param[in]     mesh            Representation of the mesh the code
+  !>                                will run on
   !> @param[in]     coupler         Name of the coupling component
   !> @param[in]     element_order_h The polynomial order of the set of
   !>                                compatible finite element in the
@@ -49,18 +51,18 @@ module lfric2lfric_init_coupler_mod
   !> @param[in]     element_order_v The polynomial order of the set of
   !>                                compatible finite element in the
   !>                                vertical
-  !> @param[in]     mesh Representation of the mesh the code will run on
-  !> @param[in,out] modeldb The structure that holds model state
-  subroutine lfric2lfric_init_coupler_src(name_cpl_list, coupler, element_order_h, &
-                                          element_order_v, mesh, modeldb)
+  !> @param[in,out] modeldb         The structure that holds model state
+  subroutine lfric2lfric_init_coupler_src(name_cpl_list, mesh, coupler, &
+                                          element_order_h,              &
+                                          element_order_v, modeldb)
 
     implicit none
 
     character(len=str_def), allocatable, intent(in)    :: name_cpl_list(:)
+    type(mesh_type), pointer,            intent(in)    :: mesh
     character(*),                        intent(in)    :: coupler
     integer(i_def),                      intent(in)    :: element_order_h
     integer(i_def),                      intent(in)    :: element_order_v
-    type(mesh_type), pointer,            intent(in)    :: mesh
     type(modeldb_type),                  intent(inout) :: modeldb
     
     ! Coupling fields
@@ -129,6 +131,8 @@ module lfric2lfric_init_coupler_mod
   !> @details Initialises coupling partitions and variables for the
   !>          destination fields
   !> @param[in]     name_cpl_list   List of field names to be coupled
+  !> @param[in]     mesh            Representation of the mesh the code
+  !>                                will run on
   !> @param[in]     coupler         Name of the coupling component
   !> @param[in]     element_order_h The polynomial order of the set of
   !>                                compatible finite element in the
@@ -136,18 +140,18 @@ module lfric2lfric_init_coupler_mod
   !> @param[in]     element_order_v The polynomial order of the set of
   !>                                compatible finite element in the
   !>                                vertical
-  !> @param[in]     mesh Representation of the mesh the code will run on
-  !> @param[in,out] modeldb The structure that holds model state 
-  subroutine lfric2lfric_init_coupler_dst(name_cpl_list, coupler, element_order_h, &
-                                          element_order_v, mesh, modeldb)
+  !> @param[in,out] modeldb         The structure that holds model state 
+  subroutine lfric2lfric_init_coupler_dst(name_cpl_list, mesh, coupler, &
+                                          element_order_h,              &
+                                          element_order_v, modeldb)
 
     implicit none
 
     character(len=str_def), allocatable, intent(in)    :: name_cpl_list(:)
+    type(mesh_type), pointer,            intent(in)    :: mesh
     character(*),                        intent(in)    :: coupler
     integer(i_def),                      intent(in)    :: element_order_h
     integer(i_def),                      intent(in)    :: element_order_v
-    type(mesh_type), pointer,            intent(in)    :: mesh
     type(modeldb_type),                  intent(inout) :: modeldb
 
     ! Coupling fields
@@ -260,7 +264,7 @@ module lfric2lfric_init_coupler_mod
     ! Error message if unable to open
     if (ios /= 0) then
       write( log_scratch_space, '(A,I3)' ) &
-        'lfric2lfric_parse_namcouple: Could not open namcouple file, iostat=', ios
+        'read_nfields: Could not open namcouple file, iostat=', ios
       call log_event( log_scratch_space, LOG_LEVEL_ERROR )
     end if
 
@@ -272,7 +276,7 @@ module lfric2lfric_init_coupler_mod
       ! Error message if end of file found before $NFIELDS
       if (ios /= 0) then
         write( log_scratch_space, '(A)' ) &
-        'lfric2lfric_parse_namcouple: $NFIELDS not found in namcouple file'
+        'read_nfields: $NFIELDS not found in namcouple file'
         call log_event( log_scratch_space, LOG_LEVEL_ERROR )
       end if
 
@@ -290,7 +294,7 @@ module lfric2lfric_init_coupler_mod
         ! Error message if unable to read
         if (ios /= 0) then
           write( log_scratch_space, '(A)' ) &
-          'lfric2lfric_parse_namcouple: not able to read $NFIELDS from namcouple'
+          'read_nfields: not able to read $NFIELDS from namcouple'
           call log_event( log_scratch_space, LOG_LEVEL_ERROR )
         end if
        
@@ -309,7 +313,7 @@ module lfric2lfric_init_coupler_mod
   !> @param[inout] src_name_cpl_list List of source fields to be initialised
   !> @param[inout] dst_name_cpl_list List of destination fields to be
   !!               initialised
-  subroutine parse_namcouple(src_name_cpl_list, dst_name_cpl_list)
+  subroutine define_cpl_lists_from_namcouple(src_name_cpl_list, dst_name_cpl_list)
 
     implicit none
 
@@ -346,7 +350,7 @@ module lfric2lfric_init_coupler_mod
     ! Error message if unable to open
     if (ios /= 0) then
       write( log_scratch_space, '(A,I3)' ) &
-        'lfric2lfric_parse_namcouple: Could not open namcouple file, iostat=', ios
+        'define_cpl_lists_from_namcouple: Could not open namcouple file, iostat=', ios
       call log_event( log_scratch_space, LOG_LEVEL_ERROR )
     end if
     
@@ -363,7 +367,7 @@ module lfric2lfric_init_coupler_mod
         ! Error message if the number of entries read is greater than the total_fields
         if (nfields > total_fields) then
            write( log_scratch_space, '(A,I3,A,I3)' ) &
-           'lfric2lfric_parse_namcouple: actual number of entries read from namcouple', &
+           'define_cpl_lists_from_namcouple: actual number of entries read from namcouple', &
            nfields, 'greater than the expected number of entries ', &
            total_fields
            call log_event( log_scratch_space, LOG_LEVEL_ERROR )
@@ -380,7 +384,7 @@ module lfric2lfric_init_coupler_mod
         ! Error message if unable to read entry
         if (ios /= 0) then
           write( log_scratch_space, '(A, I3)' ) &
-          'lfric2lfric_parse_namcouple: Not able to read namcouple entry number', nfields
+          'define_cpl_lists_from_namcouple: Not able to read namcouple entry number', nfields
           call log_event( log_scratch_space, LOG_LEVEL_ERROR )
         end if
 
@@ -395,26 +399,27 @@ module lfric2lfric_init_coupler_mod
     ! Error message if the number of entries read is different to total_fields
     if (nfields /= total_fields) then
       write( log_scratch_space, '(A,I3,A,I3)' ) &
-           'lfric2lfric_parse_namcouple: actual number of entries read from namcouple', &
+           'define_cpl_lists_from_namcouple: actual number of entries read from namcouple', &
            nfields, 'not equal to the expected number of entries ', &
            total_fields
       call log_event( log_scratch_space, LOG_LEVEL_ERROR )
     end if
   
-  end subroutine parse_namcouple
+  end subroutine define_cpl_lists_from_namcouple
 
 #else
-  subroutine lfric2lfric_init_coupler_src(name_cpl_list, coupler, element_order_h, &
-                                          element_order_v, mesh, modeldb)
+  subroutine lfric2lfric_init_coupler_src(name_cpl_list, mesh, coupler, &
+                                          element_order_h,              &
+                                          element_order_v, modeldb)
 
     implicit none
 
-    character(*),             intent(in)     :: coupler
-    integer(i_def),           intent(in)     :: element_order_h
-    integer(i_def),           intent(in)     :: element_order_v
-    type(mesh_type), pointer, intent(in)     :: mesh
-    type(modeldb_type),       intent(inout)  :: modeldb
-    character(len=str_def), allocatable, intent(inout) :: name_cpl_list(:)
+    character(len=str_def), allocatable, intent(in)    :: name_cpl_list(:)
+    type(mesh_type), pointer,            intent(in)    :: mesh
+    character(*),                        intent(in)    :: coupler
+    integer(i_def),                      intent(in)    :: element_order_h
+    integer(i_def),                      intent(in)    :: element_order_v
+    type(modeldb_type),                  intent(inout) :: modeldb
 
     write(log_scratch_space, '(A)' ) &
         "lfric2lfric_init_coupler_src: to use OASIS, " // &
@@ -423,18 +428,19 @@ module lfric2lfric_init_coupler_mod
 
   end subroutine lfric2lfric_init_coupler_src
 
-  subroutine lfric2lfric_init_coupler_dst(name_cpl_list, coupler, element_order_h, &
-                                          element_order_v, mesh, modeldb)
+  subroutine lfric2lfric_init_coupler_dst(name_cpl_list, mesh, coupler, &
+                                          element_order_h,              &
+                                          element_order_v, modeldb)
 
     implicit none
 
-    character(*),             intent(in)     :: coupler
-    integer(i_def),           intent(in)     :: element_order_h
-    integer(i_def),           intent(in)     :: element_order_v
-    type(modeldb_type),       intent(inout)  :: modeldb
-    type(mesh_type), pointer, intent(in)     :: mesh
-    character(len=str_def), allocatable, intent(inout) :: name_cpl_list(:)
-    
+    character(len=str_def), allocatable, intent(in)    :: name_cpl_list(:)
+    type(mesh_type), pointer,            intent(in)    :: mesh
+    character(*),                        intent(in)    :: coupler
+    integer(i_def),                      intent(in)    :: element_order_h
+    integer(i_def),                      intent(in)    :: element_order_v
+    type(modeldb_type),                  intent(inout) :: modeldb
+
     write(log_scratch_space, '(A)' ) &
         "lfric2lfric_init_coupler_dst: to use OASIS, " // &
         "cpp directive MCT must be set"
@@ -456,7 +462,7 @@ module lfric2lfric_init_coupler_mod
 
   end subroutine lfric2lfric_end_coupler_init
 
-  subroutine parse_namcouple(src_name_cpl_list, dst_name_cpl_list)
+  subroutine define_cpl_lists_from_namcouple(src_name_cpl_list, dst_name_cpl_list)
     
     implicit none
 
@@ -464,11 +470,11 @@ module lfric2lfric_init_coupler_mod
     character(len=str_def), allocatable, intent(inout) :: dst_name_cpl_list(:)
 
     write(log_scratch_space, '(A)' ) &
-        "lfric2lfric_parse_namcouple: to use OASIS, " // &
+        "lfric2lfric_define_cpl_lists_from_namcouple: to use OASIS, " // &
         "cpp directive MCT must be set"
     call log_event( log_scratch_space, log_level_error )
     
-  end subroutine parse_namcouple
+  end subroutine define_cpl_lists_from_namcouple
 
 #endif
 

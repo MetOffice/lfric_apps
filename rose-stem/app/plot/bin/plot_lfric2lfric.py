@@ -27,8 +27,8 @@ colbar_min = 3
 colbar_max = 4
 
 # Fields which are available to plot
-theta = ['theta', 71, 'standard', 292., 296.]
-rho = ['rho', 70, 'standard', 1.15, 1.17]
+theta = ['theta', 71, 'standard', 280., 284.]
+rho = ['rho', 70, 'standard', 1.22, 1.24]
 zh = ['zh', 1, 'standard', 270., 1180.]
 z0msea = ['z0msea', 1, 'standard', 0., 0.00011]
 surface_conductance = ['surface_conductance',1,'standard', 0.004,0.006]
@@ -122,6 +122,7 @@ if __name__ == "__main__":
         args = [arg for arg in sys.argv[1:] if not arg.startswith('-')]
         datapath, plotpath = args[0:2]
         masked_plots = '-masked' in opts
+        orog_plots = '-orog' in opts
     except ValueError:
         print("Usage: {0} <datapath> <plotpath>".format(sys.argv[0]))
         exit(1)
@@ -132,7 +133,8 @@ if __name__ == "__main__":
         do_plot(datapath, z0msea, plotpath)
         do_plot(datapath, surface_conductance, plotpath)
         do_plot(datapath, tile_temperature, plotpath, plotlevel=1)
-        do_plot(datapath, surface_altitude, plotpath)
         do_plot(datapath, bulk_fraction, plotpath, plotlevel=2)
+    if orog_plots:
+        do_plot(datapath, surface_altitude, plotpath)
 
                 

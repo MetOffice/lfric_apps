@@ -4,6 +4,26 @@
 ! under which the code may be used.
 !-----------------------------------------------------------------------------
 !> @brief Algorithm to perform regridding using a weight file with OASIS
+!> @details OASIS can only perform 2D interpolation, so the steps
+!>          that need to take place are:
+!>            1. Extract one vertical level and multi-data entry from a
+!>               field in the source mesh
+!>            2. Send the extracted data with OASIS, which performs
+!>               the regridding of the 2d data to the destination mesh
+!>            3. Receive the 2d field in the destination mesh with OASIS
+!>            4. Insert vertical level and multi-data entry in the
+!>               destination mesh into the right place in the destination
+!>               field
+!>            5. For general coupling, the OASIS clock is updated.
+!>               Otherwise, for special coupling, the fields are
+!>               coupled at the same pseudo time.
+!>
+!>          The update of the OASIS clock (for general coupling) allows
+!>          the definition of a single 2d coupling, rather than defining
+!>          a 2d coupling field for each vertical level, multi-data
+!>          entry, and field that has to be processed, and performing a
+!>          single coupling time step. This allows the same coupling names
+!>          to be reused.
 module lfric2lfric_oasis_regrid_mod
 
   ! lfric modules
@@ -37,27 +57,7 @@ module lfric2lfric_oasis_regrid_mod
 
 contains
 
-  !> @brief Perform regridding of a field using OASIS.
-  !> @details OASIS can only perform 2D interpolation, so the steps
-  !>          that need to take place are:
-  !>            1. Extract one vertical level and multi-data entry from a
-  !>               field in the source mesh
-  !>            2. Send the extracted data with OASIS, which performs
-  !>               the regridding of the 2d data to the destination mesh
-  !>            3. Receive the 2d field in the destination mesh with OASIS
-  !>            4. Insert vertical level and multi-data entry in the
-  !>               destination mesh into the right place in the destination
-  !>               field
-  !>            5. For general coupling, the OASIS clock is updated.
-  !>               Otherwise, for special coupling, the fields are
-  !>               coupled at the same pseudo time.
-  !>
-  !>          The update of the OASIS clock (for general coupling) allows
-  !>          the definition of a single 2d coupling, rather than defining
-  !>          a 2d coupling field for each vertical level, multi-data
-  !>          entry, and field that has to be processed, and performing a
-  !>          single coupling time step. This allows the same coupling names
-  !>          to be reused.
+  !> @brief Perform regridding of a field collection using weight files and OASIS.
   !> @param[inout] modeldb         The structure that holds model state
   !> @param[inout] clock           Clock for oasis time
   !> @param[out]   field_dst       Field in the destination mesh obtained
@@ -113,7 +113,6 @@ contains
       ndf = vector_space%get_ndf()
 
       nlayers = nlayers + ndf - 1
-      
       ndata = vector_space%get_ndata()
 
       field_name = field_src%get_name()
