@@ -700,18 +700,12 @@ subroutine casim_code( nlayers,                     &
       do k = 1, nlayers
         ! Copy liquid-cloud FSD from input array
         fsd_l(k) = sigma_ml(map_wth(1) + k)
-        ! Calculate ice-cloud FSD as is done in Wilson-Ballard
+        ! Calculate rain FSD as is done in Wilson-Ballard
         fsd_r(k) = (1.1_wp-0.8_wp*cfrain_casim(k,1,1))                         &
                  *(((x_in_km*cfrain_casim(k,1,1))**0.333_wp)                   &
                  *((0.11_wp*x_in_km*cfrain_casim(k,1,1))                       &
                  **1.14_wp+1.0_wp)**(-0.22_wp))
         fsd_r(k) = fsd_r(k)*two_d_fsd_factor
-      end do
-    else
-      ! Set to zero if not used
-      do k = 1, nlayers
-        fsd_l(k) = 0.0_wp
-        fsd_r(k) = 0.0_wp
       end do
     end if
 
