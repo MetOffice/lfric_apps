@@ -484,6 +484,9 @@ type :: cond_params_type
   ! to i_frzmlt
   integer :: i_cond_frzmlt = 0
 
+  ! Address of last other species which may collect this one
+  integer :: i_cond_collecting = 0
+
   ! Note that all the fields in this type which are set later
   ! depending on the values of other fields must be given default
   ! initialisation values, otherwise the use of the structure
@@ -597,17 +600,23 @@ real(kind=real_cvprec), parameter :: coef_wf_spread = 0.5_real_cvprec
 ! Coefficient for reduction of collection efficiency by
 ! deflection flow around hydrometeors
 real(kind=real_cvprec) :: col_eff_coef = 1.0_real_cvprec
+! Reduction of collection efficiency for ice-ice collisions, since many
+! collisions bounce off instead of sticking
+real(kind=real_cvprec) :: col_eff_ice_ice = 0.1_real_cvprec
 
-! Switch for autoconversion, of liquid cloud to rain
+! Switch for autoconversion, of liquid cloud to rain, and ice cloud to snow
 integer, parameter :: autoc_linear    = 1 ! coef_auto*( q_cl - q_cl_auto )
 integer, parameter :: autoc_quadratic = 2 ! coef_auto*q_cl^2
-integer :: autoc_opt = autoc_quadratic
+integer :: autoc_cl_opt = autoc_quadratic
+integer :: autoc_cf_opt = autoc_quadratic
 
 ! Autoconversion threshold, when using linear form / kg kg-1
 real(kind=real_cvprec) :: q_cl_auto = 1.0e-3_real_cvprec
+real(kind=real_cvprec) :: q_cf_auto = 1.0e-3_real_cvprec
 
-! Autoconversion rate coefficient / s-1
-real(kind=real_cvprec) :: coef_auto = 1.0e-2_real_cvprec
+! Autoconversion rate coefficient (for both liquid and ice) / s-1
+real(kind=real_cvprec) :: coef_auto_cl = 0.025_real_cvprec
+real(kind=real_cvprec) :: coef_auto_cf = 0.025_real_cvprec
 
 ! Environment temperature below which not to bother checking
 ! for melting, for computational efficiency / K
@@ -816,6 +825,9 @@ integer :: i_cond_rain = 0
 integer :: i_cond_cf = 0
 integer :: i_cond_snow = 0
 integer :: i_cond_graup = 0
+
+! Address of last condensed water species which can be collected by others
+integer :: i_cond_collected = 0
 
 ! Latent heat of deposition / sublimation at the reference temperature
 real(kind=real_cvprec) :: L_sub_ref  ! = L_con_ref + L_fus_ref

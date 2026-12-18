@@ -189,15 +189,21 @@ module um_physics_init_mod
 
   use comorph_config_mod,        only :                                        &
            ass_min_radius_in         => ass_min_radius,                        &
-           autoc_opt_in              => autoc_opt,                             &
-                                        autoc_opt_linear,                      &
-                                        autoc_opt_quadratic,                   &
+           autoc_cf_opt_in           => autoc_cf_opt,                          &
+                                        autoc_cf_opt_linear,                   &
+                                        autoc_cf_opt_quadratic,                &
+           autoc_cl_opt_in           => autoc_cl_opt,                          &
+                                        autoc_cl_opt_linear,                   &
+                                        autoc_cl_opt_quadratic,                &
            cf_area_coef_in           => cf_area_coef,                          &
            cf_conv_fac_in            => cf_conv_fac,                           &
-           coef_auto_in              => coef_auto,                             &
+           coef_auto_cf_in           => coef_auto_cf,                          &
+           coef_auto_cl_in           => coef_auto_cl,                          &
            col_eff_coef_in           => col_eff_coef,                          &
+           col_eff_ice_ice_in        => col_eff_ice_ice,                       &
            core_ent_cmr_in           => core_ent_cmr,                          &
            core_ent_fac_in           => core_ent_fac,                          &
+           cv_snow_in                => cv_snow,                               &
            drag_coef_cond_in         => drag_coef_cond,                        &
            drag_coef_par_in          => drag_coef_par,                         &
            dx_ref_in                 => dx_ref,                                &
@@ -231,6 +237,8 @@ module um_physics_init_mod
            par_radius_knob_in        => par_radius_knob,                       &
            par_radius_knob_max_in    => par_radius_knob_max,                   &
            par_radius_ppn_max_in     => par_radius_ppn_max,                    &
+           q_cf_auto_in              => q_cf_auto,                             &
+           q_cl_auto_in              => q_cl_auto,                             &
            rain_area_min_in          => rain_area_min,                         &
            rho_rim_in                => rho_rim,                               &
            resdep_precipramp_in      => resdep_precipramp,                     &
@@ -483,15 +491,17 @@ contains
     use cloud_config_mod, only: cld_fsd_hill
     use comorph_um_namelist_mod, only:                                         &
          ! UM namelist entries
-         ass_min_radius, autoc_opt, cf_area_coef, cf_conv_fac, coef_auto,      &
-         col_eff_coef, core_ent_fac, drag_coef_cond, drag_coef_par, dx_ref,    &
-         ent_coef, hetnuc_temp, l_core_ent_cmr, l_resdep_precipramp,           &
+         ass_min_radius, autoc_cf_opt, autoc_cl_opt, cf_area_coef, cf_conv_fac,&
+         coef_auto_cf, coef_auto_cl, col_eff_coef, col_eff_ice_ice,            &
+         core_ent_fac, drag_coef_cond, drag_coef_par, dx_ref,                  &
+         ent_coef, hetnuc_temp, l_core_ent_cmr, l_cv_snow, l_resdep_precipramp,&
          max_cmr, min_cmr, min_radius_fac, n_dndraft_types,                    &
          nconc_cf, nconc_cl, nconc_graup, nconc_rain, nconc_snow,              &
          overlap_power, par_gen_core_fac, par_gen_mass_fac,                    &
          par_gen_pert_fac, par_gen_rhpert, par_radius_evol_method,             &
          par_radius_init_method, par_radius_knob, par_radius_knob_max,         &
-         par_radius_ppn_max, rain_area_min, rho_rim, tdep_n_cf, tdep_n_cl,     &
+         par_radius_ppn_max, q_cf_auto, q_cl_auto,                             &
+         rain_area_min, rho_rim, tdep_n_cf, tdep_n_cl,                         &
          turb_len_fac, vent_factor, wind_w_buoy_fac, wind_w_fac,               &
          ! Namelis checking subroutine
          check_run_comorph,                                                    &
@@ -1084,6 +1094,7 @@ contains
         wind_w_buoy_fac        = real( wind_w_buoy_fac_in,        r_um )
         overlap_power          = real( overlap_power_in,          r_um )
         rain_area_min          = real( rain_area_min_in,          r_um )
+        l_cv_snow              = cv_snow_in
 
         ! Conv triggering and parcel initialisation
         par_gen_mass_fac       = real( par_gen_mass_fac_in,       r_um )
@@ -1130,13 +1141,25 @@ contains
         end select
 
         ! In-plume microphysics
-        select case ( autoc_opt_in )
-          case ( autoc_opt_linear )
-            autoc_opt = autoc_linear
-          case (autoc_opt_quadratic )
-            autoc_opt = autoc_quadratic
+        select case ( autoc_cl_opt_in )
+          case ( autoc_cl_opt_linear )
+            autoc_cl_opt = autoc_linear
+          case (autoc_cl_opt_quadratic )
+            autoc_cl_opt = autoc_quadratic
         end select
-        coef_auto              = real( coef_auto_in,              r_um )
+        coef_auto_cl           = real( coef_auto_cl_in,           r_um )
+        q_cl_auto              = real( q_cl_auto_in,              r_um )
+        if ( l_cv_snow ) then
+          select case ( autoc_cf_opt_in )
+            case ( autoc_cf_opt_linear )
+              autoc_cf_opt = autoc_linear
+            case (autoc_cf_opt_quadratic )
+              autoc_cf_opt = autoc_quadratic
+          end select
+          coef_auto_cf           = real( coef_auto_cf_in,           r_um )
+          q_cf_auto              = real( q_cf_auto_in,              r_um )
+          col_eff_ice_ice        = real( col_eff_ice_ice_in,        r_um )
+        end if
         hetnuc_temp            = real( hetnuc_temp_in,            r_um )
         cf_area_coef           = real( cf_area_coef_in,           r_um )
         wind_w_fac             = real( wind_w_fac_in,             r_um )
@@ -1520,6 +1543,11 @@ contains
 
       ! Options used in Casim and old scheme
       l_mcr_qrain    = .true.
+      l_mcr_precfrac = l_mcr_precfrac_in  ! Switch for prognostic precip frac
+      if ( l_mcr_precfrac ) then
+        ! Switch for extra checks on precip fraction
+        l_improve_precfrac_checks = l_improve_precfrac_checks_in
+      end if
       l_mphys_nonshallow = .true.
       l_rain         = .true.
       l_subgrid_qcl_mp = turb_gen_mixph
@@ -1549,8 +1577,6 @@ contains
         ! for sedimentation vs process-rates in WB microphysics
         l_proc_fluxes = l_proc_fluxes_in
 
-        ! Namelist switch for prognostic precip fraction
-        l_mcr_precfrac = l_mcr_precfrac_in
         if ( l_mcr_precfrac ) THEN
           ! Set option for method of updating the precip fraction
           select case ( update_precfrac_opt )
@@ -1559,8 +1585,6 @@ contains
           case ( update_precfrac_opt_correl )
             i_update_precfrac = i_sg_correl
           end select
-          ! Switch for extra checks on precip fraction
-          l_improve_precfrac_checks = l_improve_precfrac_checks_in
         end if
 
         select case (graupel_scheme)

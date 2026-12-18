@@ -40,13 +40,17 @@ use comorph_um_namelist_mod, only:                                             &
                       par_radius_evol_method_um => par_radius_evol_method,     &
                       n_dndraft_types_um        => n_dndraft_types,            &
                       l_core_ent_cmr_um         => l_core_ent_cmr,             &
+                      l_cv_snow_um              => l_cv_snow,                  &
                       core_ent_fac_um           => core_ent_fac,               &
                       par_gen_pert_fac_um       => par_gen_pert_fac,           &
                       par_gen_rhpert_um         => par_gen_rhpert,             &
                       cf_conv_fac_um            => cf_conv_fac,                &
-                      autoc_opt_um              => autoc_opt,                  &
-                      coef_auto_um              => coef_auto,                  &
+                      autoc_cl_opt_um           => autoc_cl_opt,               &
+                      autoc_cf_opt_um           => autoc_cf_opt,               &
+                      coef_auto_cl_um           => coef_auto_cl,               &
+                      coef_auto_cf_um           => coef_auto_cf,               &
                       q_cl_auto_um              => q_cl_auto,                  &
+                      q_cf_auto_um              => q_cf_auto,                  &
                       drag_coef_par_um          => drag_coef_par,              &
 !
                       par_gen_mass_fac_um       => par_gen_mass_fac,           &
@@ -63,6 +67,7 @@ use comorph_um_namelist_mod, only:                                             &
                       drag_coef_cond_um         => drag_coef_cond,             &
                       vent_factor_um            => vent_factor,                &
                       col_eff_coef_um           => col_eff_coef,               &
+                      col_eff_ice_ice_um        => col_eff_ice_ice,            &
                       tdep_n_cl, tdep_n_cf,                                    &
                       nconc_cl, nconc_cf, nconc_rain, nconc_snow, nconc_graup
 
@@ -70,7 +75,7 @@ use comorph_um_namelist_mod, only:                                             &
 use comorph_constants_mod, only: real_cvprec, nx_full, ny_full,                &
                                  k_bot_conv, k_top_conv, k_top_init,           &
                                  n_tracers, n_dndraft_types,                   &
-                                 l_cv_cloudfrac, l_tracer_scav,                &
+                                 l_cv_snow, l_cv_cloudfrac, l_tracer_scav,     &
                                  l_calc_cape, l_calc_mfw_cape, l_calc_ccb_cct, &
                                  l_spherical_coord, l_approx_dry_adiabat,      &
                                  comorph_timestep,                             &
@@ -85,13 +90,16 @@ use comorph_constants_mod, only: real_cvprec, nx_full, ny_full,                &
                                  par_gen_pert_fac, par_gen_rhpert,             &
                                  par_radius_evol_method,                       &
                                  l_core_ent_cmr, core_ent_fac, cf_conv_fac,    &
-                                 autoc_opt, coef_auto, q_cl_auto,              &
+                                 autoc_cl_opt, autoc_cf_opt,                   &
+                                 coef_auto_cl, coef_auto_cf,                   &
+                                 q_cl_auto, q_cf_auto,                         &
                                  drag_coef_par, rho_rim,                       &
                                  par_gen_mass_fac, wind_w_fac, wind_w_buoy_fac,&
                                  par_gen_core_fac, ent_coef,                   &
                                  overlap_power, min_cmr, max_cmr,              &
                                  hetnuc_temp,                                  &
-                                 drag_coef_cond, vent_factor, col_eff_coef
+                                 drag_coef_cond, vent_factor,                  &
+                                 col_eff_coef, col_eff_ice_ice
 
 implicit none
 
@@ -119,6 +127,9 @@ k_bot_conv = 1
 k_top_conv = n_conv_levels
 k_top_init = bl_levels - 1
 n_tracers = ntra_fld
+
+! Set switch for comorph 2nd ice category from the namelist
+l_cv_snow = l_cv_snow_um
 
 ! For now, force CoMorph's cloud-fraction switch to be
 ! consistent with whether or not PC2 is on in the host-model.
@@ -258,14 +269,17 @@ core_ent_fac   = real( core_ent_fac_um, real_cvprec )
 ! Parameter scaling convective cloud fraction
 cf_conv_fac    = real( cf_conv_fac_um, real_cvprec )
 
-! In-parcel cloud-to-rain autoconversion option
-autoc_opt      = autoc_opt_um
+! In-parcel cloud-to-rain and ice-to-snow autoconversion options
+autoc_cl_opt   = autoc_cl_opt_um
+autoc_cf_opt   = autoc_cf_opt_um
 
-! In-parcel cloud-to-rain autoconversion rate coefficient
-coef_auto      = real( coef_auto_um, real_cvprec )
+! In-parcel cloud-to-rain and ice-to-snow autoconversion rate coefficient
+coef_auto_cl   = real( coef_auto_cl_um, real_cvprec )
+coef_auto_cf   = real( coef_auto_cf_um, real_cvprec )
 
-! In-parcel cloud-to-rain autoconversion threshold liquid water content
+! In-parcel cloud-to-rain and ice-to-snow autoconversion threshold
 q_cl_auto      = real( q_cl_auto_um, real_cvprec )
+q_cf_auto      = real( q_cf_auto_um, real_cvprec )
 
 ! Drag coefficient applied to the parcel u,v winds
 drag_coef_par  = real( drag_coef_par_um, real_cvprec )
@@ -330,6 +344,10 @@ vent_factor = real(vent_factor_um, real_cvprec )
 ! Coefficient for reduction of collection efficiency by
 ! deflection flow around hydrometeors
 col_eff_coef = real(col_eff_coef_um, real_cvprec )
+
+! Reduction of collection efficiency for ice-ice collisions, since many
+! collisions bounce off instead of sticking
+col_eff_ice_ice = real( col_eff_ice_ice_um, real_cvprec )
 
 ! Set prescribed number concentrations from namelist
 params_cl % n    = real( nconc_cl,    real_cvprec )
