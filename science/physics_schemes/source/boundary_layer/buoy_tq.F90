@@ -44,6 +44,7 @@ use planet_constants_mod, only: r, repsilon, c_virtual, etar, cpd => cp
 use water_constants_mod, only: tm
 use bl_cpm_mod, only: cpv_cpm, cl_cpm, ci_cpm, bl_mload_switch,                &
                       L_con_0, L_sub_0
+use constants_mod, only: r_def
 use yomhook, only: lhook, dr_hook
 use parkind1, only: jprb, jpim
 use qsat_mod, only: qsat, qsat_mix, qsat_wat, qsat_wat_mix
@@ -75,6 +76,7 @@ use water_constants_mod, only: tm => tm_32b
 use bl_cpm_mod, only: cpv_cpm => cpv_cpm_32b, cl_cpm => cl_cpm_32b,            &
      ci_cpm => ci_cpm_32b, bl_mload_switch,                                    &
      L_con_0 => L_con_0_32b, L_sub_0 => L_sub_0_32b
+use constants_mod, only: r_def
 use yomhook, only: lhook, dr_hook
 use parkind1, only: jprb, jpim
 use qsat_mod, only: qsat, qsat_mix, qsat_wat, qsat_wat_mix

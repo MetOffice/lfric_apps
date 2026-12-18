@@ -25,6 +25,7 @@ subroutine bl_lsp( bl_levels,qcf,q,t,qcl,cpm )
 
 use atm_fields_bounds_mod, only: tdims
 use bl_cpm_mod, only: cpv_cpm, ci_cpm
+use constants_mod, only: r_def
 use bl_cpm_mod, only: L_sub_0
 use yomhook, only: lhook, dr_hook
 use parkind1, only: jprb, jpim
@@ -93,7 +94,9 @@ do k = 1, bl_levels
     ! a delta from the maintained "before" value
     cpm_dag = cpm(i,k) + (ci_cpm - cpv_cpm) * qcf(i,k)
     ! Adjust T from T liquid ice to T liquid
-    t(i,k) = (cpm(i,k)/cpm_dag) * t(i,k) + (L_sub_0/cpm_dag)*qcf(i,k)
+    t(i,k) = (cpm(i,k)/cpm_dag) * t(i,k)                                       &
+             + real( real(L_sub_0, r_def) / real(cpm_dag, r_def),              &
+                     real_umphys ) * qcf(i,k)
     ! Persist the updated moist heat capacity for downstream use
     cpm(i,k) = cpm_dag
   end do

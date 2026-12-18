@@ -220,7 +220,6 @@ contains
     type( field_type ) :: Lc_field, Ls_field
     type( field_type ) :: cp_moist_field, cpm_dag_field
     type( field_type ) :: lcrcp, lsrcp, lrcp_dmr
-    type( field_type ) :: dmr_ice
 
     real(kind=r_def)   :: cpv_cpm_rdef, cl_cpm_rdef, ci_cpm_rdef
     real(kind=r_def)   :: cpv_minus_cl, cpv_minus_ci
@@ -392,7 +391,6 @@ contains
     call lcrcp%initialise(theta%get_function_space())
     call lsrcp%initialise(theta%get_function_space())
     call lrcp_dmr%initialise(theta%get_function_space())
-    call dmr_ice%initialise(theta%get_function_space())
 
     cpd_rdef = REAL(cpd, r_def)
     cpv_cpm_rdef = REAL(cpv_cpm_bl, r_def)
@@ -425,27 +423,15 @@ contains
         inc_X_plus_bY(cpm_dag_field, cpv_cpm_rdef, mr_n(imr_cl)),              &
         inc_X_plus_bY(cpm_dag_field, cl_cpm_rdef, mr_n(imr_r)),                &
         inc_a_plus_X(cpd_rdef, cpm_dag_field),                                 &
-        ! dTL numerator = cpm * dT - L_con_0 * dqcl
-        X_times_Y(temperature, dtheta_mphys, exner_in_wth),                    &
-        X_times_Y(dtl_mphys, cp_moist_field, temperature),                     &
-        a_times_X(lrcp_dmr, Lrv0_rdef, dmr_mphys(imr_cl)),                     &
-        inc_X_minus_Y(dtl_mphys, lrcp_dmr),                                    &
-        ! dmt = dmv + dmcl
-        X_plus_Y(dmt_mphys, dmr_mphys(imr_v), dmr_mphys(imr_cl))               &
+        X_times_Y(temperature, dtheta_mphys, exner_in_wth)                     &
     )
     if (.not. l_noice_in_turb) then
       ! Ice-liquid TL: cpm_dag_ice = ... + cpv*(mci + ms + mg)
       ! (ice species treated as vapour in dag-world)
-      ! Also subtract L_sub_0 * dqcf from TL numerator; add ice and snow to dmt
       call invoke(                                                             &
           inc_X_plus_bY(cpm_dag_field, cpv_cpm_rdef, mr_n(imr_ci)),            &
           inc_X_plus_bY(cpm_dag_field, cpv_cpm_rdef, mr_n(imr_s)),             &
-          inc_X_plus_bY(cpm_dag_field, cpv_cpm_rdef, mr_n(imr_g)),             &
-          X_plus_Y(dmr_ice, dmr_mphys(imr_ci), dmr_mphys(imr_s)),              &
-          a_times_X(lrcp_dmr, Lrs0_rdef, dmr_ice),                             &
-          inc_X_minus_Y(dtl_mphys, lrcp_dmr),                                  &
-          inc_X_plus_Y(dmt_mphys, dmr_mphys(imr_s)),                           &
-          inc_X_plus_Y(dmt_mphys, dmr_mphys(imr_ci))                           &
+          inc_X_plus_bY(cpm_dag_field, cpv_cpm_rdef, mr_n(imr_g))              &
       )
     else
       ! Liquid TL: cpm_dag_liq = ... + ci*(mci + ms + mg)
@@ -456,8 +442,33 @@ contains
           inc_X_plus_bY(cpm_dag_field, ci_cpm_rdef, mr_n(imr_g))               &
       )
     end if
-    ! Complete TL: dTL = (cpm*dT - L_con_0*dqcl [- L_sub_0*dqcf]) / cpm_dag
-    call invoke(inc_X_divideby_Y(dtl_mphys, cpm_dag_field))
+
+    ! dTL = (cpm/cpm_dag)*dT - (L_con_0/cpm_dag)*dqcl [- (L_sub_0/cpm_dag)*dqcf]
+    ! Latent heat terms are divided by cpm_dag before multiplying by the
+    ! increments, to keep the operation order of the original calculation
+    call invoke(                                                               &
+        inc_X_divideby_Y(cp_moist_field, cpm_dag_field),                       &
+        X_times_Y(dtl_mphys, cp_moist_field, temperature),                     &
+        setval_c(Lc_field, Lrv0_rdef),                                         &
+        X_divideby_Y(lcrcp, Lc_field, cpm_dag_field),                          &
+        X_times_Y(lrcp_dmr, lcrcp, dmr_mphys(imr_cl)),                         &
+        inc_X_minus_Y(dtl_mphys, lrcp_dmr),                                    &
+        ! dmt = dmv + dmcl
+        X_plus_Y(dmt_mphys, dmr_mphys(imr_v), dmr_mphys(imr_cl))               &
+    )
+    if (.not. l_noice_in_turb) then
+      ! Add in ice increments
+      call invoke(                                                             &
+          setval_c(Ls_field, Lrs0_rdef),                                       &
+          X_divideby_Y(lsrcp, Ls_field, cpm_dag_field),                        &
+          X_times_Y(lrcp_dmr, lsrcp, dmr_mphys(imr_s)),                        &
+          inc_X_minus_Y(dtl_mphys, lrcp_dmr),                                  &
+          X_times_Y(lrcp_dmr, lsrcp, dmr_mphys(imr_ci)),                       &
+          inc_X_minus_Y(dtl_mphys, lrcp_dmr),                                  &
+          inc_X_plus_Y(dmt_mphys, dmr_mphys(imr_s)),                           &
+          inc_X_plus_Y(dmt_mphys, dmr_mphys(imr_ci))                           &
+      )
+    end if
 
     ! Switch UM to running i-first on whole domain
     call um_sizes_init(ncells)

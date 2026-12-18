@@ -149,7 +149,8 @@ do k = 1, bl_levels
     cpm = cpd_local + q(i,k)*cpv_cpm                                           &
                     + (qcl(i,k)+qrain(i,k))*cl_cpm                             &
                     + (qcf(i,k)+qgraupel(i,k))*ci_cpm
-    tmp2(i) = tmp1(i) / cpm
+    ! Divide at r_def precision, as for the lcrcp and lsrcp constants
+    tmp2(i) = real( real(tmp1(i), r_def) / real(cpm, r_def), prec )
   end do ! p_points,i
 
     !---------------------------------------------------------------

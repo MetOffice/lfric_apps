@@ -42,17 +42,19 @@ real(real32) :: cpv_cpm_32b = 0.0
 real(real32) :: cl_cpm_32b  = 0.0
 real(real32) :: ci_cpm_32b  = 0.0
 
-real(kind=real_umphys) :: L_con_0 = 0.0_real_umphys
-real(kind=real_umphys) :: L_fus_0 = 0.0_real_umphys
-real(kind=real_umphys) :: L_sub_0 = 0.0_real_umphys
+! Latent heats default to the 'none' values, as set_bl_cp_coeffs is only called
+! when the UM boundary layer scheme is in use
+real(kind=real_umphys) :: L_con_0 = L_con_ref
+real(kind=real_umphys) :: L_fus_0 = L_fus_ref
+real(kind=real_umphys) :: L_sub_0 = L_con_ref + L_fus_ref
 
-real(kind=r_bl) :: L_con_0_bl = 0.0_r_bl
-real(kind=r_bl) :: L_fus_0_bl = 0.0_r_bl
-real(kind=r_bl) :: L_sub_0_bl = 0.0_r_bl
+real(kind=r_bl) :: L_con_0_bl = real(L_con_ref, r_bl)
+real(kind=r_bl) :: L_fus_0_bl = real(L_fus_ref, r_bl)
+real(kind=r_bl) :: L_sub_0_bl = real(L_con_ref + L_fus_ref, r_bl)
 
-real(real32) :: L_con_0_32b = 0.0
-real(real32) :: L_fus_0_32b = 0.0
-real(real32) :: L_sub_0_32b = 0.0
+real(real32) :: L_con_0_32b = real(L_con_ref, real32)
+real(real32) :: L_fus_0_32b = real(L_fus_ref, real32)
+real(real32) :: L_sub_0_32b = real(L_con_ref + L_fus_ref, real32)
 
 real(kind=r_bl) :: bl_mload_switch = 0.0_r_bl
 

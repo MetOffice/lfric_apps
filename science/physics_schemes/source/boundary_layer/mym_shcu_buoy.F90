@@ -342,7 +342,9 @@ do k = 1, shcu_levels
       tl(i,j,k) = (cpm/cpm_dag)*t(i,j,k)                                       &
                 - (L_con_0_bl/cpm_dag)*qcl(i,j,k)                              &
                 - (L_sub_0_bl/cpm_dag)*qcf(i,j,k)
-      thl(i, j, k) = tl(i, j, k) / exner(i, j, k)
+      thl(i, j, k) = (cpm/cpm_dag)*th(i, j, k)                                 &
+           - ( (L_con_0_bl/cpm_dag)*qcl(i,j,k)                                 &
+             + (L_sub_0_bl/cpm_dag)*qcf(i,j,k) ) / exner(i, j, k)
       qw(i,j,k) = q(i,j,k) + qcl(i,j,k) + qcf(i,j,k)
       thvl(i,j,k)= thl(i,j,k) * ( 1.0 + c_virtual*qw(i,j,k) )
       virt_factor = 1.0 + c_virtual*q(i,j,k)                                   &
