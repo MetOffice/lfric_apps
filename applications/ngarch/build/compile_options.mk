@@ -41,5 +41,5 @@ tracer_advection/%.o tracer_advection/%.mod: private FFLAGS_EXTRA = $(FFLAGS_UM_
 
 $(info Disable warnings-turned-error caused by undeclared external functions - see ifort.mk)
 %lfric_mpi_mod.o %lfric_mpi_mod.mod: private FFLAGS_EXTRA = $(FFLAGS_INTEL_EXTERNALS)
-socrates/src/radiance_core/%.o: private FFLAGS_EXTRA = $(FFLAGS_INTEL_EXTERNALS)
-socrates/src/interface_core/%.o: private FFLAGS_EXTRA = $(FFLAGS_INTEL_EXTERNALS)
+socrates/radiance_core/%.o: private FFLAGS_EXTRA = $(FFLAGS_INTEL_EXTERNALS)
+socrates/interface_core/%.o: private FFLAGS_EXTRA = $(FFLAGS_INTEL_EXTERNALS)
