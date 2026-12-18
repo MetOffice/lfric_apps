@@ -66,20 +66,23 @@ SPECIAL_FIELDS = {
     "snow_depth":           [11, "regrid_weights_masked_neareststod.nc"],
     "snowpack_density":     [11, "regrid_weights_masked_neareststod.nc"],
     "snow_under_canopy":    [11, "regrid_weights_masked_neareststod.nc"],
-    # Single layer fields on land are masked
+    # Single layer fields
+    "zh":                   [1, "regrid_weights_neareststod.nc"],
+    "surface_conductance":  [1, "regrid_weights_neareststod.nc"],
     "z0msea":               [1, "regrid_weights_masked_neareststod.nc"],
     "water_table":          [1, "regrid_weights_masked_neareststod.nc"],
-    "surface_conductance":  [1, "regrid_weights_masked_neareststod.nc"],
     "soil_sat_frac":        [1, "regrid_weights_masked_neareststod.nc"],
     "wetness_under_soil":   [1, "regrid_weights_masked_neareststod.nc"],
     "snow_soot":            [1, "regrid_weights_masked_neareststod.nc"],
     # orography
-    "surface_altitude":     [1, "regrid_weights_masked_neareststod.nc"],
+    "surface_altitude":     [1, "regrid_weights_masked_conserve2nd.nc"],
+ 
 }
 
 # ---------------------------------------------------------------
 # Functions
 # ---------------------------------------------------------------
+
 
 def write_string(namcouple, count, src, dst, freq, weightfile):
     """
@@ -278,9 +281,6 @@ def main():
         if SURFACE_ALTITUDE:
             total_count = total_count + 1
 
-        print('Total number of special entries in the namcouple is ',
-              total_count)
-
         # Write the header, including the total count of entries
         write_header(namcouple, total_count)
 
@@ -302,6 +302,11 @@ def main():
 
         if SURFACE_ALTITUDE:
             count = process_surface_altitude(namcouple, count)
+
+        print('Expected number of special entries = ', total_count)
+        print('Actual number of special entries = ', count)
+        if count != total_count:
+            raise ValueError("Actual number of special entries is not the same as expected")
 
         # Write the footer of the file
         write_footer(namcouple)
