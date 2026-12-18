@@ -68,6 +68,18 @@
     {% do site_vars.update({"host_ex": "exab"}) %}
 {% elif USE_EXCD is defined and USE_EXCD %}
     {% do site_vars.update({"host_ex": "excd"}) %}
+{% elif USE_EXA is defined and USE_EXA %}
+    {% do site_vars.update({"host_ex": "exab"}) %}
+    {% do site_vars.update({"crayhost": "exa"}) %}
+{% elif USE_EXB is defined and USE_EXB %}
+    {% do site_vars.update({"host_ex": "exab"}) %}
+    {% do site_vars.update({"crayhost": "exb"}) %}
+{% elif USE_EXC is defined and USE_EXC %}
+    {% do site_vars.update({"host_ex": "excd"}) %}
+    {% do site_vars.update({"crayhost": "exc"}) %}
+{% elif USE_EXD is defined and USE_EXD %}
+    {% do site_vars.update({"host_ex": "excd"}) %}
+    {% do site_vars.update({"crayhost": "exd"}) %}
 {% else %}
     {# randomly choose either ab or cd #}
     {% from "random" import randint %}

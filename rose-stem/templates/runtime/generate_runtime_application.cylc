@@ -26,6 +26,7 @@
                           task_values["wallclock"],
                           task_values["mpi_parts"],
                           task_values["memory"],
+                          task_values["tmpsize"],
                           threads=task_values["threads"],
                           xios_nodes=task_values["xios_nodes"],
                           ocean_nodes=task_values["ocean_nodes"],
@@ -38,6 +39,7 @@
                           task_values["wallclock"],
                           task_values["mpi_parts"],
                           task_values["memory"],
+                          task_values["tmpsize"],
                           threads=task_values["threads"],
                           xios_nodes=task_values["xios_nodes"],
                           ranks_per_node=task_values["task_ranks_per_node"],
@@ -67,6 +69,10 @@
     {% if task_values["use_xios"] and (task_values["app_name"]!='lfric_atm' and task_values["app_name"]!='lfric_atm_coupled') %}
         {% set script_str.name = script_str.name~" --opt-conf-key=xios_server" %}
     {% endif %}
+    {% if task_values["coupled"] and task_values["restart_no"] is not none and
+          task_values["restart_no"] > 0 %}
+        {% set script_str.name = script_str.name~" --opt-conf-key=river_continue" %}
+    {% endif %}
     {% set script_str.name = script_str.name~" --opt-conf-key=suite_controlled" %}
 {% endif %}
 
@@ -89,6 +95,12 @@
                         "_weightgen_script" %}
 {% endif %}
 
+{# Set up memory profiling flag #}
+{% set memory_profile = false %}
+{% if "memory_plot_ex" in task_values and task_values["memory_plot_ex"] and task_ns.platform == "ex1a" %}
+    {% set memory_profile = true %}
+{% endif %}
+
 {# Set the pre-script command for canned tests #}
 {% set canned_prescript = "cp -r $SOURCE_DIRECTORY/"~task_values["example_dir"]~"/* "~
                           "$CYLC_TASK_WORK_DIR" %}
@@ -104,6 +116,7 @@
     'ls -sh $TASK_OUTPUT_DIR/results > $CYLC_TASK_LOG_DIR/results_file_sizes.log',
     '# Ensure that timing log information is performantly collated and located into the persistent task_log_dir.',
     'find . -name timer.txt -exec cp {} $CYLC_TASK_LOG_DIR \;',
+    'find . -name "vernier-output-*-collated" -exec cp {} $CYLC_TASK_LOG_DIR \;',
     'find . -name "xios_client_*.out"  -exec cat {} + > $CYLC_TASK_LOG_DIR/xios_client_collated.out ',
     'if [ ! -s $CYLC_TASK_LOG_DIR/xios_client_collated.out ]; then rm -f $CYLC_TASK_LOG_DIR/xios_client_collated.out ; fi',
     'find . -name "xios_server_*.out"  -exec cat {} + > $CYLC_TASK_LOG_DIR/xios_server_collated.out ',
@@ -111,6 +124,8 @@
     'test -f *-checksums.txt && cp *-checksums.txt $TASK_OUTPUT_DIR/checksum.txt',
     'touch $CYLC_TASK_WORK_DIR/tmp.m',
     'mv $CYLC_TASK_WORK_DIR/*.m $TASK_OUTPUT_DIR/results',
+    'test -f $CYLC_TASK_WORK_DIR/lfric_checkpoint_write.nc && '~
+        'mv $CYLC_TASK_WORK_DIR/lfric_checkpoint_write.nc $TASK_OUTPUT_DIR/results || true',
     'test -f $CYLC_TASK_WORK_DIR/timer.txt && '~
         'cp $CYLC_TASK_WORK_DIR/timer.txt $TASK_OUTPUT_DIR || true'
     ] %}
@@ -185,10 +200,13 @@
 {% if "memory_plot_ex" in task_values %}
             MEMORY_PROFILE          = {{task_values["memory_plot_ex"]}}
 {% endif %}
-{% if SITE~"-"~task_ns.platform == 'meto-ex1a' %}
-    {% if "CXI_MATCH_hybrid" in task_values and task_values["CXI_MATCH_hybrid"] %}
-            FI_CXI_RX_MATCH_MODE    = "hybrid"
-    {% endif %}
+{% if task_values["calliper_timings"] == "vernier" %}
+            VERNIER_OUTPUT_MODE     = single
+{% endif %}
+{% if task_values["mpi_io_stats"] %}
+            MPICH_MPIIO_STATS       = 1
+            MPICH_ENV_DISPLAY       = 1
+            MPICH_MPIIO_TIMERS      = 1
 {% endif %}
 
 {% if task_ns.application == "lfricinputs" %}
@@ -197,6 +215,10 @@
 
 {% if task_values["coupled"] %}
     {% include "templates/runtime/coupled_task_environment.cylc" %}
+{% endif %}
+
+{% if task_values["interleaved"] %}
+    {% include "templates/runtime/interleaved_task_environment.cylc" %}
 {% endif %}
 
 {% do LOG.debug("Finished in templates/runtime/generate_runtime_application.cylc") %}

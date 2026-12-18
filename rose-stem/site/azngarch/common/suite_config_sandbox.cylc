@@ -54,8 +54,6 @@
 
     [[SANDBOX_BUILD]]
         inherit=SANDBOX_SERIAL_QUEUE
-        [[[environment]]]
-            PSYCLONE_TRANSFORMATION="azngarch-sandbox"
         [[[directives]]]
              --ntasks=4
 
@@ -120,6 +118,9 @@
             --ntasks-per-node=1
             --cpus-per-task=1
             --time=0:20:0
+
+    [[SANDBOX_TECH]]
+        inherit = SANDBOX_TECH_BASE
 
     [[SANDBOX_PLOT]]
         inherit = SANDBOX_TECH_BASE

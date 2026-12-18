@@ -3,6 +3,10 @@
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
 !-----------------------------------------------------------------------------
+
+! Some content in this file was generated or refactored with assistance from
+! - Met Office Claude (Claude Sonnet 5.5); PR #993.
+
 !> @brief   The tangent linear test for advecting density
 !!          (Taylor remainder convergence).
 !> @details Test whether a section of tangent linear code is tangent linear
@@ -14,6 +18,7 @@ module tl_test_advect_density_field_mod
   use sci_assign_field_random_kernel_mod, &
                                       only: assign_field_random_kernel_type
   use constants_mod,                  only: i_def, r_def, str_def
+  use dycore_constants_mod,           only: stepper_siqn
   use field_mod,                      only: field_type
   use field_collection_mod,           only: field_collection_type
   use function_space_collection_mod,  only: function_space_collection
@@ -95,6 +100,9 @@ module tl_test_advect_density_field_mod
 
     real(r_def), parameter :: tol = 1.e-3_r_def
 
+    integer(i_def)              :: random_seed_size
+    integer(i_def), allocatable :: seed(:)
+
     call log_event( "TL Test: " // trim(label), &
                      LOG_LEVEL_INFO )
 
@@ -139,9 +147,17 @@ module tl_test_advect_density_field_mod
     ! Init stuff
     call gungho_transport_control_alg_init(mesh)
     call tl_transport_controller%initialise(modeldb%config,                    &
-            modeldb%clock, n_rho, ls_rho, n_u, n_u, ls_u, ls_u                 &
+            modeldb%clock, stepper_siqn, n_rho, ls_rho, n_u, n_u, ls_u, ls_u   &
     )
     transport_metadata => transport_metadata_collection%get_transport_metadata('density')
+
+    ! Use a fixed seed so the perturbations (and hence the convergence rates)
+    ! are reproducible
+    call random_seed(size = random_seed_size)
+    allocate( seed(random_seed_size) )
+    seed = 0
+    call random_seed(put = seed)
+    deallocate( seed )
 
     ! Taylor Remainder Convergence Test
     call invoke( assign_field_random_kernel_type( random_u, 1.0_r_def ),   &
@@ -169,12 +185,13 @@ module tl_test_advect_density_field_mod
                    inc_X_plus_Y( n_u, p_u ),                  &
                    inc_X_plus_Y( n_rho, p_rho ) )
 
-      call n_transport_controller%initialise(modeldb%config, modeldb%clock, n_rho, n_u)
+      call n_transport_controller%initialise(modeldb%config, modeldb%clock,    &
+                                             stepper_siqn, n_rho, n_u)
       call transport_field( n_rho_np1, n_rho, n_transport_controller, transport_metadata )
       call invoke( X_minus_Y( n2_advection_inc, n_rho_np1, n_rho ) )
 
       call tl_transport_controller%initialise(modeldb%config,                  &
-              modeldb%clock, n_rho, ls_rho, p_u, p_u, ls_u, ls_u               &
+              modeldb%clock, stepper_siqn, n_rho, ls_rho, p_u, p_u, ls_u, ls_u &
       )
       call tl_transport_field(                                                 &
               p_rho_np1, p_rho, ls_rho, tl_transport_controller,               &

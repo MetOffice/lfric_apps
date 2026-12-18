@@ -3,6 +3,10 @@
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
 !-----------------------------------------------------------------------------
+
+! Some content in this file was generated or refactored with assistance from
+! - Met Office Claude (Claude Sonnet 5.5); PR #993.
+
 !>@brief   The tangent linear test for the vorticity advection
 !!         (Taylor remainder convergence).
 !>@details Test whether a section of tangent linear code is tangent linear
@@ -94,12 +98,15 @@ module tl_test_vorticity_mod
 
     integer :: n
 
+    integer(i_def)              :: random_seed_size
+    integer(i_def), allocatable :: seed(:)
+
     call log_event( "TL Test: " // trim(label), &
                      LOG_LEVEL_INFO )
 
     chi      => get_coordinates(mesh)
     panel_id => get_panel_id(mesh)
-    qr => get_qr_fe()
+    qr => get_qr_fe(modeldb%config)
 
     prognostic_fields => modeldb%fields%get_field_collection(&
                                           "prognostic_fields")
@@ -148,7 +155,7 @@ module tl_test_vorticity_mod
                                        W2) )
 
     ! Intermediate lin state
-    call compute_vorticity_alg( ls_vorticity, ls_u, .false.)
+    call compute_vorticity_alg(modeldb%config, ls_vorticity, ls_u, .false.)
 
     ! Taylor Remainder Convergence Test
 
@@ -164,6 +171,14 @@ module tl_test_vorticity_mod
                                                       chi, panel_id, qr) )
     end if
 
+    ! Use a fixed seed so the perturbations (and hence the convergence rates)
+    ! are reproducible
+    call random_seed(size = random_seed_size)
+    allocate( seed(random_seed_size) )
+    seed = 0
+    call random_seed(put = seed)
+    deallocate( seed )
+
     call invoke( assign_field_random_kernel_type( random_u, 1.0_r_def ) )
 
     gamma = 1.e5_r_def
@@ -176,7 +191,7 @@ module tl_test_vorticity_mod
                    setval_X( n_u, ls_u ),            &
                    inc_X_plus_Y( n_u, p_u ) )
 
-      call compute_vorticity_alg(n_vorticity, n_u, .false.)
+      call compute_vorticity_alg(modeldb%config, n_vorticity, n_u, .false.)
 
       if ( vorticity_in_w1 ) then
         call invoke( vorticity_advection_kernel_type(n2_rhs_u,           &
@@ -188,7 +203,7 @@ module tl_test_vorticity_mod
                                                      chi, panel_id, qr) )
       end if
 
-      call compute_vorticity_alg(p_vorticity, p_u, .false.)
+      call compute_vorticity_alg(modeldb%config, p_vorticity, p_u, .false.)
       if ( vorticity_in_w1 ) then
         call invoke( tl_vorticity_advection_kernel_type(p_rhs_u,         &
                                                  p_u, p_vorticity,       &
