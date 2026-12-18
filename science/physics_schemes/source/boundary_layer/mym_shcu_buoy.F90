@@ -30,7 +30,8 @@ subroutine mym_shcu_buoy(                                                      &
 ! IN fields
                      fb_surf, ustar, pstar,                                    &
                      z_tq, z_uv, p_theta_levels, p_rho_levels,                 &
-                     u_p, v_p, t, q, qcl, qcf, q1, frac_gauss,                 &
+                     u_p, v_p, t, q, qcl, qcf,                                 &
+                     cpm_bl, cpm_dag_bl, q_tot_bl, q1, frac_gauss,             &
 ! INOUT / OUT fields
                      zhpar,frac, wb_ng)
 
@@ -42,9 +43,11 @@ use model_domain_mod, only: model_type, mt_single_column
 use mym_option_mod, only: tke_levels, wb_ng_max, shcu_levels
 use mym_const_mod, only: one_third
 use planet_constants_mod, only: r, repsilon, pref, kappa, c_virtual,           &
-    recip_kappa, g, lcrcp, ls, lsrcp, grcp
+    recip_kappa, g
+use bl_cpm_mod, only: bl_mload_switch, cpv_cpm_bl, cl_cpm_bl, ci_cpm_bl,       &
+    L_con_0_bl, L_sub_0_bl
 use timestep_mod,  only: timestep
-use water_constants_mod, only: lc, tm
+use water_constants_mod, only: tm
 
 use qsat_mod, only: qsat, qsat_mix
 
@@ -95,6 +98,12 @@ real(kind=r_bl), intent(in) ::                                          &
    qcf(tdims_l%i_start:tdims_l%i_end,tdims_l%j_start:tdims_l%j_end,            &
        tdims_l%k_start:bl_levels),                                             &
               ! frozen water content at theta levels
+   cpm_bl(tdims%i_start:tdims%i_end,tdims%j_start:tdims%j_end,bl_levels),      &
+              ! moist heat capacity at constant pressure
+   cpm_dag_bl(tdims%i_start:tdims%i_end,tdims%j_start:tdims%j_end,bl_levels),  &
+              ! as cpm_bl but with qcl treated as vapour
+   q_tot_bl(tdims%i_start:tdims%i_end,tdims%j_start:tdims%j_end,bl_levels),    &
+              ! total moisture (all species)
    q1(tdims%i_start:tdims%i_end,tdims%j_start:tdims%j_end,tke_levels),         &
               ! normalized excess of water
               ! (:,:,K) is located at theta level K-1
@@ -282,6 +291,14 @@ real(kind=r_bl) ::                                                      &
                  ! Latent heat over heat capacity
    l_heat,                                                                     &
                  ! Latent heat
+   l_heat_0,                                                                   &
+                 ! Latent heat extrapolated to 0 K
+   cpm, cpm_dag,                                                               &
+                 ! Moist heat capacities
+   grcp_moist,                                                                 &
+                 ! G over moist heat capacity
+   L_con, L_sub,                                                               &
+                 ! Latent heats of condensation and sublimation at t_ref
    frcu
                  ! cloud fraction due to convection
 
@@ -320,8 +337,12 @@ do k = 1, shcu_levels
       ! initialise cumulus cloud fraction to zero
       exner(i, j, k) = (p_theta_levels(i, j, k) / pref) ** kappa
       th(i, j, k) = t(i, j, k) / exner(i, j, k)
-      thl(i, j, k) = th(i, j, k)                                               &
-           - (lcrcp*qcl(i,j,k) + lsrcp*qcf(i,j,k)) / exner(i, j, k)
+      cpm = cpm_bl(i,j,k)
+      cpm_dag = cpm_dag_bl(i,j,k)
+      tl(i,j,k) = (cpm/cpm_dag)*t(i,j,k)                                       &
+                - (L_con_0_bl/cpm_dag)*qcl(i,j,k)                              &
+                - (L_sub_0_bl/cpm_dag)*qcf(i,j,k)
+      thl(i, j, k) = tl(i, j, k) / exner(i, j, k)
       qw(i,j,k) = q(i,j,k) + qcl(i,j,k) + qcf(i,j,k)
       thvl(i,j,k)= thl(i,j,k) * ( 1.0 + c_virtual*qw(i,j,k) )
       virt_factor = 1.0 + c_virtual*q(i,j,k)                                   &
@@ -330,7 +351,6 @@ do k = 1, shcu_levels
       thv_par(i,j,k) = THv(i,j,k)   ! default for stable bls
       wb_ng(i,j,k) = 0.0
       frac(i,j,k) = frac_gauss(i,j,k)
-      tl(i,j,k) = t(i,j,k) - lcrcp*qcl(i,j,k) - lsrcp*qcf(i,j,k)
     end do
   end do
 end do
@@ -400,8 +420,10 @@ do j = tdims%j_start, tdims%j_end
                     / ( g * w_s )
       thl_par(i,j) = thl(i,j,k_par(i,j))
       qw_par(i,j)  = qw(i,j,k_par(i,j))
+      grcp_moist = g * (1.0_r_bl + bl_mload_switch*q_tot_bl(i,j,k_par(i,j)))   &
+                 / cpm_dag_bl(i,j,k_par(i,j))
       sl_par(i,j) = tl(i,j,k_par(i,j))                                         &
-                          + grcp * z_tq(i,j,k_par(i,j))
+                          + grcp_moist * z_tq(i,j,k_par(i,j))
       !-----------------------------------------------------------------------
       ! Calculate temperature and pressure of lifting condensation level
       ! using approximations from Bolton (1980)
@@ -473,13 +495,19 @@ do k = 1, shcu_levels
   do j = tdims%j_start, tdims%j_end
     do i = tdims%i_start, tdims%i_end
       if (fb_surf(i,j) > 0.0) then
+        cpm = cpm_bl(i,j,k)
+        cpm_dag = cpm_dag_bl(i,j,k)
+        grcp_moist = g * (1.0_r_bl + bl_mload_switch*q_tot_bl(i,j,k)) / cpm_dag
+        L_con = L_con_0_bl - (cl_cpm_bl - cpv_cpm_bl) * t_ref(i,j)
+        L_sub = L_sub_0_bl - (ci_cpm_bl - cpv_cpm_bl) * t_ref(i,j)
         if (t_ref(i,j) > tm) then
-          lrcp_c = lcrcp
-          l_heat = lc
+          l_heat = L_con
+          l_heat_0 = L_con_0_bl
         else
-          lrcp_c = lsrcp
-          l_heat = ls
+          l_heat = L_sub
+          l_heat_0 = L_sub_0_bl
         end if
+        lrcp_c = l_heat / cpm
 
         dqsatdt = repsilon * l_heat * qsat_calc(i,j)/(r*t_ref(i,j)**2)
         qsatfac = 1.0/(1.0+(lrcp_c)*dqsatdt)
@@ -491,20 +519,21 @@ do k = 1, shcu_levels
               - (tl(i,j,k)-t_ref(i,j)) *dqsatdt ) )
         qc_par(i,j,k)  = qc_par(i,j,k) + qcl(i,j,k) + qcf(i,j,k)               &
                              - qc_env
-        t_par = sl_par(i,j) - grcp * z_tq(i,j,k)                               &
-                  + lrcp_c * qc_par(i,j,k)
+        t_par = (cpm_dag/cpm) * (sl_par(i,j) - grcp_moist * z_tq(i,j,k))       &
+                  + (l_heat_0/cpm) * qc_par(i,j,k)
         ! recalculate if signs of T_REF and T_PAR are different
         if (t_ref(i,j) <= tm .and. t_par > tm) then
-          lrcp_c = lcrcp
+          lrcp_c = L_con / cpm
           qsatfac = 1.0/(1.0+(lrcp_c)*dqsatdt)
           qc_par(i,j,k)  = max( 0.0,                                           &
                  qsatfac*( qw_par(i,j) - qsat_calc(i,j)                        &
-                - (sl_par(i,j)-grcp*z_tq(i,j,k)-t_ref(i,j))                    &
+                - (sl_par(i,j)-grcp_moist*z_tq(i,j,k)-t_ref(i,j))              &
                      *dqsatdt ) )
           qc_par(i,j,k)  = qc_par(i,j,k) + qcl(i,j,k) + qcf(i,j,k)             &
                                - qc_env
-          t_par = sl_par(i,j) - grcp * z_tq(i,j,k)                             &
-                    + lrcp_c * qc_par(i,j,k)
+          t_par = (cpm_dag/cpm)                                                &
+                    * (sl_par(i,j) - grcp_moist * z_tq(i,j,k))                 &
+                    + (L_con_0_bl/cpm) * qc_par(i,j,k)
         end if
         th_par = t_par / exner(i,j,k)
         thv_par(i,j,k) = th_par *                                              &

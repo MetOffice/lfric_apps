@@ -32,7 +32,7 @@ subroutine buoy_tq_64b (                                                       &
 ! in dimensions/logicals
  bl_levels,                                                                    &
 ! in fields
- p,t,q,qcf,qcl,cf_bulk,                                                        &
+ p,t,q,qcf,qcl,qrain,qgraupel,cf_bulk,                                         &
 ! out fields
  bt,bq,bt_cld,bq_cld,bt_gb,bq_gb,a_qs,a_dqsdt,dqsdt                            &
  )
@@ -40,8 +40,10 @@ subroutine buoy_tq_64b (                                                       &
 use atm_fields_bounds_mod, only: tdims, tdims_l
 use bl_option_mod, only: l_noice_in_turb
 use gen_phys_inputs_mod, only: l_mr_physics
-use planet_constants_mod, only: r, repsilon, c_virtual, etar, lcrcp, ls, lsrcp
-use water_constants_mod, only: lc, tm
+use planet_constants_mod, only: r, repsilon, c_virtual, etar, cpd => cp
+use water_constants_mod, only: tm
+use bl_cpm_mod, only: cpv_cpm, cl_cpm, ci_cpm, bl_mload_switch,                &
+                      L_con_0, L_sub_0
 use yomhook, only: lhook, dr_hook
 use parkind1, only: jprb, jpim
 use qsat_mod, only: qsat, qsat_mix, qsat_wat, qsat_wat_mix
@@ -59,7 +61,7 @@ subroutine buoy_tq_32b (                                                       &
 ! in dimensions/logicals
  bl_levels,                                                                    &
 ! in fields
- p,t,q,qcf,qcl,cf_bulk,                                                        &
+ p,t,q,qcf,qcl,qrain,qgraupel,cf_bulk,                                         &
 ! out fields
  bt,bq,bt_cld,bq_cld,bt_gb,bq_gb,a_qs,a_dqsdt,dqsdt                            &
  )
@@ -68,9 +70,11 @@ use atm_fields_bounds_mod, only: tdims, tdims_l
 use bl_option_mod, only: l_noice_in_turb
 use gen_phys_inputs_mod, only: l_mr_physics
 use planet_constants_mod, only: r => r_32b, repsilon => repsilon_32b,          &
-     c_virtual => c_virtual_32b, etar => etar_32b, lcrcp => lcrcp_32b,         &
-     ls => ls_32b, lsrcp => lsrcp_32b
-use water_constants_mod, only: lc => lc_32b, tm => tm_32b
+     c_virtual => c_virtual_32b, etar => etar_32b, cpd => cp
+use water_constants_mod, only: tm => tm_32b
+use bl_cpm_mod, only: cpv_cpm => cpv_cpm_32b, cl_cpm => cl_cpm_32b,            &
+     ci_cpm => ci_cpm_32b, bl_mload_switch,                                    &
+     L_con_0 => L_con_0_32b, L_sub_0 => L_sub_0_32b
 use yomhook, only: lhook, dr_hook
 use parkind1, only: jprb, jpim
 use qsat_mod, only: qsat, qsat_mix, qsat_wat, qsat_wat_mix

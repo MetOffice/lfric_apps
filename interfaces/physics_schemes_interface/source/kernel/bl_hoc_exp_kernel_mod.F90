@@ -36,7 +36,7 @@ module bl_hoc_exp_kernel_mod
   !>
   type, public, extends(kernel_type) :: bl_hoc_exp_kernel_type
     private
-    type(arg_type) :: meta_args(84) = (/                                       &
+    type(arg_type) :: meta_args(86) = (/                                       &
          arg_type(GH_FIELD, GH_REAL,  GH_READ,      WTHETA),                   &! theta_in_wth
          arg_type(GH_FIELD, GH_REAL,  GH_READ,      W3),                       &! rho_in_w3
          arg_type(GH_FIELD, GH_REAL,  GH_READ,      WTHETA),                   &! rho_in_wth
@@ -49,6 +49,8 @@ module bl_hoc_exp_kernel_mod
          arg_type(GH_FIELD, GH_REAL,  GH_READ,      WTHETA),                   &! m_v_n
          arg_type(GH_FIELD, GH_REAL,  GH_READ,      WTHETA),                   &! m_cl_n
          arg_type(GH_FIELD, GH_REAL,  GH_READ,      WTHETA),                   &! m_ci_n
+         arg_type(GH_FIELD, GH_REAL,  GH_READ,      WTHETA),                   &! m_r_n
+         arg_type(GH_FIELD, GH_REAL,  GH_READ,      WTHETA),                   &! m_g_n
          arg_type(GH_FIELD, GH_REAL,  GH_READ,      W3),                       &! height_w3
          arg_type(GH_FIELD, GH_REAL,  GH_READ,      WTHETA),                   &! height_wth
          arg_type(GH_FIELD, GH_REAL,  GH_READ,      WTHETA),                   &! dz_wth
@@ -148,6 +150,8 @@ contains
   !> @param[in]     m_v_n                  Vapour mixing ratio at time level n
   !> @param[in]     m_cl_n                 Cloud liquid mixing ratio at time level n
   !> @param[in]     m_ci_n                 Cloud ice mixing ratio at time level n
+  !> @param[in]     m_r_n                  Rain mixing ratio at time level n
+  !> @param[in]     m_g_n                  Graupel mixing ratio at time level n
   !> @param[in]     height_w3              Height of density space above surface
   !> @param[in]     height_wth             Height of theta space above surface
   !> @param[in]     dz_wth                 Layer depths at wtheta points
@@ -251,6 +255,8 @@ contains
                              m_v_n,                               &
                              m_cl_n,                              &
                              m_ci_n,                              &
+                             m_r_n,                               &
+                             m_g_n,                               &
                              height_w3,                           &
                              height_wth,                          &
                              dz_wth,                              &
@@ -343,8 +349,9 @@ contains
     use cv_run_mod, only: i_convection_vn, i_convection_vn_6a,               &
                           cldbase_opt_dp, cldbase_opt_md
     use nlsizes_namelist_mod, only: bl_levels
-    use planet_constants_mod, only: p_zero, kappa, planet_radius, &
-                                    lcrcp => lcrcp_bl, lsrcp => lsrcp_bl
+    use planet_constants_mod, only: p_zero, kappa, planet_radius, cp_bl
+    use bl_cpm_mod,           only: cpv_cpm_bl, cl_cpm_bl, ci_cpm_bl,          &
+                                    L_con_0_bl, L_sub_0_bl
 
     use wtrac_atm_step_mod,         only: atm_step_wtrac_type
 
@@ -405,6 +412,7 @@ contains
                                                            w_in_wth,           &
                                                            m_v_n, m_cl_n,      &
                                                            m_ci_n,             &
+                                                           m_r_n, m_g_n,       &
                                                            height_wth,         &
                                                            dz_wth,             &
                                                            dtrdz_wth,          &
@@ -477,11 +485,13 @@ contains
     ! profile field on boundary layer levels
     real(r_bl), dimension(seg_len,bl_levels) :: fqw, ftl, rhokh, bq_gb,      &
          bt_gb, rdz_charney_grid,                                            &
-         temperature, qw, tl, bt, bq,                                        &
+         temperature, qw, tl, bt, bq, cpm_bl, cpm_dag_bl, q_tot_bl,            &
          bt_cld, bq_cld, a_qs, a_dqsdt, dqsdt, rhokm, tau_fd_x, tau_fd_y, rdz, &
          shear_3d, visc_m, visc_h, tke_trb, tsq_trb, qsq_trb, cov_trb
 
     real(r_bl), dimension(seg_len,bl_levels+1) :: rho_mix
+
+    real(r_bl) :: cpm, cpm_dag
 
     real(r_um), dimension(seg_len,bl_levels) :: w_mixed, w_flux,             &
                                                 rhokm_mix,                   &
@@ -493,7 +503,7 @@ contains
 
     ! profile fields from level 0 upwards
     real(r_bl), dimension(seg_len,0:nlayers) :: p_theta_levels, w,           &
-         q, qcl, qcf
+         q, qcl, qcf, qrain, qgraupel
     ! Single precision is not accurate enough for distance from centre of planet
     real(r_um), dimension(seg_len,0:nlayers) :: r_theta_levels
 
@@ -652,6 +662,9 @@ contains
         z_theta(i,k) = height_wth(map_wth(1,i) + k) - height_wth(map_wth(1,i))
         ! water vapour mixing ratio
         q(i,k) = m_v_n(map_wth(1,i) + k)
+        ! rain and graupel mixing ratios
+        qrain(i,k) = m_r_n(map_wth(1,i) + k)
+        qgraupel(i,k) = m_g_n(map_wth(1,i) + k)
         ! cloud liquid mixing ratio
         qcl(i,k) = m_cl_n(map_wth(1,i) + k)
         ! cloud ice mixing ratio
@@ -673,7 +686,21 @@ contains
       do k = 1, bl_levels
         temperature(i,k) = theta_in_wth(map_wth(1,i) + k) * &
                              exner_in_wth(map_wth(1,i) + k)
-        tl(i,k) = temperature(i,k) - lcrcp*qcl(i,k) - lsrcp*qcf(i,k)
+        ! Moist-air heat capacity at constant pressure (J/kg/K), and its
+        ! "dagger" form treating qcl as vapour
+        cpm_bl(i,k) = cp_bl + q(i,k)*cpv_cpm_bl                                &
+                    + (qcl(i,k)+qrain(i,k))*cl_cpm_bl                          &
+                    + (qcf(i,k)+qgraupel(i,k))*ci_cpm_bl
+        cpm_dag_bl(i,k) = cp_bl + cpv_cpm_bl*(q(i,k)+qcl(i,k)+qcf(i,k))        &
+                        + cl_cpm_bl*qrain(i,k) + ci_cpm_bl*qgraupel(i,k)
+        cpm = cpm_bl(i,k)
+        cpm_dag = cpm_dag_bl(i,k)
+        tl(i,k) = (cpm/cpm_dag)*temperature(i,k)                               &
+                - (L_con_0_bl/cpm_dag)*qcl(i,k)                                &
+                - (L_sub_0_bl/cpm_dag)*qcf(i,k)
+        ! Total moisture (sum of all species)
+        q_tot_bl(i,k) = q(i,k) + qcl(i,k) + qcf(i,k)                           &
+                      + qrain(i,k) + qgraupel(i,k)
         qw(i,k) = q(i,k) + qcl(i,k) + qcf(i,k)
         rdz_charney_grid(i,k) = rdz_w3(map_w3(1,i) + k-1)
         dtrdz_charney_grid(i,k) = dtrdz_wth(map_wth(1,i) + k) /                &
@@ -746,7 +773,7 @@ contains
       ! IN dimensions/logicals
       bl_levels,                                                               &
       ! IN fields
-      p_theta_levels,temperature,q,qcf,qcl,bulk_cloud_fraction,                &
+      p_theta_levels,temperature,q,qcf,qcl,qrain,qgraupel,bulk_cloud_fraction, &
       ! OUT fields
       bt,bq,bt_cld,bq_cld,bt_gb,bq_gb,a_qs,a_dqsdt,dqsdt                       &
       )
@@ -813,7 +840,7 @@ contains
       z_theta,z_rho,bt,bt_gb,bq_gb,                                            &
       flandg, rib_gb, sil_orog_land_gb,z0m_eff_gb,                             &
     ! IN cloud/moisture data:
-      q,qcf,qcl,temperature,qw,tl,                                             &
+      q,qcf,qcl,temperature,qw,tl,cpm_bl,cpm_dag_bl,q_tot_bl,                  &
     ! IN everything not covered so far :
       fb_surf,ustargbm,                                                        &
       zh_prev,ho2r2_orog_gb,sd_orog,                                           &

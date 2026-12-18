@@ -46,6 +46,7 @@ subroutine mym_ctl(                                                            &
       BL_diag,                                                                 &
 ! IN fields
       z_uv,z_tq, u_p, v_p, qw, tl, t, q, qcl, qcf, bq_gb, bt_gb,               &
+      cpm_bl, cpm_dag_bl, q_tot_bl,                                            &
       rho_mix, rho_wet_tq, fqw, ftl,                                           &
       dtldzm, dqwdzm, dudz, dvdz, dbdz, dvdzm, delta_smag,                     &
       p_theta_levels, p_half, u_s, fb_surf, pstar,                             &
@@ -97,6 +98,12 @@ real(kind=r_bl), intent(in) ::                                          &
                   ! Total water content
    tl(tdims%i_start:tdims%i_end,tdims%j_start:tdims%j_end, bl_levels),         &
                   ! Ice/liquid water temperature
+   cpm_bl(tdims%i_start:tdims%i_end,tdims%j_start:tdims%j_end, bl_levels),     &
+                  ! Moist heat capacity at constant pressure
+   cpm_dag_bl(tdims%i_start:tdims%i_end,tdims%j_start:tdims%j_end, bl_levels), &
+                  ! As cpm_bl but with qcl treated as vapour
+   q_tot_bl(tdims%i_start:tdims%i_end,tdims%j_start:tdims%j_end, bl_levels),   &
+                  ! Total moisture (all species)
    t(tdims%i_start:tdims%i_end,tdims%j_start:tdims%j_end,bl_levels),           &
                   ! temperature
    q(tdims_l%i_start:tdims_l%i_end,tdims_l%j_start:tdims_l%j_end,              &
@@ -432,7 +439,8 @@ if (l_my_condense .or. l_shcu_buoy) then
             bl_levels, levflag,                                                &
             BL_diag,                                                           &
   ! IN fields
-            qw, tl, t, p_theta_levels, tsq_trb, qsq_trb, cov_trb,              &
+            qw, tl, t, cpm_bl, p_theta_levels,                                 &
+            tsq_trb, qsq_trb, cov_trb,                                         &
   ! OUT fields
             vt, vq, q1, cld, ql)
 end if
@@ -495,7 +503,8 @@ if (l_shcu_buoy) then
   ! IN fields
              fb_surf, u_s, pstar,                                              &
              z_tq, z_uv, p_theta_levels, p_half,                               &
-             u_p, v_p, t, q, qcl, qcf, q1, cld,                                &
+             u_p, v_p, t, q, qcl, qcf, cpm_bl, cpm_dag_bl, q_tot_bl,           &
+             q1, cld,                                                          &
   ! INOUT / OUT fields
              zhpar_shcu,frac_shcu, wb_ng)
 else

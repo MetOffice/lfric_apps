@@ -50,7 +50,7 @@ subroutine mym_condensation(                                                   &
 ! IN levels/switches
       bl_levels, levflag, BL_diag,                                             &
 ! IN fields
-      qw, tl, t, p_theta_levels, tsq, qsq, cov,                                &
+      qw, tl, t, cpm_bl, p_theta_levels, tsq, qsq, cov,                        &
 ! OUT fields
       vt, vq, q1, cld, ql)
 
@@ -60,8 +60,9 @@ use conversions_mod, only: pi
 use gen_phys_inputs_mod, only: l_mr_physics
 use mym_option_mod, only: tke_levels
 use planet_constants_mod, only:                                                &
-    cp, r, repsilon, pref, kappa, c_virtual, one_minus_epsilon, ls
-use water_constants_mod, only: lc
+    r, repsilon, pref, kappa, c_virtual, one_minus_epsilon
+use bl_cpm_mod, only: cpv_cpm_bl, cl_cpm_bl, ci_cpm_bl,                        &
+                      L_con_0_bl, L_sub_0_bl
 
 use model_domain_mod, only: model_type, mt_single_column
 
@@ -86,6 +87,8 @@ real(kind=r_bl), intent(in) ::                                          &
                   ! Ice/liquid water temperature
    t(tdims%i_start:tdims%i_end,tdims%j_start:tdims%j_end,bl_levels),           &
                   ! temperature
+   cpm_bl(tdims%i_start:tdims%i_end,tdims%j_start:tdims%j_end,bl_levels),      &
+                  ! Moist heat capacity at constant pressure
    p_theta_levels(tdims%i_start:tdims%i_end,tdims%j_start:tdims%j_end,         &
                   0:bl_levels+1),                                              &
                   ! pressure on theta levels (Pa)
@@ -134,6 +137,10 @@ real(kind=r_bl) ::                                                      &
                   ! 1 / sqrt(2 pi)
    hl,                                                                         &
                   ! latent heat
+   L_con,                                                                      &
+                  ! latent heat of condensation at t
+   L_sub,                                                                      &
+                  ! latent heat of sublimation at t
    qsl,                                                                        &
                   ! saturated specific humidity
    dqsl,                                                                       &
@@ -293,11 +300,13 @@ do k = 2, tke_levels
                                        / (ttriple - temp_ice)
       end if
 
-      hl = (1.0 - rice(i, j, k)) * lc + rice(i, j, k) * ls
+      L_con = L_con_0_bl - (cl_cpm_bl - cpv_cpm_bl) * t(i, j, k - 1)
+      L_sub = L_sub_0_bl - (ci_cpm_bl - cpv_cpm_bl) * t(i, j, k - 1)
+      hl = (1.0 - rice(i, j, k)) * L_con + rice(i, j, k) * L_sub
       qsl = (1.0 - rice(i, j, k)) * qsw(i, j, k)                               &
               + rice(i, j, k) * qsi(i, j, k)
 
-      hl_ovr_cp(i, j, k) = hl / cp
+      hl_ovr_cp(i, j, k) = hl / cpm_bl(i, j, k - 1)
 
       dqsl = qsl * repsilon * hl / (r * tl(i, j, k - 1) **2)
 

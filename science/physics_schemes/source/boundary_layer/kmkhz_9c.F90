@@ -26,7 +26,8 @@ subroutine kmkhz_9c (                                                          &
 ! in levels/switches
  bl_levels,BL_diag,nSCMDpkgs,L_SCMDiags,                                       &
 ! in fields
- p,rho_wet_tq,rho_mix,rho_mix_tq,t,q,qcl,qcf,cf,qw,tl,dzl,rdz,z_tq,z_uv,       &
+ p,rho_wet_tq,rho_mix,rho_mix_tq,t,q,qcl,qcf,                                  &
+ qrain,qgraupel,cpm_bl,cpm_dag_bl,q_tot_bl,cf,qw,tl,dzl,rdz,z_tq,z_uv,         &
  rad_hr,micro_tends,                                                           &
  bt,bq,btm,bqm,dqsdt,btm_cld,bqm_cld,a_qs,a_qsm,a_dqsdtm,                      &
  v_s,fb_surf,rhostar_gb,ntpar,zh_prev,                                         &
@@ -66,12 +67,13 @@ use level_heights_mod, only: eta_theta_levels
 use model_domain_mod, only: model_type, mt_single_column
 use missing_data_mod, only: rmdi
 use planet_constants_mod, only: vkman => vkman_bl, r => rd_bl,                 &
-     c_virtual => c_virtual_bl, g => g_bl, etar => etar_bl, grcp => grcp_bl,   &
-     lcrcp => lcrcp_bl, lsrcp => lsrcp_bl
+     c_virtual => c_virtual_bl, g => g_bl, etar => etar_bl
 use s_scmop_mod,  only: default_streams,                                       &
      t_avg, d_bl, d_sl, scmdiag_bl
 use timestep_mod, only: timestep
 use water_constants_mod, only: tm => tm_bl
+use bl_cpm_mod, only: cpv_cpm_bl, cl_cpm_bl, ci_cpm_bl, bl_mload_switch
+use bl_cpm_mod, only: L_con_0_bl, L_sub_0_bl
 
 use qsat_mod, only: qsat, qsat_mix, qsat_wat, qsat_wat_mix
 
@@ -177,7 +179,19 @@ real(kind=r_bl), intent(in) ::                                                 &
                             ! IN Cloud ice (kg per kg air)
  qcl(tdims_l%i_start:tdims_l%i_end,                                            &
      tdims_l%k_start:bl_levels),                                               &
-                            ! IN Cloud liquid water
+                            ! in Cloud liquid water
+ qrain(tdims_l%i_start:tdims_l%i_end,                                          &
+       tdims_l%k_start:bl_levels),                                             &
+                            ! in Rain (kg per kg air)
+ qgraupel(tdims_l%i_start:tdims_l%i_end,                                       &
+          tdims_l%k_start:bl_levels),                                          &
+                            ! in Graupel (kg per kg air)
+ cpm_bl(tdims%i_start:tdims%i_end,bl_levels),                                  &
+                            ! IN Moist-air heat capacity (J/kg/K)
+ cpm_dag_bl(tdims%i_start:tdims%i_end,bl_levels),                              &
+                            ! IN As cpm_bl but with qcl treated as vapour
+ q_tot_bl(tdims%i_start:tdims%i_end,bl_levels),                                &
+                            ! IN Total moisture (sum of all species).
  q(tdims_l%i_start:tdims_l%i_end,                                              &
    tdims_l%k_start:bl_levels),                                                 &
                             ! IN specific humidity
@@ -880,6 +894,11 @@ real(kind=r_bl), allocatable :: z_uv_ntmlp1(:) ! Temporary copy of
 !Variables for cache-blocking
 integer            :: ii         ! Block index
 
+! Local variables for temperature-dependent moist heat capacity
+real(kind=r_bl) :: L_con, L_sub, cpm, cpm_dag
+real(kind=r_bl) :: lcrcp_moist, lsrcp_moist
+real(kind=r_bl) :: grcp_moist
+
 integer(kind=jpim), parameter :: zhook_in  = 0
 integer(kind=jpim), parameter :: zhook_out = 1
 real(kind=jprb)               :: zhook_handle
@@ -933,7 +952,8 @@ dz_disc_min = one_half * timestep * 1.0e-4_r_bl
 !$OMP  z_rad_lim,  k_rad_lim, dflw_inv, dfsw_inv, dfsw_top, svl_plume,         &
 !$OMP  svl_diff, monotonic_inv, svl_lapse, svl_lapse_base,                     &
 !$OMP  quad_a,  quad_bm, quad_c, dz_disc, dsvl_top, sl_lapse,  qw_lapse,       &
-!$OMP  kp2, rht_k, rht_kp1, rht_kp2, interp, z_cbase )
+!$OMP  kp2, rht_k, rht_kp1, rht_kp2, interp, z_cbase,                          &
+!$OMP  cpm, cpm_dag, grcp_moist )
 !-----------------------------------------------------------------------
 ! Index to subroutine KMKHZ9C
 
@@ -986,7 +1006,9 @@ end do ! ii
 !$OMP do SCHEDULE(STATIC)
 do k = 1, bl_levels
   do i = pdims%i_start, pdims%i_end
-    sl(i,k)  = tl(i,k) + grcp * z_tq(i,k)
+    cpm_dag = cpm_dag_bl(i,k)
+    grcp_moist = g * (one + bl_mload_switch*q_tot_bl(i,k)) / cpm_dag
+    sl(i,k)  = tl(i,k) + grcp_moist * z_tq(i,k)
     svl(i,k) = sl(i,k) * ( one + c_virtual*qw(i,k) )
   end do
 end do
@@ -1364,8 +1386,12 @@ if ( .not. sc_diag_opt == sc_diag_all_rh_max ) then
             ! the buoyancy gradient between levels K-1 and K for an
             ! undiluted parcel and the environment
             !---------------------------------------------------------
-            sl_plume = tl(i,k-1) + grcp * z_tq(i,k-1)
+            sl_plume = sl(i,k-1)
             qw_plume = qw(i,k-1)
+            ! Heat capacities and moist lapse rate at level k
+            cpm = cpm_bl(i,k)
+            cpm_dag = cpm_dag_bl(i,k)
+            grcp_moist = g * (one + bl_mload_switch*q_tot_bl(i,k)) / cpm_dag
             ! ------------------------------------------------------------
             ! calculate parcel water by linearising qsat about the
             ! environmental temperature.
@@ -1373,7 +1399,7 @@ if ( .not. sc_diag_opt == sc_diag_all_rh_max ) then
             if (t(i,k) >  tm) then
               q_liq_parc = max( zero, ( qw_plume - qs(i,k) -                   &
                 dqsdt(i,k)*                                                    &
-                ( sl_plume-grcp*z_tq(i,k)-t(i,k) )                             &
+                ( sl_plume-grcp_moist*z_tq(i,k)-t(i,k) )                       &
                                       ) *a_qs(i,k) )
               q_liq_env = max( zero, ( qw(i,k) - qs(i,k)                       &
                           -dqsdt(i,k)*( tl(i,k) - t(i,k) )                     &
@@ -1385,12 +1411,12 @@ if ( .not. sc_diag_opt == sc_diag_all_rh_max ) then
               ! the parcel.
               q_liq_parc = q_liq_parc + qcl(i,k) + qcf(i,k)                    &
                               - q_liq_env
-              t_parc = sl_plume - grcp * z_tq(i,k) +                           &
-                                lcrcp*q_liq_parc
+              t_parc = (cpm_dag/cpm)*(sl_plume - grcp_moist * z_tq(i,k))       &
+                     + (L_con_0_bl/cpm)*q_liq_parc
             else
               q_liq_parc = max( zero, ( qw_plume - qs(i,k) -                   &
                 dqsdt(i,k)*                                                    &
-                  ( sl_plume - grcp*z_tq(i,k)-t(i,k) )                         &
+                  ( sl_plume - grcp_moist*z_tq(i,k)-t(i,k) )                   &
                                       ) *a_qs(i,k) )
               q_liq_env = max( zero, ( qw(i,k) - qs(i,k)                       &
                   -dqsdt(i,k)*( tl(i,k) - t(i,k) )                             &
@@ -1399,8 +1425,8 @@ if ( .not. sc_diag_opt == sc_diag_all_rh_max ) then
               ! RH_CRIT=1
               q_liq_parc = q_liq_parc + qcl(i,k) + qcf(i,k)                    &
                               - q_liq_env
-              t_parc = sl_plume - grcp * z_tq(i,k) +                           &
-                                lsrcp*q_liq_parc
+              t_parc = (cpm_dag/cpm)*(sl_plume - grcp_moist * z_tq(i,k))       &
+                     + (L_sub_0_bl/cpm)*q_liq_parc
             end if
             q_vap_parc=qw_plume - q_liq_parc
 
@@ -1409,12 +1435,15 @@ if ( .not. sc_diag_opt == sc_diag_all_rh_max ) then
                         (one+c_virtual*q(i,k)-qcl(i,k)-qcf(i,k))
             ! find vertical gradients in parcel and environment SVL
             ! (using values from level below (K-1))
+            grcp_moist = g * (one + bl_mload_switch*q_tot_bl(i,k-1))           &
+                       / cpm_dag_bl(i,k-1)
             env_svl_km1(i) = t(i,k-1) * ( one+c_virtual*q(i,k-1)               &
-                  -qcl(i,k-1)-qcf(i,k-1) ) + grcp*z_tq(i,k-1)
-            dpar_bydz=(t_dens_parc+grcp*z_tq(i,k)-                             &
+                  -qcl(i,k-1)-qcf(i,k-1) ) + grcp_moist*z_tq(i,k-1)
+            grcp_moist = g * (one + bl_mload_switch*q_tot_bl(i,k)) / cpm_dag
+            dpar_bydz=(t_dens_parc+grcp_moist*z_tq(i,k)-                       &
                         env_svl_km1(i)) /                                      &
                     (z_tq(i,k)-z_tq(i,k-1))
-            denv_bydz=(t_dens_env+grcp*z_tq(i,k)-                              &
+            denv_bydz=(t_dens_env+grcp_moist*z_tq(i,k)-                        &
                         env_svl_km1(i))/                                       &
                     (z_tq(i,k)-z_tq(i,k-1))
 
@@ -2452,7 +2481,8 @@ end if
 !$OMP  pr_neut, w_h, k_cff, virt_factor, z_cbase , zdsc_cbase, dsl_ga,         &
 !$OMP  dqw_ga, cfl_ml, cff_ml, dqw, dsl, dqcl, dqcf, db_disc, cu_depth_fac,    &
 !$OMP  k_rad_lim, z_rad_lim ,dfsw_inv, dflw_inv, dfsw_top, dsldz, cf_for_wb,   &
-!$OMP  grad_t_adj_inv_rdz, grad_q_adj_inv_rdz, denom)
+!$OMP  grad_t_adj_inv_rdz, grad_q_adj_inv_rdz, denom,                          &
+!$OMP  L_con, L_sub, cpm, cpm_dag, lcrcp_moist, lsrcp_moist, grcp_moist)
 !$OMP do SCHEDULE(STATIC)
 do i = pdims%i_start, pdims%i_end
 
@@ -2526,10 +2556,12 @@ end if
 !$OMP do SCHEDULE(STATIC)
 do k = 1, bl_levels
   do i = pdims%i_start, pdims%i_end
+    cpm_dag = cpm_dag_bl(i,k)
+    grcp_moist = g * (one + bl_mload_switch*q_tot_bl(i,k)) / cpm_dag
     if (k  <=  ntml_prev(i)) then
-      dsldz(i) = -grcp + grad_t_adj(i)
+      dsldz(i) = -grcp_moist + grad_t_adj(i)
     else
-      dsldz(i) = -grcp
+      dsldz(i) = -grcp_moist
     end if
   end do
 
@@ -2539,12 +2571,19 @@ do k = 1, bl_levels
     virt_factor = one + c_virtual*q(i,k) - qcl(i,k) -                          &
                         qcf(i,k)
 
+    ! variable latent heats and heat capacties
+    L_con = L_con_0_bl - (cl_cpm_bl - cpv_cpm_bl) * t(i,k)
+    L_sub = L_sub_0_bl - (ci_cpm_bl - cpv_cpm_bl) * t(i,k)
+    cpm = cpm_bl(i,k)
+    lcrcp_moist = L_con / cpm
+    lsrcp_moist = L_sub / cpm
+
     dqcldz(i,k) = -( dsldz(i)*dqsdt(i,k)                                       &
                     + g*qs(i,k)/(r*t(i,k)*virt_factor) )                       &
-                    / ( one + lcrcp*dqsdt(i,k) )
+                    / ( one + lcrcp_moist*dqsdt(i,k) )
     dqcfdz(i,k) = -( dsldz(i)*dqsdt(i,k)                                       &
                     + g*qs(i,k)/(r*t(i,k)*virt_factor) ) * fgf                 &
-                    / ( one + lsrcp*dqsdt(i,k) )
+                    / ( one + lsrcp_moist*dqsdt(i,k) )
   end do
 
         ! limit calculation to greater than a small cloud fraction
@@ -3053,9 +3092,16 @@ do ii = pdims%i_start, pdims%i_end, bl_segment_size
       dqcl = - cfl_ml*qcl_ic_top(i)
       dqcf = - cff_ml*qcf_ic_top(i)
 
+      ! variable latent heats and heat capacties at inversion level
+      L_con = L_con_0_bl - (cl_cpm_bl - cpv_cpm_bl) * t(i,km)
+      L_sub = L_sub_0_bl - (ci_cpm_bl - cpv_cpm_bl) * t(i,km)
+      cpm = cpm_bl(i,km)
+      lcrcp_moist = L_con / cpm
+      lsrcp_moist = L_sub / cpm
+
       db_disc = g * ( btm(i,km)*dsl + bqm(i,km)*dqw +                          &
-                (lcrcp*btm(i,km) - etar*bqm(i,km)) * dqcl +                    &
-                (lsrcp*btm(i,km) - etar*bqm(i,km)) * dqcf   )
+                (lcrcp_moist*btm(i,km) - etar*bqm(i,km)) * dqcl +                    &
+                (lsrcp_moist*btm(i,km) - etar*bqm(i,km)) * dqcf   )
 
       if ( db_disc > 0.03_r_bl  ) then
           ! Diagnosed inversion statically stable and at least ~1K
@@ -3077,9 +3123,15 @@ do ii = pdims%i_start, pdims%i_end, bl_segment_size
       qcf_ic_top(i) = qcf(i,km)
       dqcl = qcl(i,kp) - qcl_ic_top(i)
       dqcf = qcf(i,kp) - qcf_ic_top(i)
+      ! variable latent heats and heat capacties at inversion level
+      L_con = L_con_0_bl - (cl_cpm_bl - cpv_cpm_bl) * t(i,km)
+      L_sub = L_sub_0_bl - (ci_cpm_bl - cpv_cpm_bl) * t(i,km)
+      cpm = cpm_bl(i,km)
+      lcrcp_moist = L_con / cpm
+      lsrcp_moist = L_sub / cpm
       db_top(i) = g * ( btm(i,km)*dsl + bqm(i,km)*dqw +                        &
-                (lcrcp*btm(i,km) - etar*bqm(i,km)) * dqcl +                    &
-                (lsrcp*btm(i,km) - etar*bqm(i,km)) * dqcf )
+                (lcrcp_moist*btm(i,km) - etar*bqm(i,km)) * dqcl +                    &
+                (lsrcp_moist*btm(i,km) - etar*bqm(i,km)) * dqcf )
     end if  ! no disc inversion diagnosed
 
     db_top_cld(i) = g * ( btm_cld(i,km)*dsl                                    &
@@ -3146,9 +3198,16 @@ do ii = pdims%i_start, pdims%i_end, bl_segment_size
         dqcl = - cfl_ml*qcl_ic_top(i)
         dqcf = - cff_ml*qcf_ic_top(i)
 
+        ! variable latent heats and heat capacties at DSC inversion level
+        L_con = L_con_0_bl - (cl_cpm_bl - cpv_cpm_bl) * t(i,km)
+        L_sub = L_sub_0_bl - (ci_cpm_bl - cpv_cpm_bl) * t(i,km)
+        cpm = cpm_bl(i,km)
+        lcrcp_moist = L_con / cpm
+        lsrcp_moist = L_sub / cpm
+
         db_disc = g * ( btm(i,km)*dsl + bqm(i,km)*dqw +                        &
-                (lcrcp*btm(i,km) - etar*bqm(i,km)) * dqcl +                    &
-                (lsrcp*btm(i,km) - etar*bqm(i,km)) * dqcf   )
+                (lcrcp_moist*btm(i,km) - etar*bqm(i,km)) * dqcl +                    &
+                (lsrcp_moist*btm(i,km) - etar*bqm(i,km)) * dqcf   )
 
         if ( db_disc > 0.03_r_bl  ) then
             ! Diagnosed inversion statically stable
@@ -3170,9 +3229,15 @@ do ii = pdims%i_start, pdims%i_end, bl_segment_size
         qcf_ic_top(i) = qcf(i,km)
         dqcl = qcl(i,kp) - qcl_ic_top(i)
         dqcf = qcf(i,kp) - qcf_ic_top(i)
+        ! variable latent heats and heat capacties at DSC inversion level
+        L_con = L_con_0_bl - (cl_cpm_bl - cpv_cpm_bl) * t(i,km)
+        L_sub = L_sub_0_bl - (ci_cpm_bl - cpv_cpm_bl) * t(i,km)
+        cpm = cpm_bl(i,km)
+        lcrcp_moist = L_con / cpm
+        lsrcp_moist = L_sub / cpm
         db_dsct(i) = g * ( btm(i,km)*dsl + bqm(i,km)*dqw +                     &
-                  (lcrcp*btm(i,km) - etar*bqm(i,km)) * dqcl +                  &
-                  (lsrcp*btm(i,km) - etar*bqm(i,km)) * dqcf )
+                  (lcrcp_moist*btm(i,km) - etar*bqm(i,km)) * dqcl +                  &
+                  (lsrcp_moist*btm(i,km) - etar*bqm(i,km)) * dqcf )
       end if  ! no disc inversion diagnosed
 
       db_dsct_cld(i) = g * ( btm_cld(i,km)*dsl                                 &
