@@ -27,7 +27,8 @@ use comorph_constants_mod, only: real_cvprec, zero,                            &
                                  n_cond_species, n_cond_species_liq,           &
                                  cond_params, l_cv_cf, l_cv_snow, l_cv_graup,  &
                                  i_cond_rain, i_cond_cf, i_cond_snow,          &
-                                 i_cond_graup, i_cond_collected
+                                 i_cond_graup, i_cond_collected,               &
+                                 col_eff_ice_ice
 use moist_proc_diags_type_mod, only: moist_proc_diags_type
 use collision_rate_mod, only: collision_rate_cmpr
 use lat_heat_mod, only: lat_heat_incr, i_phase_change_frz
@@ -223,6 +224,17 @@ do i_cond1 = 1, i_cond_collected
                  cond_params(i_cond1)%pt % area_coef,                          &
                  cond_params(i_cond2)%pt % area_coef,                          &
                  dq_col_cond(:,i_cond2) )
+
+          if ( cond_params(i_cond1)%pt % l_ice .and.                           &
+               cond_params(i_cond2)%pt % l_ice ) then
+            ! For ice-ice collisions, reduce collection efficiency by tuning
+            ! factor, since many collisions bounce off instead of sticking
+            do ic2 = 1, nc_col(i_cond2)
+              ic = index_ic_col(ic2,i_cond2)
+              dq_col_cond(ic,i_cond2) = dq_col_cond(ic,i_cond2)                &
+                                      * col_eff_ice_ice
+            end do
+          end if
 
           ! Add on contribution to total increment to species
           ! i_cond1 due to collection

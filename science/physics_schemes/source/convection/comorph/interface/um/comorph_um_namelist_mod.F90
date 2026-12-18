@@ -64,7 +64,9 @@ integer, parameter :: linear_qfacrain_dep = 4 ! scale precip dependence by q
 integer :: par_radius_evol_method = imdi  ! Switch for how parcel radius evolves
                                           ! with height in the plume
 
-integer :: autoc_opt = imdi               ! Switch for autoconversion option
+integer :: autoc_cl_opt = imdi            ! Liq-to-rain autoconversion option
+
+integer :: autoc_cf_opt = imdi            ! Ice-to-snow autoconversion option
 
 integer :: n_dndraft_types = imdi         ! Number of independent downdraft
                                           ! types
@@ -152,10 +154,16 @@ real(kind=real_umphys) :: max_cmr = rmdi
 ! Plume  microphysics parameters
 
 ! In-parcel cloud-to-rain autoconversion rate coefficient
-real(kind=real_umphys) :: coef_auto = rmdi
+real(kind=real_umphys) :: coef_auto_cl = rmdi
+
+! In-parcel ice-to-snow autoconversion rate coefficient
+real(kind=real_umphys) :: coef_auto_cf = rmdi
 
 ! In-parcel cloud-to-rain autoconversion threshold liquid-water content.
 real(kind=real_umphys) :: q_cl_auto = rmdi
+
+! In-parcel ice-to-snow autoconversion threshold cloud-ice content.
+real(kind=real_umphys) :: q_cf_auto = rmdi
 
 ! Density of rimed ice (used for graupel)
 real(kind=real_umphys) :: rho_rim = rmdi
@@ -190,6 +198,9 @@ real(kind=real_umphys) :: vent_factor = rmdi
 ! Coefficient for reduction of collection efficiency by
 ! deflection flow around hydrometeors
 real(kind=real_umphys) :: col_eff_coef = rmdi
+! Reduction of collection efficiency for ice-ice collisions, since many
+! collisions bounce off instead of sticking
+real(kind=real_umphys) :: col_eff_ice_ice = rmdi
 
 ! Number concentrations for liquid-cloud, ice-cloud, rain, snow, graupel
 real(kind=real_umphys) :: nconc_cl = rmdi
@@ -205,7 +216,7 @@ real(kind=real_umphys) :: nconc_graup = rmdi
 namelist/Run_Comorph/                                                          &
 
 ! Integers
-par_radius_init_method, par_radius_evol_method, autoc_opt,                     &
+par_radius_init_method, par_radius_evol_method, autoc_cl_opt, autoc_cf_opt,    &
 n_dndraft_types,                                                               &
 
 ! Plume model
@@ -217,7 +228,8 @@ ent_coef, min_cmr, max_cmr,                                                    &
 
 ! Plume  microphysics parameters
 rho_rim, tdep_n_cl, tdep_n_cf, hetnuc_temp, cf_area_coef, drag_coef_cond,      &
-vent_factor, col_eff_coef, q_cl_auto, coef_auto,                               &
+vent_factor, col_eff_coef, col_eff_ice_ice,                                    &
+q_cl_auto, q_cf_auto, coef_auto_cl, coef_auto_cf,                              &
 nconc_cl, nconc_cf, nconc_rain, nconc_snow, nconc_graup,                       &
 
 ! Logical switches
@@ -268,7 +280,11 @@ call chk_var( par_radius_evol_method,'par_radius_evol_method',                 &
               [par_radius_evol_const, par_radius_evol_volume,                  &
                par_radius_evol_no_decrease, par_radius_evol_no_detrain] )
 
-call chk_var( autoc_opt,'autoc_opt',[autoc_linear,autoc_quadratic] )
+call chk_var( autoc_cl_opt,'autoc_cl_opt',[autoc_linear,autoc_quadratic] )
+
+if ( l_cv_snow ) then
+  call chk_var( autoc_cf_opt,'autoc_cf_opt',[autoc_linear,autoc_quadratic] )
+end if
 
 call chk_var(n_dndraft_types,'n_dndraft_types','[0,1]')
 
@@ -283,6 +299,8 @@ call chk_var(drag_coef_cond,'drag_coef_cond','[0.2:1.0]')
 call chk_var(vent_factor,'vent_factor','[0.0:1.0]')
 
 call chk_var(col_eff_coef,'col_eff_coef','[0.0:10.0]')
+
+if ( l_cv_snow ) call chk_var(col_eff_ice_ice,'col_eff_ice_ice','[0.0:1.0]')
 
 call chk_var(hetnuc_temp,'hetnuc_temp','[230.0:273.0]')
 
@@ -341,7 +359,9 @@ write(lineBuffer,"(A,I0)")' par_radius_init_method = ',par_radius_init_method
 call umPrint(lineBuffer,src=ModuleName)
 write(lineBuffer,"(A,I0)")' par_radius_evol_method = ',par_radius_evol_method
 call umPrint(lineBuffer,src=ModuleName)
-write(lineBuffer,'(A,I0)')' autoc_opt = ',autoc_opt
+write(lineBuffer,'(A,I0)')' autoc_cl_opt = ',autoc_cl_opt
+call umPrint(lineBuffer,src=ModuleName)
+write(lineBuffer,'(A,I0)')' autoc_cf_opt = ',autoc_cf_opt
 call umPrint(lineBuffer,src=ModuleName)
 write(lineBuffer,'(A,I0)')' n_dndraft_types = ',n_dndraft_types
 call umPrint(lineBuffer,src=ModuleName)
@@ -408,9 +428,15 @@ write(lineBuffer,"(A,ES14.6)")' vent_factor = ',vent_factor
 call umPrint(lineBuffer,src=ModuleName)
 write(lineBuffer,"(A,ES14.6)")' col_eff_coef = ',col_eff_coef
 call umPrint(lineBuffer,src=ModuleName)
+write(lineBuffer,"(A,ES14.6)")' col_eff_ice_ice = ',col_eff_ice_ice
+call umPrint(lineBuffer,src=ModuleName)
 write(lineBuffer,"(A,ES14.6)")' q_cl_auto = ',q_cl_auto
 call umPrint(lineBuffer,src=ModuleName)
-write(lineBuffer,"(A,ES14.6)")' coef_auto = ',coef_auto
+write(lineBuffer,"(A,ES14.6)")' q_cf_auto = ',q_cf_auto
+call umPrint(lineBuffer,src=ModuleName)
+write(lineBuffer,"(A,ES14.6)")' coef_auto_cl = ',coef_auto_cl
+call umPrint(lineBuffer,src=ModuleName)
+write(lineBuffer,"(A,ES14.6)")' coef_auto_cf = ',coef_auto_cf
 call umPrint(lineBuffer,src=ModuleName)
 write(lineBuffer,"(A,ES14.6)")' nconc_cl = ',nconc_cl
 call umPrint(lineBuffer,src=ModuleName)
@@ -465,15 +491,16 @@ character(len=*), parameter :: RoutineName='READ_NML_RUN_COMORPH'
 
 ! set number of each type of variable in my_namelist type
 integer, parameter :: no_of_types = 3
-integer, parameter :: n_int = 4
-integer, parameter :: n_real = 36
+integer, parameter :: n_int = 5
+integer, parameter :: n_real = 39
 integer, parameter :: n_log = 3
 
 type :: my_namelist
   sequence
   integer :: par_radius_init_method
   integer :: par_radius_evol_method
-  integer :: autoc_opt
+  integer :: autoc_cl_opt
+  integer :: autoc_cf_opt
   integer :: n_dndraft_types
   real(kind=real_umphys) :: par_gen_mass_fac
   real(kind=real_umphys) :: wind_w_fac
@@ -504,8 +531,11 @@ type :: my_namelist
   real(kind=real_umphys) :: drag_coef_cond
   real(kind=real_umphys) :: vent_factor
   real(kind=real_umphys) :: col_eff_coef
+  real(kind=real_umphys) :: col_eff_ice_ice
   real(kind=real_umphys) :: q_cl_auto
-  real(kind=real_umphys) :: coef_auto
+  real(kind=real_umphys) :: q_cf_auto
+  real(kind=real_umphys) :: coef_auto_cl
+  real(kind=real_umphys) :: coef_auto_cf
   real(kind=real_umphys) :: nconc_cl
   real(kind=real_umphys) :: nconc_cf
   real(kind=real_umphys) :: nconc_rain
@@ -535,7 +565,8 @@ if (mype == 0) then
   ! Integers
   my_nml % par_radius_init_method  = par_radius_init_method
   my_nml % par_radius_evol_method  = par_radius_evol_method
-  my_nml % autoc_opt               = autoc_opt
+  my_nml % autoc_cl_opt            = autoc_cl_opt
+  my_nml % autoc_cf_opt            = autoc_cf_opt
   my_nml % n_dndraft_types         = n_dndraft_types
   ! end of integers
   ! Reals
@@ -568,8 +599,11 @@ if (mype == 0) then
   my_nml % drag_coef_cond       = drag_coef_cond
   my_nml % vent_factor          = vent_factor
   my_nml % col_eff_coef         = col_eff_coef
+  my_nml % col_eff_ice_ice      = col_eff_ice_ice
   my_nml % q_cl_auto            = q_cl_auto
-  my_nml % coef_auto            = coef_auto
+  my_nml % q_cf_auto            = q_cf_auto
+  my_nml % coef_auto_cl         = coef_auto_cl
+  my_nml % coef_auto_cf         = coef_auto_cf
   my_nml % nconc_cl             = nconc_cl
   my_nml % nconc_cf             = nconc_cf
   my_nml % nconc_rain           = nconc_rain
@@ -589,7 +623,8 @@ call mpl_bcast(my_nml,1,mpl_nml_type,0,my_comm,icode)
 if (mype /= 0) then
   par_radius_init_method  = my_nml % par_radius_init_method
   par_radius_evol_method  = my_nml % par_radius_evol_method
-  autoc_opt               = my_nml % autoc_opt
+  autoc_cl_opt            = my_nml % autoc_cl_opt
+  autoc_cf_opt            = my_nml % autoc_cf_opt
   n_dndraft_types         = my_nml % n_dndraft_types
   ! end of integers
   par_gen_mass_fac     = my_nml % par_gen_mass_fac
@@ -621,8 +656,11 @@ if (mype /= 0) then
   drag_coef_cond       = my_nml % drag_coef_cond
   vent_factor          = my_nml % vent_factor
   col_eff_coef         = my_nml % col_eff_coef
+  col_eff_ice_ice      = my_nml % col_eff_ice_ice
   q_cl_auto            = my_nml % q_cl_auto
-  coef_auto            = my_nml % coef_auto
+  q_cf_auto            = my_nml % q_cf_auto
+  coef_auto_cl         = my_nml % coef_auto_cl
+  coef_auto_cf         = my_nml % coef_auto_cf
   nconc_cl             = my_nml % nconc_cl
   nconc_cf             = my_nml % nconc_cf
   nconc_rain           = my_nml % nconc_rain
