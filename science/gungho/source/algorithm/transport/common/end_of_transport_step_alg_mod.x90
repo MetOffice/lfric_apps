@@ -40,7 +40,8 @@ module end_of_transport_step_alg_mod
   use fv_divergence_z_kernel_mod,     only: fv_divergence_z_kernel_type
   use sci_geometric_constants_mod,    only: get_height_fv,        &
                                             get_face_selector_ew, &
-                                            get_face_selector_ns
+                                            get_face_selector_ns, &
+                                            get_dA_at_w2
   use integer_field_mod,              only: integer_field_type
   use iterate_min_flux_kernel_mod,    only: iterate_min_flux_kernel_type
   use limited_area_lbc_alg_mod,       only: overwrite_blending_zone_rtran
@@ -430,10 +431,16 @@ contains
                                       only: inject_sh_w3_to_wt_kernel_type
     use sci_inject_wt_to_sh_w3_kernel_mod, &
                                       only: inject_wt_to_sh_w3_kernel_type
-    use theta_dispersion_factor_kernel_mod, &
-                                      only: theta_dispersion_factor_kernel_type
     use sci_w3_to_w2_average_kernel_mod, &
                                       only: w3_to_w2_average_kernel_type
+    use theta_dispersion_factor_kernel_mod, &
+                                      only: theta_dispersion_factor_kernel_type
+    use theta_dispersion_factor_centred_kernel_mod, &
+                                      only: theta_dispersion_factor_centred_kernel_type
+    use transport_config_mod,         only: theta_dispersion_correction_none,    &
+                                            theta_dispersion_correction_centred, &
+                                            theta_dispersion_correction_original
+
 
     implicit none
 
@@ -473,6 +480,10 @@ contains
     type(r_tran_field_type)               :: theta_factor_w2_shifted
     type(r_tran_field_type)               :: theta_factor_w3_shifted
     type(r_tran_field_type)               :: flux_correction
+    type(field_type),             pointer :: dA_prime
+    type(field_type),             pointer :: dA_shifted
+    type(field_type),             target  :: dA_prime_unity
+    type(field_type),             target  :: dA_shifted_unity
     type(function_space_type),    pointer :: w3_fs
     type(function_space_type),    pointer :: w2_fs
     type(function_space_type),    pointer :: sh_w3_fs
@@ -520,7 +531,8 @@ contains
     ! Compute consistent dispersion relation correction, if required
     ! ------------------------------------------------------------------------ !
 
-    if (theta_dispersion_correction .and. mr_function_space == Wtheta .and.    &
+    if (theta_dispersion_correction /= theta_dispersion_correction_none .and.  &
+        mr_function_space == Wtheta .and.                                      &
         (trim(transport_metadata%get_name()) == 'potential_temperature' .or.   &
          trim(transport_metadata%get_name()) == 'theta') .and. final_split_step) then
       ! Theta dispersion correction was calculated in some step.
@@ -528,7 +540,8 @@ contains
       to_compute_field_np1 = .true.
     end if
 
-    if (theta_dispersion_correction .and. mr_function_space == Wtheta .and.    &
+    if (theta_dispersion_correction /= theta_dispersion_correction_none .and.  &
+        mr_function_space == Wtheta .and.                                      &
         (flux_function_space == W2 .or. flux_function_space == W2H) .and.      &
         (trim(transport_metadata%get_name()) == 'potential_temperature' .or.   &
          trim(transport_metadata%get_name()) == 'theta')) then
@@ -548,26 +561,57 @@ contains
       call theta_factor_w3_shifted%initialise( sh_w3_fs )
       call flux_correction%initialise( flux%get_function_space() )
 
-      ! Compute theta factor
-      call invoke( name="theta_factor",                                        &
-                   theta_dispersion_factor_kernel_type(theta_factor_wt,        &
-                                                       mr_start,               &
-                                                       height_wt,              &
-                                                       logspace) )
+      ! Compute theta factor, and average it to W2 on the shifted mesh
       ! Separate invokes as on different meshes
-      call invoke( inject_wt_to_sh_w3_kernel_type(theta_factor_w3_shifted,     &
-                                                  theta_factor_wt),            &
-                   setval_c(theta_factor_w2_shifted, 0.0_r_tran),              &
-                   w3_to_w2_average_kernel_type(theta_factor_w2_shifted,       &
-                                                theta_factor_w3_shifted,       &
-                                                rmultiplicity_shifted) )
-      ! Can't combine these invokes as the W2 fields are on different meshes
+      select case ( theta_dispersion_correction )
+      case ( theta_dispersion_correction_original )
+        call invoke( name="theta_factor_original",                             &
+                     theta_dispersion_factor_kernel_type(theta_factor_wt,      &
+                                                         mr_start,             &
+                                                         height_wt,            &
+                                                         logspace) )
+        call invoke( inject_wt_to_sh_w3_kernel_type(theta_factor_w3_shifted,   &
+                                                    theta_factor_wt),          &
+                     setval_c(theta_factor_w2_shifted, 0.0_r_tran),            &
+                     w3_to_w2_average_kernel_type(theta_factor_w2_shifted,     &
+                                                  theta_factor_w3_shifted,     &
+                                                  rmultiplicity_shifted) )
+
+      case ( theta_dispersion_correction_centred )
+        call invoke( name="theta_factor_centred",                              &
+                     theta_dispersion_factor_centred_kernel_type(              &
+                                                         theta_factor_wt,      &
+                                                         mr_start,             &
+                                                         logspace) )
+        call invoke( setval_X(theta_factor_w3_shifted, theta_factor_wt),       &
+                     setval_c(theta_factor_w2_shifted, 0.0_r_tran),            &
+                     w3_to_w2_average_kernel_type(theta_factor_w2_shifted,     &
+                                                  theta_factor_w3_shifted,     &
+                                                  rmultiplicity_shifted) )
+      end select
+
+      if ( theta_dispersion_correction == theta_dispersion_correction_original ) then
+        ! Original behaviour has no face area scaling, so use dA = 1
+        dA_prime => get_dA_at_w2(config, prime_extrusion_mesh)
+        call dA_prime_unity%initialise( dA_prime%get_function_space() )
+        dA_shifted => get_dA_at_w2(config, shifted_mesh)
+        call dA_shifted_unity%initialise( dA_shifted%get_function_space() )
+        call invoke( setval_c(dA_prime_unity, 1.0_r_def) )
+        call invoke( setval_c(dA_shifted_unity, 1.0_r_def) )
+        dA_prime => dA_prime_unity
+        dA_shifted => dA_shifted_unity
+      else
+        dA_prime => get_dA_at_w2(config, prime_extrusion_mesh)
+        dA_shifted => get_dA_at_w2(config, shifted_mesh)
+      end if
+
       call invoke( setval_c(flux_correction, 0.0_r_tran),                      &
                    consistent_dispersion_kernel_type(flux_correction,          &
                                                      dry_flux,                 &
                                                      theta_factor_w2_shifted,  &
                                                      face_selector_ew,         &
-                                                     face_selector_ns),        &
+                                                     face_selector_ns,         &
+                                                     dA_prime, dA_shifted),    &
                    inc_X_plus_Y(flux, flux_correction) )
 
     end if

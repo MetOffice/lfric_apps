@@ -31,3 +31,21 @@ class vnXX_txxx(MacroUpgrade):
         # Add settings
         return config, self.reports
 """
+
+
+class vn33_t937(MacroUpgrade):
+    """Upgrade macro for ticket #937 by Thomas Bendall."""
+
+    BEFORE_TAG = "vn3.3"
+    AFTER_TAG = "vn3.3_t937"
+
+    def upgrade(self, config, meta_config=None):
+        # Commands From: rose-meta/lfric-gungho
+        """Convert theta_dispersion_correction from logical to enumeration"""
+        section = ["namelist:transport", "theta_dispersion_correction"]
+        value = self.get_setting_value(config, section)
+        if value == ".false.":
+            self.change_setting_value(config, section, "'none'")
+        elif value == ".true.":
+            self.change_setting_value(config, section, "'original'")
+        return config, self.reports
