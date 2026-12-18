@@ -102,7 +102,7 @@ contains
       else
         ! For fields not in source (except surface altitude, as already set)
         if (field_name /= 'surface_altitude') then
-          call invoke(setval_c(field_dst,0.0_r_def))  
+          call invoke(setval_c(field_dst,0.0_r_def))
         end if
       end if
     enddo

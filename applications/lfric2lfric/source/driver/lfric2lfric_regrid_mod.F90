@@ -101,7 +101,7 @@ contains
 
     integer(kind=i_def) :: total_fields
     logical(kind=l_def) :: general
-    
+
     ! Obtain namelist parameters
     mesh_names(dst) = 'dst_'//trim(modeldb%config%lfric2lfric%destination_mesh_name())
     mesh_names(src) = 'src_'//trim(modeldb%config%lfric2lfric%source_mesh_name())
@@ -134,7 +134,7 @@ contains
                                 name="v_in_w3_dst")
     call w_in_wth_dst%initialise(vector_space=fs_wth_dst, &
                                 name="w_in_wth_dst")
-    
+
     select case (regrid_method)
     case (regrid_method_map)
       ! Main loop over fields to be processed
@@ -160,7 +160,7 @@ contains
 
             call interp_w2_to_w3wth_alg(modeldb%config, field_src, u_in_w3_src, &
                                         v_in_w3_src, w_in_wth_src)
- 
+
             call lfric2lfric_map_regrid(modeldb%config, u_in_w3_dst, u_in_w3_src)
             call lfric2lfric_map_regrid(modeldb%config, v_in_w3_dst, v_in_w3_src)
             call lfric2lfric_map_regrid(modeldb%config, w_in_wth_dst, w_in_wth_src)
@@ -174,7 +174,7 @@ contains
           call lfric2lfric_no_regrid(field_dst)
         end if
       end do
-       
+
     case (regrid_method_lfric2lfric)
       ! Main loop over fields to be processed
       call iter%initialise(source_fields)
@@ -194,7 +194,7 @@ contains
         call log_event(log_scratch_space, log_level_info)
         call lfric2lfric_no_regrid(field_dst)
       end do
-      
+
     case (regrid_method_oasis)
 
 #ifdef MCT
@@ -225,7 +225,7 @@ contains
             if ( total_fields == 1 ) then
               ! If only 1 entry in namcouple, use the standard 3D method for
               ! all 2D fields
-              general = .true. 
+              general = .true.
               call lfric2lfric_oasis_regrid(modeldb, oasis_clock, &
                    field_dst, field_src, general)
 
@@ -237,7 +237,7 @@ contains
                    field_dst, field_src, general)
 
             else
-              call log_event( 'Error in total_fields', LOG_LEVEL_ERROR )  
+              call log_event( 'Error in total_fields', LOG_LEVEL_ERROR )
             end if
           else
             call lfric2lfric_no_regrid(field_dst)
@@ -247,7 +247,7 @@ contains
 
       ! Loop over 3D fields to be processed
       call iter%initialise(target_fields)
-      do 
+      do
         ! Locate the field to be processed in the field collections
         if ( .not.iter%has_next() ) exit
         field => iter%next()
@@ -264,7 +264,7 @@ contains
             write(log_scratch_space, '(A,A)') "Processing 3D lfric field ", &
                                              trim(field_name)
             call log_event(log_scratch_space, log_level_info)
- 
+
             ! Convert W2 fields to a set of W3 and Wtheta fields
             fs_id = field_src%which_function_space()
             if (fs_id == W2) then
@@ -282,7 +282,7 @@ contains
 
               call interp_w3wth_to_w2_alg(modeldb%config, field_dst, u_in_w3_dst, &
                                           v_in_w3_dst, w_in_wth_dst)
-          
+
             else
 
               general = .true.

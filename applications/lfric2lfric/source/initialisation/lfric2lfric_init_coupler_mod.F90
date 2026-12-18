@@ -64,7 +64,7 @@ module lfric2lfric_init_coupler_mod
     integer(i_def),                      intent(in)    :: element_order_h
     integer(i_def),                      intent(in)    :: element_order_v
     type(modeldb_type),                  intent(inout) :: modeldb
-    
+
     ! Coupling fields
     type(field_collection_type), pointer :: cpl_snd_2d => null()
     type(field_collection_type), pointer :: cpl_rcv_2d => null()
@@ -100,7 +100,7 @@ module lfric2lfric_init_coupler_mod
     do i =1, size(name_cpl_list)
 
       name_cpl = name_cpl_list(i)
-       
+
       ! Create prognostic fields
       ! Creates a field in the W3 function space (fully discontinuous field)
       call field_cpl%initialise( vector_space = &
@@ -108,7 +108,7 @@ module lfric2lfric_init_coupler_mod
                                 element_order_h, element_order_v, W3), &
                                 name=name_cpl)
 
-      ! Add fields to modeldb 
+      ! Add fields to modeldb
       call depository%add_field(field_cpl)
 
       ! Set lfric fields as either the source entry
@@ -140,7 +140,7 @@ module lfric2lfric_init_coupler_mod
   !> @param[in]     element_order_v The polynomial order of the set of
   !>                                compatible finite element in the
   !>                                vertical
-  !> @param[in,out] modeldb         The structure that holds model state 
+  !> @param[in,out] modeldb         The structure that holds model state
   subroutine lfric2lfric_init_coupler_dst(name_cpl_list, mesh, coupler, &
                                           element_order_h,              &
                                           element_order_v, modeldb)
@@ -188,7 +188,7 @@ module lfric2lfric_init_coupler_mod
     do i =1, size(name_cpl_list)
 
       name_cpl = name_cpl_list(i)
-    
+
       ! Create prognostic fields
       ! Creates a field in the W3 function space (fully discontinuous field)
 
@@ -252,10 +252,12 @@ module lfric2lfric_init_coupler_mod
   !!          and is equivalent to the number of entries.
   !> @param[inout] total_fields total number of fields to be coupled
   subroutine read_nfields(total_fields)
-    
+
     implicit none
 
-    integer :: unit, ios, total_fields
+    integer, intent(out) :: total_fields
+
+    integer :: unit, ios
     character(len=str_def) :: line
 
     ! Open the namcouple file (that already exists)
@@ -282,7 +284,7 @@ module lfric2lfric_init_coupler_mod
 
       ! Read nfields
       if (trim(adjustl(line)) == '$NFIELDS') then
-        do 
+        do
           read(unit, *, iostat=ios) line
           if (line(1:1) /= '#') then
             backspace(unit)
@@ -297,7 +299,7 @@ module lfric2lfric_init_coupler_mod
           'read_nfields: not able to read $NFIELDS from namcouple'
           call log_event( log_scratch_space, LOG_LEVEL_ERROR )
         end if
-       
+
         exit
       endif
 
@@ -338,7 +340,7 @@ module lfric2lfric_init_coupler_mod
 
     ! Get the total number of fields to couple
     call read_nfields(total_fields)
-    
+
     ! Allocate the array sizes to be total_fields
     allocate(fields(total_fields))
     allocate(src_name_cpl_list(total_fields))
@@ -353,7 +355,7 @@ module lfric2lfric_init_coupler_mod
         'define_cpl_lists_from_namcouple: Could not open namcouple file, iostat=', ios
       call log_event( log_scratch_space, LOG_LEVEL_ERROR )
     end if
-    
+
     ! Read the entries in the namcouple (denoted by 'EXPORTED') and
     ! populate src_name_cpl_list and dst_name_cpl_list
     nfields = 0
@@ -404,7 +406,7 @@ module lfric2lfric_init_coupler_mod
            total_fields
       call log_event( log_scratch_space, LOG_LEVEL_ERROR )
     end if
-  
+
   end subroutine define_cpl_lists_from_namcouple
 
 #else
@@ -463,7 +465,7 @@ module lfric2lfric_init_coupler_mod
   end subroutine lfric2lfric_end_coupler_init
 
   subroutine define_cpl_lists_from_namcouple(src_name_cpl_list, dst_name_cpl_list)
-    
+
     implicit none
 
     character(len=str_def), allocatable, intent(inout) :: src_name_cpl_list(:)
@@ -473,7 +475,7 @@ module lfric2lfric_init_coupler_mod
         "lfric2lfric_define_cpl_lists_from_namcouple: to use OASIS, " // &
         "cpp directive MCT must be set"
     call log_event( log_scratch_space, log_level_error )
-    
+
   end subroutine define_cpl_lists_from_namcouple
 
 #endif
