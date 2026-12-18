@@ -16,14 +16,14 @@ contains
 ! Subroutine to do autoconversion of liquid-cloud to rain or
 ! ice-cloud to snow in BOTEMS (Back-Of-The-Envelope Microphysical Scheme)
 subroutine autoconversion( n_points, nc, index_ic,                             &
+                           autoc_opt, q_cl_auto, coef_auto,                    &
                            delta_t, vert_len, wf_cond1,                        &
                            q_cond1, q_cond2,                                   &
                            l_diags, diags_cond1, diags_cond2,                  &
                            n_points_diag, n_diags, diags_super )
 
 use comorph_constants_mod, only: real_cvprec, zero, one, two, four,            &
-                                 indi_thresh, autoc_opt, autoc_linear,         &
-                                 autoc_quadratic, q_cl_auto, coef_auto
+                                 indi_thresh, autoc_linear, autoc_quadratic
 use moist_proc_diags_type_mod, only: diags_cond_type
 
 implicit none
@@ -35,6 +35,15 @@ integer, intent(in) :: n_points
 integer, intent(in) :: nc
 ! Indices of those points
 integer, intent(in) :: index_ic(n_points)
+
+! Autoconversion option for current species
+integer, intent(in) :: autoc_opt
+
+! Autoconversion threshold for current species
+real(kind=real_cvprec), intent(in) :: q_cl_auto
+
+! Autoconversion rate coefficient for current species
+real(kind=real_cvprec), intent(in) :: coef_auto
 
 ! Time interval for converting process rates to increments.
 real(kind=real_cvprec), intent(in) :: delta_t(n_points)

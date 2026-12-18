@@ -26,7 +26,10 @@ subroutine microphysics_2( n_points, n_points_super, nc, index_ic,             &
 
 use comorph_constants_mod, only: real_cvprec, n_cond_species, i_cond_cl,       &
                                  i_cond_rain, i_cond_cf, i_cond_snow,          &
-                                 l_cv_rain, l_cv_cf, l_cv_snow
+                                 l_cv_rain, l_cv_cf, l_cv_snow,                &
+                                 autoc_cl_opt, autoc_cf_opt,                   &
+                                 q_cl_auto, q_cf_auto,                         &
+                                 coef_auto_cl, coef_auto_cf
 use moist_proc_diags_type_mod, only: moist_proc_diags_type
 use autoconversion_mod, only: autoconversion
 
@@ -75,6 +78,7 @@ if ( nc(i_cond_cl) > 0 .and. l_cv_rain) then
   ! If any liquid cloud present
   ! Autoconversion of liquid cloud to rain
   call autoconversion( n_points, nc(i_cond_cl), index_ic(:,i_cond_cl),         &
+                       autoc_cl_opt, q_cl_auto, coef_auto_cl,                  &
                        delta_t, vert_len, wf_cond(:,i_cond_cl),                &
                        q_cond(:,i_cond_cl), q_cond(:,i_cond_rain),             &
                        l_diags, moist_proc_diags % diags_cl,                   &
@@ -87,6 +91,7 @@ if ( l_cv_cf ) then
     ! If any ice cloud present
     ! Autoconversion of ice cloud to snow
     call autoconversion( n_points, nc(i_cond_cf), index_ic(:,i_cond_cf),       &
+                         autoc_cf_opt, q_cf_auto, coef_auto_cf,                &
                          delta_t, vert_len, wf_cond(:,i_cond_cf),              &
                          q_cond(:,i_cond_cf), q_cond(:,i_cond_snow),           &
                          l_diags, moist_proc_diags % diags_cf,                 &
