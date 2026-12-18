@@ -1289,8 +1289,6 @@ contains
       l_rain         = .true.
       l_subgrid_qcl_mp = turb_gen_mixph
       mp_dz_scal       = real(mp_dz_scal_in, r_um)
-      c_r_correl       = real(c_r_correl_in, r_um)
-      c_r_correl_casim = real(c_r_correl_in, wp)  ! Set copy in CASIM module
 
       ! Domain top used in microphysics - contained in mphys_bypass_mod
       mphys_mod_top  = real(domain_height, r_um)
@@ -1338,6 +1336,7 @@ contains
         a_ratio_exp    = real(a_ratio_exp_in, r_um)
         a_ratio_fac    = real(a_ratio_fac_in, r_um)
         ar             = 1.00_r_um
+        c_r_correl     = real(c_r_correl_in, r_um)
         ci_input       = real(ci_input_in, r_um)
         cic_input      = real(cic_input_in, r_um)
         di_input       = 0.416_r_um
@@ -1376,6 +1375,7 @@ contains
         l_mcr_qgraup = .true.
         wvarfac = 1.0_r_um
         l_inhom_rain = casim_inhom_rain
+        c_r_correl_casim = real(c_r_correl_in, wp)
 
         ! Transport all prognostic variables (include graupel and snow)
         nummr_to_transport = 6_i_def
