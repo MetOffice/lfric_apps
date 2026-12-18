@@ -22,19 +22,23 @@ usage(){
         - MODE, which type of kgo comparison to run. Accepted are: ${VALID_MODES[*]}
           Can be given as an argument or via the MODE environment variable. The argument takes precedence."
 }
-die() { printf "Error: %s\n" "$1" >&2; usage; exit 1; }
+
+exit_message() { printf "Error: %s\n" "$1" >&2; usage; exit 1; }
+
 mode="${1:-${MODE:-}}"
 [[ -n "$mode" ]] || { usage; exit 1; }
+
 valid=false
 for m in "${VALID_MODES[@]}"; do
     [[ "$m" == "$mode" ]] && valid=true && break
 done
-[[ "$valid" == true ]] || die "invalid mode '$mode'"
+[[ "$valid" == true ]] || exit_message "invalid mode '$mode'"
 
 # Read required environment variables, printing usage if any are missing
 for var in KGO_DIR SUITE_DIR CYLC_TASK_NAME; do
-    [[ -n "${!var:-}" ]] || die "$var is not set"
+    [[ -n "${!var:-}" ]] || exit_message "$var is not set"
 done
+
 comparison_status=0
 case "$mode" in
     um2lfric)
@@ -101,9 +105,9 @@ sql_quote(){ printf "'%s'" "${1//\'/\'\'}"; }
             completed INT,
             PRIMARY KEY(task_name));
         INSERT OR REPLACE INTO comparisons VALUES (
-            $(sql_quote "$task_name"), $(sql_quote "$kgo_file"), $(sql_quote "$suite_file"),
+            $(sql_quote "$CYLC_TASK_NAME"), $(sql_quote "$kgo_file"), $(sql_quote "$suite_file"),
             $(sql_quote "$status"), $(sql_quote "$mode"));
-        INSERT OR REPLACE INTO tasks VALUES ($(sql_quote "$task_name"), 0);"
+        INSERT OR REPLACE INTO tasks VALUES ($(sql_quote "$CYLC_TASK_NAME"), 0);"
 ) 9>"$db_file.lock"
 
 exit "$comparison_status"
