@@ -83,6 +83,10 @@ end subroutine lfric2um_initialise_um
 
 subroutine lfric2um_set_fixed_length_header(um_output_file, um_grid)
 
+use xios, only: xios_date, xios_get_current_date, &
+                xios_date_get_day_of_year,        &
+                xios_date_convert_to_string
+
 use f_shum_fieldsfile_mod, only: f_shum_fixed_length_header_len
 
 use f_shum_fixed_length_header_indices_mod, only: data_set_format_version, &
@@ -102,12 +106,14 @@ use f_shum_fixed_length_header_indices_mod, only: data_set_format_version, &
                                                   t1_hour,                 &
                                                   t1_minute,               &
                                                   t1_second,               &
+                                                  t1_year_day_number,      &
                                                   t2_year,                 &
                                                   t2_month,                &
                                                   t2_day,                  &
                                                   t2_hour,                 &
                                                   t2_minute,               &
                                                   t2_second,               &
+                                                  t2_year_day_number,      &
                                                   t3_year,                 &
                                                   t3_month,                &
                                                   t3_day,                  &
@@ -121,6 +127,8 @@ implicit none
 
 type(shum_file_type), intent(in out) :: um_output_file
 type(lfricinp_grid_type), intent(in) :: um_grid
+type(xios_date)                      :: xios_current_date, date_t1, date_t2
+character(len=32)                    :: xios_current_date_str
 
 integer(kind=int64) :: fixed_length_header(            &
                            f_shum_fixed_length_header_len) = um_imdi
@@ -138,28 +146,46 @@ fixed_length_header(projection_number) = 1 ! Lat/lon grid
 fixed_length_header(model_version) = lfric2um_config%um_version_int
 
 ! Data time of forecast, set equal to validity time
+date_t1 = xios_date(lfric2um_config%dump_validity_time(1), &
+                    lfric2um_config%dump_validity_time(2), &
+                    lfric2um_config%dump_validity_time(3), &
+                    lfric2um_config%dump_validity_time(4), &
+                    lfric2um_config%dump_validity_time(5), &
+                    lfric2um_config%dump_validity_time(6))
 fixed_length_header(t1_year) = lfric2um_config%dump_validity_time(1)
 fixed_length_header(t1_month) = lfric2um_config%dump_validity_time(2)
 fixed_length_header(t1_day) = lfric2um_config%dump_validity_time(3)
 fixed_length_header(t1_hour) = lfric2um_config%dump_validity_time(4)
 fixed_length_header(t1_minute) = lfric2um_config%dump_validity_time(5)
 fixed_length_header(t1_second) = lfric2um_config%dump_validity_time(6)
+fixed_length_header(t1_year_day_number) = int(xios_date_get_day_of_year(date_t1))
 ! Validity time of data
+date_t2 = xios_date(lfric2um_config%dump_validity_time(1), &
+                    lfric2um_config%dump_validity_time(2), &
+                    lfric2um_config%dump_validity_time(3), &
+                    lfric2um_config%dump_validity_time(4), &
+                    lfric2um_config%dump_validity_time(5), &
+                    lfric2um_config%dump_validity_time(6))
 fixed_length_header(t2_year) = lfric2um_config%dump_validity_time(1)
 fixed_length_header(t2_month) = lfric2um_config%dump_validity_time(2)
 fixed_length_header(t2_day) = lfric2um_config%dump_validity_time(3)
 fixed_length_header(t2_hour) = lfric2um_config%dump_validity_time(4)
 fixed_length_header(t2_minute) = lfric2um_config%dump_validity_time(5)
 fixed_length_header(t2_second) = lfric2um_config%dump_validity_time(6)
+fixed_length_header(t2_year_day_number) = int(xios_date_get_day_of_year(date_t2))
 
 ! This is normally the time the file was produced, don't have access
 ! to that information right now (presumably can get it from system)
-fixed_length_header(t3_year) = 0
-fixed_length_header(t3_month) = 0
-fixed_length_header(t3_day) = 0
-fixed_length_header(t3_hour) = 0
-fixed_length_header(t3_minute) = 0
-fixed_length_header(t3_second) = 0
+call xios_get_current_date(xios_current_date)
+call xios_date_convert_to_string(xios_current_date, xios_current_date_str)
+write(log_scratch_space, *) "XIOS date is", xios_current_date_str
+call log_event(log_scratch_space, LOG_LEVEL_INFO)
+fixed_length_header(t3_year) = 0 ! xios_current_date(1)
+fixed_length_header(t3_month) = 0 ! xios_current_date(2)
+fixed_length_header(t3_day) = 0 ! xios_current_date(3)
+fixed_length_header(t3_hour) = 0 ! xios_current_date(4)
+fixed_length_header(t3_minute) = 0 ! xios_current_date(5)
+fixed_length_header(t3_second) = 0 ! xios_current_date(6)
 
 call shumlib(routinename//'::set_fixed_length_header', &
      um_output_file% set_fixed_length_header(fixed_length_header))
