@@ -138,7 +138,10 @@ contains
 
     ! Read fields and perform the regridding
     if (mode == mode_ics) then
-      call read_state(source_fields, prefix='restart_')
+       call read_state(source_fields, prefix='restart_')
+
+      ! h_u & v_u to u (if required)
+      call combine_complex_prognostics(source_fields)
 
       if (horizontal_change) then
         call lfric2lfric_regrid(modeldb, oasis_clock, source_fields,   &
@@ -177,6 +180,9 @@ contains
         end if
 
         is_running = modeldb%clock%tick()
+
+        ! u to h_u & v_u (if required)
+        call split_complex_prognostics(target_fields)
 
         call modeldb%io_contexts%get_io_context(context_dst, io_context)
         call io_context%set_current()
