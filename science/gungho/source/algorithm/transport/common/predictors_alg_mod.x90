@@ -127,7 +127,7 @@ contains
                           advected_state(igh_u), detj_at_w3, cast_dt)          &
         )
       case default
-        call log_event("predictors_alg: unrecognised value for" //             &
+        call log_event("predictors_alg: unrecognised value for " //            &
                        "wind_transport_predictor", LOG_LEVEL_ERROR)
       end select
     end if
