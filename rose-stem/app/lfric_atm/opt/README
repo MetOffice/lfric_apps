@@ -34,6 +34,8 @@ Vertical mesh information:
 - l120_40km/l140_40km - high resolution level sets with standard model top
 
 Science settings
+- asad_full - Full 3D ASAD solver for UKCA strat-trop chemistry, for use as an
+            - addition to "chemistry" settings
 - casim - settings for Casim microphysics
 - chemistry - UKCA strat-trop chemistry
 - climate - standard physical climate settings
