@@ -114,7 +114,7 @@
 
                 {% do graph_sections.append([
                     crun_task,
-                    checksum_task~"?"]) %}
+                    checksum_task]) %}
             {% endif %}
 
             {# If we want to plot but not doing an nrun comparison, plot from final crun #}
