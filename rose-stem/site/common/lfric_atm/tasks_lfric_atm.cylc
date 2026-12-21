@@ -1494,6 +1494,15 @@
 
 {% endif %}
 
+{% if task_ns.conf_name == "nwp_gal10-C896_MG_op_crun" %}
+
+    {% do task_dict.update({
+        "crun": 2,
+        "crun_compare": true,
+    }) %}
+
+{% endif %}
+
 {% if task_ns.conf_name.startswith("nwp_gal10-C896_MG_op_720t_opDiag_interleaved") %}
 
     {% do task_dict.update({
