@@ -33,8 +33,8 @@ use gen_phys_inputs_mod,     only: l_mr_physics
 use free_tracers_inputs_mod, only: n_wtrac
 use wtrac_mphys_mod,         only: mp_cpr_old_wtrac_type, mp_cpr_wtrac_type
 
-use yomhook,                 only: lhook, dr_hook
-use parkind1,                only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -66,13 +66,11 @@ type(mp_cpr_wtrac_type), intent(in out) :: wtrac_mp_cpr(n_wtrac)
 
 integer :: i, i_wt    ! Loop counters
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='LSP_INIT_WTRAC'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! Allocate arrays in structure to store old values of 'normal' water and
 ! sublimation.  (These are deallocated in lsp_tidy.)
@@ -144,7 +142,7 @@ if (.not. l_mcr_qrain) then
 end if        ! .not. l_mcr_qrain
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine lsp_init_wtrac
 

@@ -62,8 +62,8 @@ use turb_diff_mod, only: l_subfilter_vert, l_subfilter_horiz
 
 use model_domain_mod, only: model_type, mt_single_column
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 use sblequil_mod, only: sblequil
 implicit none
@@ -308,11 +308,9 @@ integer, parameter :: j = 1 ! Loop counter, horizontal - LFRic Parameter
 logical ::                                                                     &
  subcrit       ! flag for being in a subcritical ri layer
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 !-----------------------------------------------------------------------
 !   if stochastic physics random parameters is used set the parameter
@@ -1445,7 +1443,7 @@ do k = 2, bl_levels
 !$OMP end PARALLEL
 end do ! bl_levels
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine ex_coef
 end module ex_coef_mod

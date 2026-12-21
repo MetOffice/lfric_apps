@@ -11,8 +11,8 @@
 module tcs_class_cloud
 
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use ereport_mod, only: ereport
 use um_types, only: real_umphys
 
@@ -106,11 +106,9 @@ integer :: ErrorStatus ! Return code:
 ! +ve = Fatal Error
 ! -ve = Warning
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 if (present(n_xx)) var%n_xx => n_xx
 if (present(nlev)) var%nlev => nlev
@@ -164,7 +162,7 @@ if (l_init) then
   var%rho         =real(initval)
   var%tracer      =real(initval)
 end if
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 
 end subroutine allocate_cloud_input
@@ -177,13 +175,11 @@ subroutine deallocate_cloud_input(var)
 implicit none
 type(cloud_input) :: var
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_2
 
 character(len=*), parameter :: RoutineName='DEALLOCATE_CLOUD_INPUT'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_2, ModuleName//':'//RoutineName)
 nullify(var%n_xx)
 nullify(var%nlev)
 nullify(var%ntra)
@@ -203,7 +199,7 @@ deallocate(var%q_mix)
 deallocate(var%theta)
 deallocate(var%eta_theta)
 deallocate(var%eta_rho)
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_2)
 return
 
 end subroutine deallocate_cloud_input
@@ -252,11 +248,9 @@ integer :: ErrorStatus ! Return code:
 ! +ve = Fatal Error
 ! -ve = Warning
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_3
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_3, ModuleName//':'//RoutineName)
 
 maxsize=size(theta(1,:))
 do i=1,var%n_xx
@@ -290,7 +284,7 @@ do i=1,var%n_xx
   ltop  = lbase + maxtrlevs - 1
   var%tracer(i,1:maxtrlevs,:)    = tracer(i,lbase:ltop,:)
 end do
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_3)
 return
 
 end subroutine assign_cloud_input

@@ -49,8 +49,8 @@ use lsp_combine_precfrac_mod, only: lsp_combine_precfrac
 use um_types,             only: real_lsprec
 
 ! Dr Hook Modules
-use yomhook,             only: lhook, dr_hook
-use parkind1,            only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -145,9 +145,7 @@ real (kind=real_lsprec) ::                                                     &
   dqi(points)
                         ! Transfer amount from ice to snow / kg kg-1
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='LSP_GRAUP_AUTOC'
 
@@ -182,7 +180,7 @@ real(kind=real_lsprec), parameter :: ff_coeff  = 0.028_real_lsprec
 real(kind=real_lsprec), parameter :: ff_thresh = 5.0_real_lsprec
 ! Threshold value which ff_ratio must exceed to start graupel autoconversion
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 do i = 1, points
 
   if (rho(i)*qcf_agg(i)*agg_nofall(i)  >   auto_graup_qcf_thresh               &
@@ -372,7 +370,7 @@ if ( l_mcr_precfrac .and. l_subgrid_graupel_frac ) then
 end if  ! ( l_mcr_precfrac .and. l_subgrid_graupel_frac )
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine lsp_graup_autoc
 end module lsp_graup_autoc_mod

@@ -34,8 +34,8 @@ subroutine tr_mix (                                                            &
 
 use atm_fields_bounds_mod, only: pdims, array_dims
 use imp_mix_mod, only: imp_mix
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 implicit none
 
 ! arguments passed in
@@ -143,9 +143,7 @@ integer ::                                                                     &
             ! Max(K-1,2)
  ient     ! Loop counter for entrainment
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='TR_MIX'
 
@@ -153,7 +151,7 @@ character(len=*), parameter :: RoutineName='TR_MIX'
 !   0.  Check that the scalars input to define the grid are consistent.
 !       See comments to routine SF_EXCH for details.
 !-----------------------------------------------------------------------
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 
 !$OMP PARALLEL DEFAULT(SHARED) private(km1,k,i,dzlkp1,dz_disc,                 &
@@ -350,7 +348,7 @@ call imp_mix (                                                                 &
  gamma_rhokh_rdz,rhok_dep,f_field,surf_dep_flux,field                          &
  )
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine tr_mix
 end module tr_mix_mod

@@ -41,8 +41,8 @@ use cv_run_mod, only: l_cvdiag_ctop_qmax
 use cv_diag_param_mod, only:                                                   &
     sc_cftol
 use bl_option_mod, only: zero
-use parkind1, only: jprb, jpim
-use yomhook, only: lhook, dr_hook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use nlsizes_namelist_mod, only: model_levels
 
 implicit none
@@ -85,13 +85,11 @@ real(kind=r_bl) ::                                                             &
   grad_cld        & ! SVL gradient in layer above LCL.
  ,grad_sub          ! SVL gradient in layer below LCL.
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='CUMULUS_TEST'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 !-----------------------------------------------------------------------
 !     Test height derived above against lifting condensation level
@@ -305,7 +303,7 @@ end do       ! ii loop
 !$OMP end do
 !$OMP end PARALLEL
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 
 !-------------------------------------------------------------------------------
 end subroutine cumulus_test

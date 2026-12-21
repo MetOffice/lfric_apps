@@ -35,8 +35,8 @@ contains
 !===============================================================================
 subroutine copydiag_dp_real(diagout,diagin,row_length,rows)
 
-use parkind1, only: jprb, jpim
-use yomhook, only: lhook, dr_hook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -49,13 +49,11 @@ real(kind=real_64), intent(out) :: diagout(row_length * rows)
 !Local variables
 integer :: i,j,jpart
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='COPYDIAG_DP_REAL'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 !$OMP PARALLEL do                                                              &
 !$OMP SCHEDULE(STATIC)                                                         &
@@ -70,15 +68,15 @@ do j = 1, rows
 end do
 !$OMP end PARALLEL do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 
 end subroutine copydiag_dp_real
 
 !===============================================================================
 subroutine copydiag_dp_real_vector(diagout,diagin,length)
 
-use parkind1, only: jprb, jpim
-use yomhook, only: lhook, dr_hook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -91,13 +89,11 @@ real(kind=real_64), intent(out) :: diagout(length)
 !Local variables
 integer :: l
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_2
 
 character(len=*), parameter :: RoutineName='COPYDIAG_DP_REAL_VECTOR'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_2, ModuleName//':'//RoutineName)
 
 !$OMP PARALLEL do                                                              &
 !$OMP SCHEDULE(STATIC)                                                         &
@@ -109,15 +105,15 @@ do l = 1, length
 end do
 !$OMP end PARALLEL do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_2)
 
 end subroutine copydiag_dp_real_vector
 
 !===============================================================================
 subroutine copydiag_integer(diagout,diagin,row_length,rows)
 
-use parkind1, only: jprb, jpim
-use yomhook, only: lhook, dr_hook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -132,13 +128,11 @@ integer :: i,j,jpart
 
 real, parameter :: real_mould = 0.0_real_64
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_3
 
 character(len=*), parameter :: RoutineName='COPYDIAG_INTEGER'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_3, ModuleName//':'//RoutineName)
 
 !$OMP PARALLEL do                                                              &
 !$OMP SCHEDULE(STATIC)                                                         &
@@ -153,7 +147,7 @@ do j = 1, rows
 end do
 !$OMP end PARALLEL do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_3)
 
 end subroutine copydiag_integer
 
@@ -161,8 +155,8 @@ end subroutine copydiag_integer
 !===============================================================================
 subroutine copydiag_logical(diagout,diagin,row_length,rows)
 
-use parkind1, only: jprb, jpim
-use yomhook, only: lhook, dr_hook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -177,13 +171,11 @@ integer :: i,j,jpart
 
 real, parameter :: real_mould = 0.0_real_64
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_4
 
 character(len=*), parameter :: RoutineName='COPYDIAG_LOGICAL'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_4, ModuleName//':'//RoutineName)
 
 !$OMP PARALLEL do                                                              &
 !$OMP SCHEDULE(STATIC)                                                         &
@@ -198,7 +190,7 @@ do j = 1, rows
 end do
 !$OMP end PARALLEL do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_4)
 
 end subroutine copydiag_logical
 end module copydiag_mod

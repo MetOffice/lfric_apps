@@ -10,8 +10,8 @@
 module tcs_pc2
 
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use um_types, only: real_umphys
 
 implicit none
@@ -118,9 +118,7 @@ integer :: i,k,lbase
 !=================
 integer, parameter :: ipc2_method=2
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='CALC_PC2'
 
@@ -128,7 +126,7 @@ character(len=*), parameter :: RoutineName='CALC_PC2'
 ! 1.0 Allocate and initialise arrays
 !-------------------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 allocate(dmf(n_xx,max_cldlev))
 allocate(detr(n_xx,max_cldlev))
@@ -248,7 +246,7 @@ end do
 deallocate(entr)
 deallocate(detr)
 deallocate(dmf)
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 
 end subroutine calc_pc2

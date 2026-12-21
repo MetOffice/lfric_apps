@@ -54,8 +54,8 @@ use chemistry_constants_mod, only: boltzmann
 use missing_data_mod, only: rmdi
 
 ! Dr Hook Modules
-use yomhook,               only: lhook, dr_hook
-use parkind1,              only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -198,14 +198,12 @@ real(kind=real_umphys), parameter :: real_eps = epsilon(1.0_real_umphys)
 character(len=*), parameter :: RoutineName='AEROSOL_EXTRACT_CONVERT'
 
 ! Declarations for Dr Hook
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 !-------------------------------------------------------------------------------
 ! End of declarations and start of subroutine
 !-------------------------------------------------------------------------------
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! Caution - pointers to type glomap_variables%
 !           have been included here to make the code easier to read
@@ -468,7 +466,7 @@ end do
 !$OMP end do nowait
 !$OMP end parallel
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 
 end subroutine aerosol_extract_convert
 

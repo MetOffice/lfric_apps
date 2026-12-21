@@ -49,8 +49,8 @@ use planet_constants_mod, only: g
 use cv_run_mod, only:                                                          &
     mparwtr, qlmin, fac_qsat, ccw_for_precip_opt
 
-use parkind1,       only: jprb, jpim
-use yomhook,        only: lhook, dr_hook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use con_rad_6a_mod, only: con_rad_6a
 
 implicit none
@@ -155,13 +155,11 @@ real(kind=real_umphys) :: xmin(npnts)
                             ! Maxmimum amount of cloud water retained by the
                             ! parcel before the parcel precipitates (kg/kg)
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='CLOUD_W_6A'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 !-------------------------------------------------------------------------------
 ! Store convective cloud liquid water before Precipitation
@@ -301,7 +299,7 @@ call con_rad_6a (k, npnts, start_lev,                                          &
 
 !-------------------------------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine cloud_w_6a
 end module cloud_w_6a_mod

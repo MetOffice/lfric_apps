@@ -12,8 +12,8 @@ module tcs_cloudbase
   ! here with those done in the main routine
 
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use um_types, only: real_umphys
 
 implicit none
@@ -128,9 +128,7 @@ real(kind=real_umphys) ::                                                      &
 , drsatdt_topt(n_xx)
                    ! drsat/dT at the top of the transition region
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='CALC_CLOUDBASE'
 
@@ -143,7 +141,7 @@ integer :: ktra
 !-----------------------------------------------------------------
 ! Calculate Some derived fields
 !-----------------------------------------------------------------
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 t_plus(:)  = cb%theta(:)*cb%exner_theta(:)
 
@@ -217,7 +215,7 @@ if (l_tracer) then
     wtracer_cb(:,ktra) = -jump_cb_a1*scales%mb(:)*dtracer_cb(:,ktra)
   end do
 end if
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 
 end subroutine calc_cloudbase

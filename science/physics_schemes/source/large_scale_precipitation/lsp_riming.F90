@@ -66,8 +66,8 @@ use free_tracers_inputs_mod, only: l_wtrac
 use wtrac_mphys_mod,         only: mp_cpr_old_wtrac_type
 
 ! Dr Hook modules
-use yomhook,             only: lhook, dr_hook
-use parkind1,            only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 ! Large scale precipitation modules
 use lsp_moments_mod, only: lsp_moments
@@ -201,16 +201,14 @@ real (kind=real_lsprec) :: qcf_nofall(points)
 ! Threshold cloud-fraction below-which to skip riming
 real (kind=real_lsprec), parameter :: cloud_tol_riming = 0.001_real_lsprec
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='LSP_RIMING'
 
     !-----------------------------------------------
     ! Select appropriate ice parametrization (see c_lspsiz)
     !-----------------------------------------------
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! Set minimum threshold for qcl. This needs to be such that the in-cloud
 ! qcl ( i.e. qcl / cloud fraction) will be greater than qclmin_rime.
@@ -360,7 +358,7 @@ do i = 1, points
 
 end do  ! Points
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine lsp_riming
 
@@ -400,8 +398,8 @@ use mphys_inputs_mod,    only: l_diff_icevt
 use um_types,             only: real_lsprec
 
 ! Dr Hook modules
-use yomhook,             only: lhook, dr_hook
-use parkind1,            only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 ! Large scale precipitation modules
 use lsp_moments_mod, only: lsp_moments
@@ -505,9 +503,7 @@ real (kind=real_lsprec) ::                                                     &
 ! Ice mass that is not falling out
 real (kind=real_lsprec) :: qcf_nofall(points)
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_2
 
 character(len=*), parameter :: RoutineName='LSP_RIMING_SPHERE'
 
@@ -515,7 +511,7 @@ character(len=*), parameter :: RoutineName='LSP_RIMING_SPHERE'
     !-----------------------------------------------
     ! Select appropriate ice parametrization (see c_lspsiz)
     !-----------------------------------------------
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_2, ModuleName//':'//RoutineName)
 
 cry_offset=ice_type*ice_type_offset
 
@@ -609,7 +605,7 @@ do i = 1, points
 
 end do  ! Points
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_2)
 return
 end subroutine lsp_riming_sphere
 
@@ -627,8 +623,8 @@ use mphys_inputs_mod, only: not_generic_size_dist, i_update_precfrac,          &
 use lsp_combine_precfrac_mod, only: lsp_combine_precfrac
 
 ! Dr Hook Modules
-use yomhook,          only: lhook, dr_hook
-use parkind1,         only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -697,13 +693,11 @@ integer :: i
 
 
 ! Stuff for DrHook
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_3
 
 character(len=*), parameter :: RoutineName='LSP_RIMING_GRAUPEL'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_3, ModuleName//':'//RoutineName)
 
 
 ! Setup various inputs to lsp_riming_sphere...
@@ -765,7 +759,7 @@ else if ( i_update_precfrac == i_sg_correl ) then
 end if
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_3)
 return
 end subroutine lsp_riming_graupel
 

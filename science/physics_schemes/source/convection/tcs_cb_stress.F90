@@ -35,8 +35,8 @@ use tcs_cmt_params_sh, only: gamma_cmt_shall, delta_cmt_shall
 ! deep CMT parameters
 use tcs_cmt_params_dp, only: gamma_cmt_deep, delta_cmt_deep
 
-use parkind1,   only: jprb, jpim
-use yomhook,    only: lhook, dr_hook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use umPrintMgr, only: umPrint, umMessage
 implicit none
 
@@ -83,9 +83,7 @@ real(kind=real_umphys)  ::                                                     &
   du_avg(n_npts)  & ! Average value of jump du through timestep
  ,dv_avg(n_npts)    ! Average value of jump dv through timestep
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='TCS_CB_STRESS'
 
@@ -95,7 +93,7 @@ character(len=*), parameter :: RoutineName='TCS_CB_STRESS'
 ! Based in input flag decide on CMT parameters
 !-------------------------------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 select case (conv_type)       ! type of convection
 
 case (shallow_conv)         ! Number 1
@@ -166,7 +164,7 @@ do i=1,n_npts
   vw_cb(i) = delta_cmt*vw0(i) - gamma_cmt*mb(i)*zlcl(i)*dv_avg(i)/dz_cb(i)
 
 end do
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 
 !-------------------------------------------------------------------------------

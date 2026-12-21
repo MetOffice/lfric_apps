@@ -40,8 +40,8 @@ contains
 subroutine copydiag_3d_dp_real(diagout,diagin,row_length,rows,levels,          &
      stlist,len_stlist,stash_levels,len_stashlevels)
 
-use parkind1, only: jprb, jpim
-use yomhook, only: lhook, dr_hook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 use set_levels_list_mod, only: set_levels_list
 
@@ -69,13 +69,11 @@ integer ::                                                                     &
 logical ::                                                                     &
    list(levels)
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='COPYDIAG_3D_DP_REAL'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 call set_levels_list(levels,len_stlist,stlist,list,stash_levels,               &
       len_stashlevels)
@@ -107,7 +105,7 @@ do kout = 1, nout
 end do ! k
 !$OMP end PARALLEL do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine copydiag_3d_dp_real
 
@@ -116,8 +114,8 @@ end subroutine copydiag_3d_dp_real
 subroutine copydiag_3d_sp_real(diagout,diagin,row_length,rows,levels,          &
      stlist,len_stlist,stash_levels,len_stashlevels)
 
-use parkind1, only: jprb, jpim
-use yomhook, only: lhook, dr_hook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 use set_levels_list_mod, only: set_levels_list
 
@@ -145,13 +143,11 @@ integer ::                                                                     &
 logical ::                                                                     &
    list(levels)
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_2
 
 character(len=*), parameter :: RoutineName='COPYDIAG_3D_SP_REAL'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_2, ModuleName//':'//RoutineName)
 
 call set_levels_list(levels,len_stlist,stlist,list,stash_levels,               &
       len_stashlevels)
@@ -183,7 +179,7 @@ do kout = 1, nout
 end do ! k
 !$OMP end PARALLEL do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_2)
 return
 end subroutine copydiag_3d_sp_real
 
@@ -192,8 +188,8 @@ end subroutine copydiag_3d_sp_real
 subroutine copydiag_3d_logical(diagout,diagin,row_length,rows,levels,          &
      stlist,len_stlist,stash_levels,len_stashlevels)
 
-use parkind1, only: jprb, jpim
-use yomhook, only: lhook, dr_hook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 use set_levels_list_mod, only: set_levels_list
 
@@ -223,13 +219,11 @@ logical ::                                                                     &
 
 real, parameter :: real_mould = 0.0_real_64
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_3
 
 character(len=*), parameter :: RoutineName='COPYDIAG_3D_LOGICAL'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_3, ModuleName//':'//RoutineName)
 
 call set_levels_list(levels,len_stlist,stlist,list,stash_levels,               &
       len_stashlevels)
@@ -261,7 +255,7 @@ do kout = 1, nout
 end do ! k
 !$OMP end PARALLEL do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_3)
 return
 end subroutine copydiag_3d_logical
 
@@ -270,8 +264,8 @@ end subroutine copydiag_3d_logical
 subroutine copydiag_3d_integer(diagout,diagin,row_length,rows,levels,          &
      stlist,len_stlist,stash_levels,len_stashlevels)
 
-use parkind1, only: jprb, jpim
-use yomhook, only: lhook, dr_hook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 use set_levels_list_mod, only: set_levels_list
 
@@ -301,13 +295,11 @@ logical ::                                                                     &
 
 real, parameter :: real_mould = 0.0_real_64
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_4
 
 character(len=*), parameter :: RoutineName='COPYDIAG_3D_INTEGER'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_4, ModuleName//':'//RoutineName)
 
 call set_levels_list(levels,len_stlist,stlist,list,stash_levels,               &
       len_stashlevels)
@@ -339,7 +331,7 @@ do kout = 1, nout
 end do ! k
 !$OMP end PARALLEL do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_4)
 return
 end subroutine copydiag_3d_integer
 

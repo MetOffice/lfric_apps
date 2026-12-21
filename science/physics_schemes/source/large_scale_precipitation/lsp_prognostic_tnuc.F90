@@ -51,8 +51,8 @@ subroutine lsp_prognostic_tnuc(                                                &
                    )
 
 
-use parkind1, only: jprb, jpim
-use yomhook, only: lhook, dr_hook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use conversions_mod, only: pi
 use lsprec_mod, only: zero
 use dust_parameters_mod, only: drep,rhop,l_twobin_dust,i_dust
@@ -148,9 +148,7 @@ real, pointer, intent(in) :: arcldust_b6(:,:,:)
 
 !local variables
 character(len=*), parameter :: RoutineName='LSP_PROGNOSTIC_TNUC'
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 real(kind=real_umphys) :: temp
 !air temperature theta levels
@@ -167,7 +165,7 @@ real(kind=real_umphys), parameter :: refdust = 758770.964
 !This parameter can be tuned such that the new tnuc will act
 !mostly on the Southern Ocean latitudes
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 !=================================================
 !For calculating dust number density(particles/m3)
@@ -309,7 +307,7 @@ do k = 1, model_levels
   end do
 end do
 !$OMP end PARALLEL do
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine lsp_prognostic_tnuc
 end module lsp_prognostic_tnuc_mod

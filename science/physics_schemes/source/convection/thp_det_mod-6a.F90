@@ -41,8 +41,8 @@ use planet_constants_mod, only: c_virtual, rv
 
 use qsat_mod, only: qsat
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -110,14 +110,12 @@ real(kind=real_umphys) :: dqsdth
 real(kind=real_umphys) :: el
                 ! Latent heat of gas-to-whatever-condenses PC2 defn (J/kg)
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='THP_DET_6A'
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 !DIR$ IVDEP
 do m=1, ni
@@ -180,7 +178,7 @@ do m=1, ni
   end if
 end do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 
 return
 end subroutine thp_det_6a

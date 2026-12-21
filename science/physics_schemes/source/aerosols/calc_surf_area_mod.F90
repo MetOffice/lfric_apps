@@ -108,8 +108,8 @@ use rad_pcf,            only: ip_accum_sulphate, ip_aitken_sulphate,           &
 use grow_particles_mod, only: grow_particles
 use conversions_mod,    only: pi
 
-use parkind1,           only: jpim,  jprb     ! DrHook
-use yomhook,            only: lhook, dr_hook  ! DrHook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -179,15 +179,13 @@ real(kind=real_umphys) :: ln_2wr0  ! wet
 real(kind=real_umphys) :: ln_sigma    ! dry
 real(kind=real_umphys) :: ln_wsigma   ! wet
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='CALC_SURF_AREA'
 
 ! End of header
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName, zhook_in, zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! Initialise surface areas (SA)
 sa_so4_ait    (:) = 0.0
@@ -409,7 +407,7 @@ do i = 1,n_pnts
 end do
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName, zhook_out, zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 
 return
 

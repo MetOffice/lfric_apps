@@ -22,8 +22,8 @@ subroutine mid_conv_dif_cmt (npnts, nmid, nlev, nmax_layer,                    &
 
 use cv_run_mod, only: cpress_term
 use planet_constants_mod, only: g
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 use tridiag_all_mod, only: tridiag_all
 implicit none
@@ -120,14 +120,12 @@ real(kind=real_umphys) ::                                                      &
  ,z_cbase(nmid,nmax_layer)     ! cloud base for each layer (m)
 
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='MID_CONV_DIF_CMT'
 
 !-------------------------------------------------------------------------------
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 !-------------------------------------------------------------------------------
 ! 1.0 Initialise arrays particularly those output.
 
@@ -333,7 +331,7 @@ do k=2,nlev-1
 end do                ! level loop
 
 !-------------------------------------------------------------------------------
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 !-------------------------------------------------------------------------------
 end subroutine mid_conv_dif_cmt
 end module mid_conv_dif_cmt_mod

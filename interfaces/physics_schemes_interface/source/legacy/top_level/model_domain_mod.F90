@@ -16,8 +16,8 @@ module model_domain_mod
 
 use missing_data_mod,       only: rmdi, imdi
 use errormessagelength_mod, only: errormessagelength
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -41,8 +41,6 @@ integer, parameter :: mt_single_column = 5
 integer, parameter :: mt_lfric         = 10
 
 ! DrHook-related parameters
-integer(kind=jpim), parameter, private :: zhook_in  = 0
-integer(kind=jpim), parameter, private :: zhook_out = 1
 
 
 ! Item not in the model domain namelist
@@ -77,10 +75,10 @@ use chk_opts_mod, only: chk_var, def_src
 implicit none
 
 character (len=*), parameter       :: RoutineName = 'CHECK_NML_MODEL_DOMAIN'
-real(kind=jprb)                    :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 def_src = RoutineName
 
 ! Check available model domain type is chosen
@@ -89,7 +87,7 @@ call chk_var( model_type, 'model_type'                                         &
                mt_single_column] )
 
 def_src = ''
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine check_nml_model_domain
 
@@ -102,9 +100,9 @@ implicit none
 
 character(len=50000) :: lineBuffer
 character(len=*), parameter    :: RoutineName = 'PRINT_NLIST_MODEL_DOMAIN'
-real(kind=jprb)      :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_2
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_2, ModuleName//':'//RoutineName)
 
 call umPrint('Contents of namelist model_domain', src='model_domain_mod')
 
@@ -116,7 +114,7 @@ write(lineBuffer,'(A,L1)') ' l_cartesian  = ', l_cartesian
 call umPrint(lineBuffer, src='model_domain_mod')
 call umPrint('- - - - - - end of namelist - - - - - -', src='model_domain_mod')
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_2)
 
 end subroutine print_nlist_model_domain
 

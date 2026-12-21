@@ -28,8 +28,8 @@ use cv_param_mod, only:                                                        &
 
 use science_fixes_mod, only: l_fix_conv_precip_evap
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 !
@@ -93,9 +93,7 @@ real(kind=real_umphys) ::                                                      &
  ,area         & ! Fractional area occupied by precipitation / downdraught
  , tl1,ti1
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='EVP'
 
@@ -103,7 +101,7 @@ character(len=*), parameter :: RoutineName='EVP'
 ! Start of routine
 !-----------------------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 full_evap(:) = .false.
 
@@ -208,7 +206,7 @@ else if (iphase == 2) then        ! Snow
 
 end if     ! test on iphase
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine evp
 

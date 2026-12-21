@@ -10,8 +10,8 @@
 module tcs_calc_scales
 
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use um_types, only: real_umphys
 
 implicit none
@@ -86,13 +86,11 @@ real(kind=real_umphys), intent(in) :: z_rho(:,:)
 !-------------------------------------------------------------------
 integer :: i
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='CALC_SCALES_WARM'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 !-------------------------------------------------------------------
 ! Put wstar_dn (from the BL) into the scales structure.
@@ -159,7 +157,7 @@ scales%root_mb_o_wsc(:) = sqrt(scales%mb_o_wsc(:))
 scales%mb_new_o_wsc(:) = scales%mb_new(:)/scales%wstar_up(:)
 scales%root_mb_new_o_wsc(:) = sqrt(scales%mb_new_o_wsc(:))
 scales%wstar_up3(:)=scales%root_mb_new_o_wsc(:) *(scales%wstar_up(:)**3)
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 
 end subroutine calc_scales_warm

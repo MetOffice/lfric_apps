@@ -50,17 +50,15 @@ use mym_const_mod, only: g1,b1,b2,c2,c3,c4,c5,pr,a1,c1,a2,g2,a1_2,             &
     one_third,two_thirds,coef_trbvar_diff_tke,coef_trbvar_diff,                &
     qke_max,e_trb_max
 use mym_option_mod, only: l_my3_improved_closure
-use parkind1, only: jprb, jpim
-use yomhook, only: lhook, dr_hook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 implicit none
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='MYM_CONST_SET'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 if (l_my3_improved_closure) then
   ! closure constants in the improved MY model (MYNN)
   g1  =  0.235
@@ -127,7 +125,7 @@ coef_trbvar_diff = 1.0
 qke_max = 500.0
 e_trb_max = 0.5 * qke_max
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 
 end subroutine mym_const_set

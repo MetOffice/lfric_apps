@@ -66,10 +66,10 @@ use ereport_mod,            only: ereport
 use errormessagelength_mod, only: errormessagelength
 use file_manager,           only: assign_file_unit, release_file_unit
 use filenamelength_mod,     only: filenamelength
-use parkind1,               only: jpim, jprb
 use spcrg3a_mod,            only: ip_solar, ip_infra_red
 use umprintmgr,             only: newline
-use yomhook,                only: lhook, dr_hook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use ukca_mode_setup,        only: cp_bc
 use ukca_option_mod,        only:                                              &
     ! Logical and real to apply scaling to BC refractive indices
@@ -147,15 +147,13 @@ character (len=80) :: line ! buffer for neglected lines (headers,...)
 !
 integer :: i, j, k, n
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 ! New real for applying PPE scaling to the imaginary part of the BC refractive
 ! index
 real :: bc_refrac_im_tmp
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName, zhook_in, zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ierr = 0
 
@@ -361,7 +359,7 @@ end do ! k
 close(funit)
 call release_file_unit(funit, handler="fortran")
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName, zhook_out, zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 
 return
 end subroutine ukca_radaer_read_precalc

@@ -38,8 +38,8 @@ use wtrac_conv_mod,          only: conv_dd2_wtrac_type, conv_ev_wtrac_type
 use wtrac_conv_store_mod,    only: conv_old_wtrac_type
 use wtrac_all_phase_chg_mod, only: wtrac_all_phase_chg
 
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -80,14 +80,12 @@ real(kind=real_umphys) :: snow_wtrac(npnts,n_wtrac)  ! Water tracer snowfall
 
 logical :: l_downd   ! True if downdraught calculations
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='WTRAC_PRECIP_CHG_PHSE'
 
 ! End of header
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 if (present(wtrac_dd2)) then
   ! Downdraught
@@ -155,7 +153,7 @@ do i = 1, npnts
   wtrac_conv_old%snow(i) = snow(i)
 end do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine wtrac_precip_chg_phse
 

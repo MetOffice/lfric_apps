@@ -47,8 +47,8 @@ use planet_constants_mod, only: cp, rv
 
 use qsat_mod, only: qsat
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 implicit none
 
 ! Subroutine arguments
@@ -113,15 +113,13 @@ real(kind=real_umphys) :: Qfkp1(npnts)     ! Amount of deposition to ice water
 
 real(kind=real_umphys) :: lbycpexner    !L/(cp*exner)
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='LIFT_UNDIL_PAR_6A'
 
 !----------------------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! ----------------------------------------------------------------------
 !   Initial 'dry' ascent
@@ -216,7 +214,7 @@ do m=1, ni
 
 end do  !points
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine lift_undil_par_6a
 end module lift_undil_par_6a_mod

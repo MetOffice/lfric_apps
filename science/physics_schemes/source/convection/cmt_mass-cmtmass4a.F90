@@ -24,8 +24,8 @@ subroutine cmt_mass(np_field, nconv, nlevs, nterm, cu_term,                    &
 use cv_run_mod, only:                                                          &
     deep_cmt_opt
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 use ereport_mod, only: ereport
 
@@ -103,11 +103,9 @@ real(kind=real_umphys), parameter ::                                           &
  ,top_press=15000.0 & !
  ,alpha_visc=0.30     !
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 !------------------------------------------------------------------------
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 !------------------------------------------------------------------------
 ! Determine shape of mass flux profile. If the depth of convection below
 ! the zero degree level is large enough, and the depth above is as well,
@@ -237,7 +235,7 @@ do i=1,nterm
 
 end do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 
 return
 end subroutine cmt_mass

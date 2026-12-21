@@ -38,8 +38,8 @@ use pc2_constants_mod,     only: cloud_rounding_tol,                           &
                                  condensate_limit,                             &
                                  wcgrow
 
-use yomhook,               only: lhook, dr_hook
-use parkind1,              only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use cloud_inputs_mod,      only: i_pc2_checks_cld_frac_method,                 &
                                  l_ensure_min_in_cloud_qcf,                    &
                                  l_ensure_max_in_cloud_pc2
@@ -199,9 +199,7 @@ real(kind=real_umphys), allocatable :: ratio_qcl(:,:,:,:) ! For qcl
 
 character(len=errormessagelength) :: cmessage
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real   (kind=jprb)            :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='PC2_CHECKS'
 
@@ -209,7 +207,7 @@ character(len=*), parameter :: RoutineName='PC2_CHECKS'
 
 ! ==Main Block==--------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! Set up water tracer to water ratio if using water tracers
 if (l_wtrac) then
@@ -728,7 +726,7 @@ end if
 
 ! End of the subroutine
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine pc2_checks
 end module pc2_checks_mod

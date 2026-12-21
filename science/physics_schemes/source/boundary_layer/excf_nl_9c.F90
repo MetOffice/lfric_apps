@@ -71,8 +71,8 @@ use excfnl_cci_mod, only: excfnl_cci
 use excfnl_compin_mod, only: excfnl_compin
 use free_tracers_inputs_mod, only: l_wtrac, n_wtrac
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 
 implicit none
@@ -702,11 +702,9 @@ integer :: i1, l
 
 integer            :: jj, ii         !Cache blocking - loop index(s)
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! Set up water tracer field
 if (l_wtrac) then
@@ -3352,7 +3350,7 @@ if (l_wtrac) deallocate(iset_wtrac)
 !-----------------------------------------------------------------------
 !------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine excf_nl_9c
 end module excf_nl_9c_mod

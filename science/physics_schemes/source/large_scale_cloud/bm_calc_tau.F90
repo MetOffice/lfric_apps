@@ -41,8 +41,8 @@ use atm_fields_bounds_mod, only: tdims,tdims_l,tdims_s
 use qsat_mod, only: qsat_mix
 
 ! Dr Hook modules
-use yomhook,               only: lhook, dr_hook
-use parkind1,              only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 
 use mphys_inputs_mod, only: l_casim, mp_czero, mp_tau_lim
@@ -205,9 +205,7 @@ real :: cff_inv(tdims%i_start : tdims%i_end,                                   &
                                 bl_levels )
 ! 1/frozen cloud fraction
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 real :: ipcx, ipdx, spcx, spdx, imu, smu, lami, lams  ! casim parameters
 real :: Gam_1_imu_id, Gam_1_imu, Gam_1_smu_sd, Gam_1_smu
@@ -222,7 +220,7 @@ real :: snownumber_cas(tdims%i_start : tdims%i_end,                            &
 
 character(len=*), parameter :: RoutineName='BM_CALC_TAU'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 !=============================================================================
 ! START OF PHYSICS
@@ -443,7 +441,7 @@ do k = 1, bl_levels
   end do           ! j
 end do             ! k
 !$OMP end PARALLEL
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 
 end subroutine bm_calc_tau

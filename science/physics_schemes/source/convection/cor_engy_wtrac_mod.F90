@@ -32,8 +32,8 @@ subroutine cor_engy_wtrac(npnts, nconv, nlev, n_wtrac, index1, timestep, q,    &
 use wtrac_conv_mod,           only: conv_e_wtrac_type
 use wtrac_calc_ratio_mod,     only: wtrac_calc_ratio_fn
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 !
@@ -72,14 +72,12 @@ real(kind=real_umphys) :: q_new        ! Updated q
 real(kind=real_umphys) :: q_wtrac_new  ! Updated q_wtrac
 real(kind=real_umphys) :: ratio_wt     ! Ratio of water tracer to water
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='COR_ENGY_WTRAC'
 
 !----------------------------------------------------------------------
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 do i_wt = 1, n_wtrac
   do k = 1, nlev
@@ -98,7 +96,7 @@ do i_wt = 1, n_wtrac
   end do ! nlev
 end do ! n_wtrac
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine cor_engy_wtrac
 

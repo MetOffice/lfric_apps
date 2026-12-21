@@ -55,8 +55,8 @@ use jules_surface_mod, only: fd_stability_dep, orog_drag_param, use_bulk_ri,   &
 use planet_constants_mod, only: vkman => vkman_bl, grcp => grcp_bl, g => g_bl
 use stochastic_physics_run_mod, only: l_rp2, orog_drag_param_rp, rp_idx,       &
                                       i_rp_scheme, i_rp2b
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 implicit none
 
 integer, intent(in):: land_pts,                                                &
@@ -221,13 +221,11 @@ real(kind=r_bl),parameter:: alpha    = 12.0_r_bl,                              &
                  min_ht_scale  = 100.0_r_bl,                                   &
                  pi_squared = pi * pi
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='FM_DRAG'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 if ( l_rp2 .and. i_rp_scheme == i_rp2b ) then
   orog_drag_param = orog_drag_param_rp(rp_idx)
@@ -444,7 +442,7 @@ end if ! land_pts > 0
 
 !$OMP end PARALLEL
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine fm_drag
 end module fm_drag_mod

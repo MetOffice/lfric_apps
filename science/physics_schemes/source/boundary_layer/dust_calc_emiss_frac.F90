@@ -40,8 +40,8 @@ contains
 subroutine dust_calc_emiss_frac(land_pts, ntiles, tile_pts, tile_index,        &
     frac, lai_ft, dust_emiss_frac)
 
-use parkind1, only: jpim, jprb       !DrHook
-use yomhook,  only: lhook, dr_hook   !DrHook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use jules_surface_types_mod, only: npft, ntype, soil
 use pftparm, only: dust_veg_scj
 use dust_parameters_mod, only: dust_veg_emiss
@@ -72,15 +72,13 @@ real(kind=real_umphys)    :: dust_veg_sc(npft)
                                       !scaling factor for each PFT
 real(kind=real_umphys)    :: dust_lai_thresh            !LAI threshold value
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='DUST_CALC_EMISS_FRAC'
 
 ! End of header
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! explicitly initialise the dust_emiss_frac array as all zeroes as it will be
 ! calculated as a sum over tiles
@@ -263,7 +261,7 @@ else if (dust_veg_emiss == 2 .or. dust_veg_emiss == 3) then
 
 end if ! Ends test on dust_veg_emiss switch (currently 0,1,2,3).
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 
 return
 end subroutine dust_calc_emiss_frac

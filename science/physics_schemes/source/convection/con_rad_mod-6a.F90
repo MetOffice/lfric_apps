@@ -43,8 +43,8 @@ use ereport_mod,            only: ereport
 use errormessagelength_mod, only: errormessagelength
 use umPrintMgr,             only: PrintStatus, PrStatus_Diag
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 use planet_constants_mod, only: g
 
@@ -112,9 +112,7 @@ integer :: i,m          ! Loop counter
 integer :: errorc  ! Error code for ereport
 character (len=errormessagelength) :: cmessage  ! String to store error message
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='CON_RAD_6A'
 
@@ -123,7 +121,7 @@ character(len=*), parameter :: RoutineName='CON_RAD_6A'
 !  when cloud base set zero total condensed water
 ! ----------------------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! ----------------------------------------------------------------------
 !  Calculate cloud base and cloud top (and lowest base and top)
@@ -280,7 +278,7 @@ do m=1, ni
   end if
 end do ! I loop over NPNTS
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine con_rad_6a
 end module con_rad_6a_mod

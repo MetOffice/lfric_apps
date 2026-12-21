@@ -24,8 +24,8 @@ use electric_constants_mod, only: minus15, mccaul_r1, mccaul_r2, kg_to_g,      &
 use electric_inputs_mod,    only: k1, k2
 
 ! Dr Hook modules
-use yomhook,               only: lhook, dr_hook
-use parkind1,              only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 use um_types, only: real_umphys
 
@@ -91,9 +91,7 @@ integer :: i, j, k
 real(kind=real_umphys) :: flash1
 real(kind=real_umphys) :: flash2
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='FR_MCCAUL'
 
@@ -101,7 +99,7 @@ character(len=*), parameter :: RoutineName='FR_MCCAUL'
 ! Start the subroutine
 !==================================================================
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! Define upper and lower limits for minus 15 Celius calculation
 upper_limit = tdims%k_end   - 2
@@ -166,7 +164,7 @@ do j = tdims%j_start, tdims%j_end
 end do ! j
 !$OMP end PARALLEL do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 
 return
 end subroutine fr_mccaul

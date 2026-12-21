@@ -161,8 +161,8 @@ integer function stash2ntpindex(item)
 use um_stashcode_mod,        only: stashcode_ukca_sec
 use ereport_mod,             only: ereport
 use errormessagelength_mod,  only: errormessagelength
-use parkind1,                only: jprb, jpim
-use yomhook,                 only: lhook, dr_hook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -176,13 +176,11 @@ integer :: j                                         ! UkcaD1Codes index
 integer :: errcode                                   ! error code
 character(len=errormessagelength)   :: cmessage      ! Error return message
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb) :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName = 'STASH2NTPINDEX'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! set a default value. If it is still this on exit, the search has failed.
 stash2ntpindex = -999
@@ -205,7 +203,7 @@ if (stash2ntpindex == -999) then
   call ereport(RoutineName,errcode,cmessage)
 end if
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 
 return
 

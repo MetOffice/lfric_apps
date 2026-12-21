@@ -210,8 +210,8 @@ subroutine wtrac_alloc_conv_ni(row_length, rows, nlev,                         &
 use mphys_inputs_mod,        only: l_mcr_qcf2, l_mcr_qgraup, l_mcr_qrain
 use wtrac_atm_step_mod,      only: atm_step_wtrac_type
 
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -232,14 +232,12 @@ type(conv_ni_wtrac_type), intent(in out) :: wtrac_ni
 ! Local variables
 integer :: i,j,k,i_wt      ! Loop counters
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='WTRAC_ALLOC_CONV_NI'
 
 ! End of header
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 if (l_wtrac_conv) then
   allocate(wtrac_ni%q_inc(row_length,rows,nlev,n_wtrac_conv))
@@ -354,7 +352,7 @@ if (l_wtrac_conv) then
   end do  ! i_wt
 end if ! l_wtrac_conv
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine wtrac_alloc_conv_ni
 
@@ -367,22 +365,20 @@ subroutine wtrac_dealloc_conv_ni(wtrac_ni)
 ! Description:
 ! Deallocate arrays used by water tracers in ni_conv_ctl
 !
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
 ! Subroutine arguments
 type(conv_ni_wtrac_type), intent(in out) :: wtrac_ni
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_2
 
 character(len=*), parameter :: RoutineName='WTRAC_DEALLOC_CONV_NI'
 
 ! End of header
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_2, ModuleName//':'//RoutineName)
 
 deallocate(wtrac_ni%it_snow)
 deallocate(wtrac_ni%it_rain)
@@ -400,7 +396,7 @@ deallocate(wtrac_ni%qcf_inc)
 deallocate(wtrac_ni%qcl_inc)
 deallocate(wtrac_ni%q_inc)
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_2)
 return
 end subroutine wtrac_dealloc_conv_ni
 
@@ -413,8 +409,8 @@ subroutine wtrac_alloc_conv_e(np_c, nlev, n_wtrac, conv_e_wtrac)
 !   Allocate arrays used by water tracers for the environment
 !   calculations in the convection scheme.
 !
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -428,14 +424,12 @@ type(conv_e_wtrac_type), intent(in out) :: conv_e_wtrac(n_wtrac)
 ! Local variables
 integer :: i_wt      ! Loop counter
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_3
 
 character(len=*), parameter :: RoutineName='WTRAC_ALLOC_CONV_E'
 
 ! End of header
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_3, ModuleName//':'//RoutineName)
 
 if (l_wtrac_conv) then
   do i_wt = 1, n_wtrac
@@ -459,7 +453,7 @@ else
   allocate(conv_e_wtrac(1)%snow(1))
 end if
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_3)
 return
 end subroutine wtrac_alloc_conv_e
 
@@ -473,8 +467,8 @@ subroutine wtrac_dealloc_conv_e(n_wtrac, conv_e_wtrac)
 !   calculations in the convection scheme.
 !
 
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -486,14 +480,12 @@ type(conv_e_wtrac_type), intent(in out) :: conv_e_wtrac(n_wtrac)
 ! Local variables
 integer :: i_wt      ! Loop counter
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_4
 
 character(len=*), parameter :: RoutineName='WTRAC_DEALLOC_CONV_E'
 
 ! End of header
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_4, ModuleName//':'//RoutineName)
 
 do i_wt = 1, n_wtrac
   deallocate(conv_e_wtrac(i_wt)%snow)
@@ -506,7 +498,7 @@ do i_wt = 1, n_wtrac
   deallocate(conv_e_wtrac(i_wt)%q)
 end do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_4)
 return
 end subroutine wtrac_dealloc_conv_e
 
@@ -521,8 +513,8 @@ subroutine wtrac_alloc_conv_p(np_c, nlev, n_wtrac, wtrac_p)
 !   the convection scheme.
 !
 
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -536,14 +528,12 @@ type(conv_p_wtrac_type), intent(in out) :: wtrac_p(n_wtrac)
 ! Local variables
 integer :: i_wt      ! Loop counter
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_5
 
 character(len=*), parameter :: RoutineName='WTRAC_ALLOC_CONV_P'
 
 ! End of header
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_5, ModuleName//':'//RoutineName)
 
 if (l_wtrac_conv) then
   do i_wt = 1, n_wtrac
@@ -569,7 +559,7 @@ else
   end do
 end if
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_5)
 return
 end subroutine wtrac_alloc_conv_p
 
@@ -584,8 +574,8 @@ subroutine wtrac_dealloc_conv_p(n_wtrac, wtrac_p)
 !   convection scheme.
 !
 
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -597,14 +587,12 @@ type(conv_p_wtrac_type), intent(in out) :: wtrac_p(n_wtrac)
 ! Local variables
 integer :: i_wt      ! Loop counter
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_6
 
 character(len=*), parameter :: RoutineName='WTRAC_DEALLOC_CONV_P'
 
 ! End of header
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_6, ModuleName//':'//RoutineName)
 
 do i_wt = 1, n_wtrac
   deallocate(wtrac_p(i_wt)%Frezkp1)
@@ -617,7 +605,7 @@ do i_wt = 1, n_wtrac
   deallocate(wtrac_p(i_wt)%q)
 end do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_6)
 return
 end subroutine wtrac_dealloc_conv_p
 
@@ -637,8 +625,8 @@ subroutine wtrac_alloc_conv_dd(np_c, n_wtrac, wtrac_dd)
 !   are passed into lower-level routines.
 !
 
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -651,14 +639,12 @@ type(conv_dd_wtrac_type), intent(in out) :: wtrac_dd(n_wtrac)
 ! Local variables
 integer :: i_wt      ! Loop counter
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_7
 
 character(len=*), parameter :: RoutineName='WTRAC_ALLOC_CONV_DD'
 
 ! End of header
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_7, ModuleName//':'//RoutineName)
 
 do i_wt = 1, n_wtrac
   allocate(wtrac_dd(i_wt)%precip_k(np_c))
@@ -674,7 +660,7 @@ do i_wt = 1, n_wtrac
   allocate(wtrac_dd(i_wt)%snow_dd(np_c))
 end do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_7)
 return
 end subroutine wtrac_alloc_conv_dd
 
@@ -688,8 +674,8 @@ subroutine wtrac_dealloc_conv_dd(n_wtrac, wtrac_dd)
 !   Deallocate arrays used by water tracers in the downdraught calculations
 !
 
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -701,14 +687,12 @@ type(conv_dd_wtrac_type), intent(in out) :: wtrac_dd(n_wtrac)
 ! Local variables
 integer :: i_wt      ! Loop counter
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_8
 
 character(len=*), parameter :: RoutineName='WTRAC_DEALLOC_CONV_DD'
 
 ! End of header
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_8, ModuleName//':'//RoutineName)
 
 do i_wt = 1, n_wtrac
   deallocate(wtrac_dd(i_wt)%snow_dd)
@@ -724,7 +708,7 @@ do i_wt = 1, n_wtrac
   deallocate(wtrac_dd(i_wt)%precip_k)
 end do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_8)
 return
 end subroutine wtrac_dealloc_conv_dd
 ! --------------------------------------------------------------------
@@ -743,8 +727,8 @@ subroutine wtrac_alloc_conv_ev(np_c, n_wtrac, wtrac_ev)
 !   are passed into lower-level routines.
 !
 
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -757,14 +741,12 @@ type(conv_ev_wtrac_type), intent(in out) :: wtrac_ev(n_wtrac)
 ! Local variables
 integer :: i_wt      ! Loop counter
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_9
 
 character(len=*), parameter :: RoutineName='WTRAC_ALLOC_CONV_EV'
 
 ! End of header
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_9, ModuleName//':'//RoutineName)
 
 
 do i_wt = 1, n_wtrac
@@ -773,7 +755,7 @@ do i_wt = 1, n_wtrac
   allocate(wtrac_ev(i_wt)%snow_env(np_c))
 end do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_9)
 return
 end subroutine wtrac_alloc_conv_ev
 
@@ -788,8 +770,8 @@ subroutine wtrac_dealloc_conv_ev(n_wtrac, wtrac_ev)
 !   evaporation of precip in environment or below cloud base calculations
 !
 
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -801,14 +783,12 @@ type(conv_ev_wtrac_type), intent(in out) :: wtrac_ev(n_wtrac)
 ! Local variables
 integer :: i_wt      ! Loop counter
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_10
 
 character(len=*), parameter :: RoutineName='WTRAC_DEALLOC_CONV_EV'
 
 ! End of header
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_10, ModuleName//':'//RoutineName)
 
 do i_wt = 1, n_wtrac
   deallocate(wtrac_ev(i_wt)%snow_env)
@@ -816,7 +796,7 @@ do i_wt = 1, n_wtrac
   deallocate(wtrac_ev(i_wt)%dqbydt_km1)
 end do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_10)
 return
 end subroutine wtrac_dealloc_conv_ev
 
@@ -836,8 +816,8 @@ subroutine wtrac_alloc_conv_dd2(np_c, n_wtrac, wtrac_dd2)
 !   are passed into lower-level routines.
 !
 
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -850,14 +830,12 @@ type(conv_dd2_wtrac_type), intent(in out) :: wtrac_dd2(n_wtrac)
 ! Local variables
 integer :: i_wt      ! Loop counter
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_11
 
 character(len=*), parameter :: RoutineName='WTRAC_ALLOC_CONV_DD2'
 
 ! End of header
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_11, ModuleName//':'//RoutineName)
 
 do i_wt = 1, n_wtrac
   allocate(wtrac_dd2(i_wt)%qdd_k(np_c))
@@ -870,7 +848,7 @@ do i_wt = 1, n_wtrac
   allocate(wtrac_dd2(i_wt)%snow(np_c))
 end do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_11)
 return
 end subroutine wtrac_alloc_conv_dd2
 
@@ -885,8 +863,8 @@ subroutine wtrac_dealloc_conv_dd2(n_wtrac, wtrac_dd2)
 !   downdraught calculations
 !
 
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -898,14 +876,12 @@ type(conv_dd2_wtrac_type), intent(in out) :: wtrac_dd2(n_wtrac)
 ! Local variables
 integer :: i_wt      ! Loop counter
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_12
 
 character(len=*), parameter :: RoutineName='WTRAC_DEALLOC_CONV_DD2'
 
 ! End of header
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_12, ModuleName//':'//RoutineName)
 
 do i_wt = 1, n_wtrac
   deallocate(wtrac_dd2(i_wt)%snow)
@@ -918,7 +894,7 @@ do i_wt = 1, n_wtrac
   deallocate(wtrac_dd2(i_wt)%qdd_k)
 end do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_12)
 return
 end subroutine wtrac_dealloc_conv_dd2
 

@@ -39,8 +39,8 @@ use ukca_config_specification_mod, only:                                       &
 use missing_data_mod,      only: rmdi, imdi
 use ukca_tracer_stash,     only: a_max_ukcavars
 
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use filenamelength_mod, only: filenamelength
 use errormessagelength_mod, only: errormessagelength
 
@@ -617,8 +617,6 @@ logical :: tr_ukca_a (0:a_max_ukcavars) = .false.
 logical :: l_conserve_ukca_with_tr
 
 !DrHook-related parameters
-integer(kind=jpim), parameter, private :: zhook_in  = 0
-integer(kind=jpim), parameter, private :: zhook_out = 1
 
 character(len=*), parameter, private :: ModuleName='UKCA_OPTION_MOD'
 

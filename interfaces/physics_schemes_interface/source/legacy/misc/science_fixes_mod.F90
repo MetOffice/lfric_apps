@@ -30,8 +30,8 @@
 
 module science_fixes_mod
 
-use parkind1, only: jprb, jpim
-use yomhook, only: lhook, dr_hook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use errormessagelength_mod, only: errormessagelength
 use umprintmgr, only: newline
 use model_domain_mod, only: model_type, mt_lam
@@ -160,8 +160,6 @@ namelist/temp_fixes/                                                           &
 
 ! -----------------------------------------------------------
 ! -----------------------------------------------------------
-integer(kind=jpim), parameter, private :: zhook_in  = 0
-integer(kind=jpim), parameter, private :: zhook_out = 1
 
 character(len=*), parameter, private :: ModuleName='SCIENCE_FIXES_MOD'
 
@@ -173,7 +171,7 @@ use ereport_mod, only: ereport
 
 implicit none
 
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='WARN_TEMP_FIXES'
 
@@ -181,7 +179,7 @@ integer :: ErrorStatus            ! Return code : 0 Normal Exit : >0 Error
 character(len=errormessagelength) :: cmessage
                                   ! Error message if Errorstatus /=0
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ErrorStatus = 0
 
@@ -686,7 +684,7 @@ end if
 ! -----------------------------------------------------------
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine warn_temp_fixes
 
@@ -697,11 +695,11 @@ use umPrintMgr, only: umPrint, maxLineLen
 
 implicit none
 character(len=maxLineLen) :: lineBuffer
-real(kind=jprb) :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_2
 
 character(len=*), parameter :: RoutineName='PRINT_NLIST_TEMP_FIXES'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_2, ModuleName//':'//RoutineName)
 
 call umPrint('Contents of namelist temp_fixes', src=ModuleName)
 
@@ -807,7 +805,7 @@ call umPrint(lineBuffer,src=ModuleName)
 
 call umPrint('- - - - - - end of namelist - - - - - -', src=ModuleName)
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_2)
 
 end subroutine print_nlist_temp_fixes
 

@@ -38,8 +38,8 @@ use mphys_inputs_mod,      only: l_mcr_qrain, l_mcr_qcf2, l_mcr_qgraup,        &
 use gen_phys_inputs_mod,   only: l_mr_physics, l_vol_interp_rho
 
 ! Dr Hook Modules
-use yomhook,               only: lhook, dr_hook
-use parkind1,              only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -136,14 +136,12 @@ real :: rho_th       ! Density interpolated to theta-levels
 integer :: i, j, k ! Loop counters
 
 ! Declarations for Dr Hook:
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 character(len=*), parameter   :: RoutineName='MPHYS_AIR_DENSITY'
 
 !==============================================================================
 ! Start of calculations
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! ----------------------------------------------------------------------
 ! Calculate the (non-hydrostatic) layer thicknesses (deltaz) and air
@@ -396,7 +394,7 @@ else  ! ( l_mphys_nonshallow )
 
 end if  ! ( l_mphys_nonshallow )
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine mphys_air_density
 end module mphys_air_density_mod

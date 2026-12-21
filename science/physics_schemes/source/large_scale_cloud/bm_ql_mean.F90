@@ -23,8 +23,8 @@ subroutine bm_ql_mean( nlevels, qt_in, p_theta_levels, ql_mean )
 
 use um_types,              only: real_umphys
 use atm_fields_bounds_mod, only: tdims, pdims
-use yomhook,               only: lhook, dr_hook
-use parkind1,              only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -49,13 +49,11 @@ real(kind=real_umphys), intent(out) :: ql_mean                                 &
 ! Loop counters
 integer :: i, j, k
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real   (kind=jprb)            :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='BM_QL_MEAN'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 
 !$OMP PARALLEL DEFAULT(none) private(i,j,k)                                    &
@@ -108,7 +106,7 @@ end do
 !$OMP end PARALLEL
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 
 return
 end subroutine bm_ql_mean

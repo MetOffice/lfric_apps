@@ -34,8 +34,8 @@ subroutine excfnl_compin (                                                     &
  )
 
 use atm_fields_bounds_mod, only: pdims
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 implicit none
 
 ! Intent in:
@@ -59,13 +59,11 @@ logical, intent(in out) :: todo_inner(pdims%i_end*pdims%j_end)
 integer                       :: n,m
 integer                       :: l, i1, j1
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='EXCFNL_COMPIN'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 !     Check for active elements
 select case (switch)
@@ -114,7 +112,7 @@ do n = 1, c_len_i
 end do
 c_len_i = m
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 
 end subroutine excfnl_compin

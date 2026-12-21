@@ -65,8 +65,8 @@ use mphys_inputs_mod,     only: l_psd, l_mcr_qcf2, l_mcr_qrain,                &
 use mphys_bypass_mod,     only: l_crystals, l_ref_diag
 
 ! Dr Hook Modules
-use yomhook,              only: lhook, dr_hook
-use parkind1,             only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 use lsp_accretion_mod,    only: lsp_accretion
 use lsp_autoc_mod,        only: lsp_autoc
@@ -596,9 +596,7 @@ integer ::                                                                     &
 ! calculations
 type(mp_cpr_old_wtrac_type) :: wtrac_mp_cpr_old
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='LSP_ICE'
 
@@ -608,7 +606,7 @@ character(len=*), parameter :: RoutineName='LSP_ICE'
 !       Initialize variables and calculate microphysical quantities
 ! ======================================================================
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 call lsp_init(points, timestep,                                                &
               timestep_mp,                                                     &
@@ -2114,7 +2112,7 @@ end if ! on prognostic rain mixing ratio
 ! ----------------------------------------------------------------------
 !   End of the LSP_ICE subroutine
 ! ----------------------------------------------------------------------
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine lsp_ice
 end module lsp_ice_mod

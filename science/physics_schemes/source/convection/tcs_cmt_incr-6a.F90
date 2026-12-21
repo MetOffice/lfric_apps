@@ -9,8 +9,8 @@
 module tcs_cmt_incr_6a
 
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use um_types, only: real_umphys
 
 implicit none
@@ -83,9 +83,7 @@ real(kind=real_umphys), intent(out) ::                                         &
 real(kind=real_umphys) ::                                                      &
    rhodz                    ! r2 rho * dz
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='CALC_CMT_INCR'
 
@@ -102,7 +100,7 @@ integer :: i,k
 !
 ! Lowest uv level surface stress zero
 !
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 k=1
 do i=1,n_xx
@@ -124,7 +122,7 @@ do k=2,ntpar_max+1
        -(r2rho_th(i,k)*vw(i,k)-r2rho_th(i,k-1)*vw(i,k-1))/rhodz
   end do
 end do
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 
 end subroutine calc_cmt_incr

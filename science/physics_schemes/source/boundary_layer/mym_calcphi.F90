@@ -31,8 +31,8 @@ use mym_const_mod, only: two_thirds, pr
 use mym_option_mod, only:                                                      &
       businger, bh1991, my_lowest_pd_surf,                                     &
       l_my_extra_level, my_z_extra_fact
-use parkind1, only: jprb, jpim
-use yomhook, only: lhook, dr_hook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 implicit none
 
 ! Intent IN Variables
@@ -84,13 +84,11 @@ real(kind=r_bl), parameter ::                                           &
    my_zeta_max = 2.0
                 ! upper limit for zeta
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='MYM_CALCPHI'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 if (l_my_extra_level) then
   do j = tdims%j_start, tdims%j_end
@@ -139,7 +137,7 @@ else if (my_lowest_pd_surf == bh1991) then
     end do
   end do
 end if
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 
 end subroutine mym_calcphi

@@ -41,9 +41,9 @@ use mym_option_mod, only: my_ini_dbdz_min, tke_cm_mx, l_shcu_buoy,             &
       l_my_condense, tke_cm_fa, my_lowest_pd_surf, tke_levels,                 &
       l_my_ini_zero, l_my_initialize
 
-use parkind1, only: jprb, jpim
 use planet_constants_mod, only: vkman, kappa, pref, c_virtual, grcp, g
-use yomhook, only: lhook, dr_hook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 use ddf_initialize_mod, only: ddf_initialize
 use ddf_mix_length_mod, only: ddf_mix_length
@@ -303,12 +303,10 @@ real(kind=r_bl), parameter ::                                           &
 
 character(len=*), parameter ::  RoutineName = 'DDF_CTL'
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 ! Calculate Monin-Obukov Length
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 do j = tdims%j_start, tdims%j_end
   do i = tdims%i_start, tdims%i_end
@@ -685,7 +683,7 @@ if (BL_diag%l_elm) then
 end if
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 
 end subroutine ddf_ctl

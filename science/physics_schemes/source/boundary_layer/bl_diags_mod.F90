@@ -267,24 +267,22 @@ use bl_option_mod, only: zero
 use model_domain_mod, only: model_type, mt_single_column, mt_lfric
 use nlsizes_namelist_mod, only: bl_levels
 use stash_array_mod, only: sf
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
 type (strnewbldiag), intent(in out) :: bl_diag
 logical, intent(in) :: l_apply_diag
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 ! Local variables
 integer :: i, k
 
 character(len=*), parameter :: RoutineName='ALLOC_BL_EXPL'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! set the logical switches for whether diagnostic is requested
 select case (model_type)
@@ -1048,7 +1046,7 @@ else
   allocate(BL_diag%grad_t_adj(1))
 end if
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 
 end subroutine alloc_bl_expl
@@ -1130,8 +1128,8 @@ use bl_option_mod, only: fric_heating, off, zero
 use model_domain_mod, only: model_type, mt_single_column
 use nlsizes_namelist_mod, only: bl_levels
 use s_scmop_mod, only: scmdiag_bl, scmdiag_incs
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 
 implicit none
@@ -1146,13 +1144,11 @@ integer :: i, k
 integer, intent(in) :: nscmdpkgs
 logical, intent(in) :: l_scmdiags(nscmdpkgs)
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_2
 
 character(len=*), parameter :: RoutineName='ALLOC_BL_IMP'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_2, ModuleName//':'//RoutineName)
 
 ! set the logical switches for whether diagnostic is requested
 BL_diag%l_ftl   = .true.
@@ -1174,7 +1170,7 @@ else
   allocate(BL_diag%dTfric(1,1))
 end if
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_2)
 return
 
 end subroutine alloc_bl_imp

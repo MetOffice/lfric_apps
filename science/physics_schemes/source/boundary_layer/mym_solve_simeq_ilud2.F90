@@ -38,8 +38,8 @@ subroutine mym_solve_simeq_ilud2(                                              &
       tsq_k, qsq_k, cov_k)
 
 use mym_option_mod, only: tke_levels
-use parkind1, only: jprb, jpim
-use yomhook, only: lhook, dr_hook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 implicit none
 
 ! intent in variables
@@ -89,13 +89,11 @@ integer, parameter ::                                                          &
    transposed = 1
            ! symbols for the mode
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='MYM_SOLVE_SIMEQ_ILUD2'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 tsq_k(1) = qq_tsq_k(1) * r_bbp_tsq_k(1)
 qsq_k(1) = qq_qsq_k(1) * r_bbp_qsq_k(1)
@@ -282,7 +280,7 @@ else if (imode == transposed) then
 
 end if
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 
 end subroutine mym_solve_simeq_ilud2

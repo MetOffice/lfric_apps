@@ -42,8 +42,8 @@ use bl_option_mod, only: l_noice_in_turb
 use gen_phys_inputs_mod, only: l_mr_physics
 use planet_constants_mod, only: r, repsilon, c_virtual, etar, lcrcp, ls, lsrcp
 use water_constants_mod, only: lc, tm
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use qsat_mod, only: qsat, qsat_mix, qsat_wat, qsat_wat_mix
 
 implicit none
@@ -71,8 +71,8 @@ use planet_constants_mod, only: r => r_32b, repsilon => repsilon_32b,          &
      c_virtual => c_virtual_32b, etar => etar_32b, lcrcp => lcrcp_32b,         &
      ls => ls_32b, lsrcp => lsrcp_32b
 use water_constants_mod, only: lc => lc_32b, tm => tm_32b
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use qsat_mod, only: qsat, qsat_mix, qsat_wat, qsat_wat_mix
 
 implicit none

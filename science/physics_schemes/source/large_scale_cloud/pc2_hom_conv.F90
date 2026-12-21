@@ -32,8 +32,8 @@ subroutine pc2_hom_conv(                                                       &
 
 use water_constants_mod,   only: lc
 use planet_constants_mod,  only: lcrcp, r, repsilon
-use yomhook,               only: lhook, dr_hook
-use parkind1,              only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use atm_fields_bounds_mod, only: pdims, tdims
 use cloud_inputs_mod,      only: i_pc2_erosion_method, i_pc2_erosion_numerics, &
      l_fixbug_pc2_qcl_incr,l_fixbug_pc2_mixph, i_pc2_homog_g_method
@@ -230,9 +230,7 @@ real(kind=real_umphys) :: b_term  ! Power relating qcl and cfl increments
 !  (b)  Others.
 integer :: i,j,n ! Loop counters: I,J - horizontal position index
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real   (kind=jprb)            :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='PC2_HOM_CONV'
 
@@ -255,7 +253,7 @@ integer                  :: errorstatus
 
 ! ==Main Block==--------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 do j = tdims%j_start, tdims%j_end
   do i = tdims%i_start, tdims%i_end
@@ -954,7 +952,7 @@ end do  ! j
 
 ! End of the subroutine
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine pc2_hom_conv
 end module pc2_hom_conv_mod

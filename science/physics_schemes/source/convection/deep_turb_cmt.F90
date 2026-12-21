@@ -32,8 +32,8 @@ use tcs_cmt_params_dp, only: a_kcmt_deep, a_wup_deep, b_wup_deep
 
 use planet_constants_mod, only: g
 
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 use deep_turb_grad_stress_mod, only: deep_turb_grad_stress
 use tcs_cb_stress_mod,         only: tcs_cb_stress
@@ -164,16 +164,14 @@ real(kind=real_umphys) ::                                                      &
  ,k_func(nterm,nlev)           & ! k function
  ,fng_func(nterm,nlev)           ! non-gradient function
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='DEEP_TURB_CMT'
 
 
 !-------------------------------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 !-------------------------------------------------------------------------------
 ! Initialise output arrays
@@ -593,7 +591,7 @@ do k=1,ntop_max+1
 end do
 !-------------------------------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 
 !-------------------------------------------------------------------------------
 end subroutine deep_turb_cmt

@@ -56,8 +56,8 @@ use mphys_inputs_mod,     only: l_het_freezing_rain, l_mcr_precfrac,           &
 use um_types,             only: real_lsprec
 
 ! Dr Hook modules
-use yomhook,         only: lhook, dr_hook
-use parkind1,        only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 use lsp_het_freezing_rain_mod,   only: lsp_het_freezing_rain
 use free_tracers_inputs_mod,     only: l_wtrac
@@ -204,14 +204,12 @@ real (kind=real_lsprec) :: tnuc_kelvin
 ! Total increment to qrain (+qgraup) from all ice nucleation processes
 real (kind=real_lsprec) :: dqprec(points)
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='LSP_NUCLEATION'
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 if ( l_mcr_precfrac .and. i_update_precfrac == i_homog_areas ) then
   ! If using prognostic precip fraction, save value of qrain before
@@ -419,7 +417,7 @@ end if  ! ( l_mcr_precfrac .and. i_update_precfrac == i_homog_areas )
 ! precfrac from this process, since it affects the whole rain / graupel
 ! region homogeneously.
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine lsp_nucleation
 end module lsp_nucleation_mod

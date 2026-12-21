@@ -21,8 +21,8 @@ subroutine deep_grad_stress(nconv,nlevs,nlcl,ntop,                             &
                             ! Output
                             uw,vw)
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 use tridiag_mod, only: tridiag
 implicit none
@@ -80,14 +80,12 @@ real(kind=real_umphys) ::                                                      &
  ,ve_tp1(nlevs,nconv)     ! Implicitly updated V wind
 
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='DEEP_GRAD_STRESS'
 !------------------------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 !------------------------------------------------------------------------
 
@@ -151,7 +149,7 @@ do i=1,nterm
   vw(ntop(m)+2,m)=0.0
 end do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 
 return
 end subroutine deep_grad_stress

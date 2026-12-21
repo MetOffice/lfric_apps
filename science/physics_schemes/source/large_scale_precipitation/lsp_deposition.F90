@@ -66,8 +66,8 @@ use mphys_inputs_mod,    only: l_diff_icevt, l_proc_fluxes
 use um_types,             only: real_lsprec
 
 ! Dr Hook Modules
-use yomhook,             only: lhook, dr_hook
-use parkind1,            only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 ! Large scale precipitation modules
 use lsp_moments_mod,     only: lsp_moments
@@ -253,9 +253,7 @@ integer ::                                                                     &
   ix(points)
                         ! Original index
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='LSP_DEPOSITION'
 
@@ -264,7 +262,7 @@ character(len=*), parameter :: RoutineName='LSP_DEPOSITION'
     ! Select appropriate ice parametrization (see c_lspsiz)
     !-----------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! When working in 32-bit, a Cray compiler bug on power breaks PROC
 ! comparability.  Conditionally using NOVECTOR makes this go
@@ -594,7 +592,7 @@ do c = 1, npts
 
 end do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine lsp_deposition
 end module lsp_deposition_mod

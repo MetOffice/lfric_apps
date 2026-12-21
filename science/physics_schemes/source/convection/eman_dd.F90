@@ -26,8 +26,8 @@ subroutine eman_dd(n_dp,kmax_term,nlev,trlev,ntra,kterm,l_tracer               &
 
 use planet_constants_mod, only: r, cp, c_virtual, g
 use water_constants_mod, only: lc, lf
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -155,9 +155,7 @@ real(kind=real_umphys), parameter ::                                           &
 , sigd = 0.05      & ! fractional area covered by unsaturated DD
 , sigs = 0.12        ! fraction of precipitation falling outside cloud
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='EMAN_DD'
 
@@ -168,7 +166,7 @@ character(len=*), parameter :: RoutineName='EMAN_DD'
 ! 1.0 Initialisation of arrays
 !-----------------------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ginv = 1.0/g
 
@@ -619,7 +617,7 @@ end do             ! level
 
 ! ----------------------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine eman_dd
 

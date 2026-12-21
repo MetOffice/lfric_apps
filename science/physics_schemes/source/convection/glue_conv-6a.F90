@@ -120,8 +120,8 @@ use shallow_conv_6a_mod, only: shallow_conv_6a
 use congest_conv_6a_mod, only: congest_conv_6a
 use deep_conv_6a_mod,    only: deep_conv_6a
 use mid_conv_6a_mod,     only: mid_conv_6a
-use yomhook,             only: lhook, dr_hook
-use parkind1,            only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use rad_input_mod,       only: l_cca_dp_prog, l_cca_md_prog,                   &
                                l_cca_sh_prog
 
@@ -1321,11 +1321,9 @@ character(len=errormessagelength) :: cmessage    ! error message
 character (len=*), parameter ::  RoutineName = 'GLUE_CONV_6A'
 
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 !-----------------------------------------------------------------------
 ! Initialise output variables not initialised already
@@ -4332,7 +4330,7 @@ end if
 
     !-----------------------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 
 end subroutine glue_conv_6a

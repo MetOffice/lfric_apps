@@ -96,17 +96,15 @@ contains
 !- ---------------------------------------------------------------------
 subroutine number_droplet_init()
 use conversions_mod, only: pi
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 implicit none
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='NUMBER_DROPLET_INIT'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
   ! Initialize particle volume constants
 particle_volume_nh42so4 =                                                      &
@@ -132,7 +130,7 @@ particle_volume_nitrate =                                                      &
 ! Now volumes are initialised
 nd_init = .true.
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 
 return
 end subroutine number_droplet_init
@@ -156,8 +154,8 @@ subroutine number_droplet(                                                     &
      nitr_acc, nitr_diss, aerosol                                              &
    )
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use mphys_constants_mod, only: ntot_land, ntot_sea, m0_murk, n0_murk
 use lsp_autoc_consts_mod, only: power_murk
 use murk_inputs_mod, only: l_murk_vis
@@ -315,15 +313,13 @@ real(kind=real_umphys) :: n_ccn ( i_start : i_end,                             &
                                   k_start : k_end )
 
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_2
 
 character(len=*), parameter :: RoutineName='NUMBER_DROPLET'
 
 !---------------------------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_2, ModuleName//':'//RoutineName)
 
 ! Note the following call needs to be run by a single thread at a time
 ! to avoid race/deadlock conditions as this routine is sometimes called in
@@ -449,7 +445,7 @@ else  ! l_aerosol_droplet
 
 end if ! l_aerosol_droplet
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_2)
 
 end subroutine number_droplet
 

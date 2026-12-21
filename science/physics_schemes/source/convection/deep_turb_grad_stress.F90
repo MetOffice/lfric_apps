@@ -25,8 +25,8 @@ subroutine deep_turb_grad_stress(n_dp, nlev, max_cldlev                        &
   ! output arguements
      ,                       uw_cld,vw_cld)
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 use tridiag_all_mod, only: tridiag_all
 implicit none
@@ -103,14 +103,12 @@ real(kind=real_umphys) ::                                                      &
 integer ::                                                                     &
   max_cldlev1          ! max cloud levels plus 1
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='DEEP_TURB_GRAD_STRESS'
 
 !-----------------------------------------------------------------------
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 !-----------------------------------------------------------------------
 ! Calculate the eddy viscosity profile
 
@@ -212,7 +210,7 @@ do k=1,max_cldlev1
 end do
 
 !-----------------------------------------------------------------------
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 !-----------------------------------------------------------------------
 return
 end subroutine deep_turb_grad_stress

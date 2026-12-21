@@ -115,8 +115,8 @@ use tuning_segments_mod,   only: l_autotune_segments, precip_segment_size
 
 
    ! Dr Hook modules
-use yomhook,               only: lhook, dr_hook
-use parkind1,              only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
    ! Large scale precipitation modules
 use ls_ppnc_mod,           only: ls_ppnc
@@ -501,15 +501,13 @@ type(array_dims) :: qdims
 
 !  Variables for Dr Hook:
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='LS_PPN'
 
 
 !-----------------------------------------------------------------------
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 !Set up automatic segment tuning
 
@@ -936,7 +934,7 @@ end do ! tdims%i
 !If autotuning is active, decide what to do with the
 !segment size and report the current status.
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine ls_ppn
 

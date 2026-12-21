@@ -11,8 +11,8 @@
 module tcs_class_interface
 
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use ereport_mod, only: ereport
 use um_types, only: real_umphys
 
@@ -86,11 +86,9 @@ integer :: ErrorStatus ! Return code:
 ! +ve = Fatal Error
 ! -ve = Warning
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 if (present(n_xx)) var%n_xx => n_xx
 if (present(ntra)) var%ntra => ntra
 if (.not. (associated(var%n_xx) .and. associated(var%ntra))) then
@@ -136,7 +134,7 @@ if (l_init) then
   var%rho         =real(initval)
   var%tracer      =real(initval)
 end if
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 
 end subroutine allocate_interface_input
@@ -149,13 +147,11 @@ subroutine deallocate_interface_input(var)
 implicit none
 type(interface_input) :: var
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_2
 
 character(len=*), parameter :: RoutineName='DEALLOCATE_INTERFACE_INPUT'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_2, ModuleName//':'//RoutineName)
 nullify(var%n_xx)
 nullify(var%ntra)
 !    nullify(var%levels)
@@ -173,7 +169,7 @@ deallocate(var%qse)
 deallocate(var%q_mix)
 deallocate(var%theta)
 deallocate(var%levels)
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_2)
 return
 
 end subroutine deallocate_interface_input
@@ -201,14 +197,12 @@ real(kind=real_umphys), intent(in) :: tracer(:,:,:)
 
 integer :: i
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_3
 
 character(len=*), parameter :: RoutineName='ASSIGN_INTERFACE_INPUT'
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_3, ModuleName//':'//RoutineName)
 do i=1,var%n_xx
   var%levels(i)      = levels(i)
   var%theta(i)       = theta(i,levels(i))
@@ -225,7 +219,7 @@ do i=1,var%n_xx
   ! levels go up to levels(i) - c.f. also assign_cloud_input
   var%tracer(i,:)    = tracer(i,levels(i),:)
 end do
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_3)
 return
 
 end subroutine assign_interface_input

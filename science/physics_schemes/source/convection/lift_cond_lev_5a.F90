@@ -30,8 +30,8 @@ use qsat_mod, only: qsat, qsat_mix
 
 use gen_phys_inputs_mod, only: l_mr_physics
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -87,13 +87,11 @@ real(kind=r_bl) ::                                                             &
   factor                 & ! factor used in interpolation
  ,vap_press                ! vapour pressure
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='LIFT_COND_LEV'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 !-------------------------------------------------------------------------------
 ! Calculate temperature and pressure of lifting condensation level
@@ -218,7 +216,7 @@ end do
 !$OMP end PARALLEL do
 
 !-------------------------------------------------------------------------------
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine lift_cond_lev
 end module lift_cond_lev_mod

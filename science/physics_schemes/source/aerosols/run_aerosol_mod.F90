@@ -24,8 +24,8 @@ module run_aerosol_mod
 !
 use missing_data_mod,      only: imdi
 use ereport_mod,           only: ereport
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use errormessagelength_mod, only: errormessagelength
 
 implicit none
@@ -213,8 +213,6 @@ namelist/RUN_Aerosol/                                                          &
   l_ocff_lbc, l_nitr_lbc, l_bmass_hilem_variable
 
 ! DrHook-related parameters
-integer(kind=jpim), parameter, private :: zhook_in  = 0
-integer(kind=jpim), parameter, private :: zhook_out = 1
 
 character(len=*), parameter, private :: ModuleName='RUN_AEROSOL_MOD'
 
@@ -253,10 +251,10 @@ character (len=errormessagelength)           :: cmessage
 character (len=*), parameter  :: RoutineName = 'RUN_AEROSOL_CHECK'
 integer :: icode
 logical :: l_ukca_chem
-real(kind=jprb) :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 !
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! Check there is a valid UKCA scheme active
 !
@@ -718,7 +716,7 @@ if (.not. l_ocff) then
   l_use_ocff_indirect = .false.
 end if
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 
 return
 
@@ -728,11 +726,11 @@ subroutine print_nlist_run_aerosol()
 use umPrintMgr, only: umPrint
 implicit none
 character(len=50000) :: lineBuffer
-real(kind=jprb) :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_2
 
 character(len=*), parameter :: RoutineName='PRINT_NLIST_RUN_AEROSOL'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_2, ModuleName//':'//RoutineName)
 
 call umPrint('Contents of namelist run_aerosol',                               &
     src='run_aerosol_mod')
@@ -851,7 +849,7 @@ call umPrint(lineBuffer,src='run_aerosol_mod')
 call umPrint('- - - - - - end of namelist - - - - - -',                        &
     src='run_aerosol_mod')
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_2)
 
 end subroutine print_nlist_run_aerosol
 

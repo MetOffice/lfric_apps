@@ -48,8 +48,8 @@ use visbty_constants_mod, only: m0, aero0, n0, power, radius0, a0, b0,         &
                                 visfactor, recipvisair, fourthirds
 use conversions_mod, only: pi
 use water_constants_mod, only: rho_water
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -101,15 +101,13 @@ real(kind=real_umphys) ::                                                      &
                        !   the standard aerosol mass mixing ratio
   n                !  Number density of aerosol particles (/m3)
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='VISTOQT'
 
 ! *
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
   !---------------------------------------------------------------------
   !  1.  Calculate the ratio of the aerosol mass mixing ratio to the
   !      standard mass mixing ratio, m_over_m0, and the aerosol number
@@ -252,7 +250,7 @@ do point = 1, npoints
 
 end do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine vistoqt
 end module vistoqt_mod

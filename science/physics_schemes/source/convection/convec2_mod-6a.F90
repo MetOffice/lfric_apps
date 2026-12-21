@@ -99,8 +99,8 @@ use planet_constants_mod, only: c_virtual, r
 use ukca_option_mod,     only: l_ukca, l_ukca_plume_scav
 use ukca_scavenging_mod, only: ukca_plume_scav
 
-use yomhook,         only: lhook, dr_hook
-use parkind1,        only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use parcel_6a_mod,   only: parcel_6a
 use calc_w_eqn_mod,  only: calc_w_eqn
 use environ_6a_mod,  only: environ_6a
@@ -468,14 +468,12 @@ real(kind=real_umphys) :: qclpkp1_c(ni)
 real(kind=real_umphys) :: prekp1_c(ni)
 real(kind=real_umphys) :: flxkp1_c(ni)
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='CONVEC2_6A'
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! ----------------------------------------------------------------------
 !  Complete lifting parcel to layer k+1.
@@ -671,7 +669,7 @@ if (flg_w_eqn) then
                   , w2p_k, w2p_kp1, idx, ni )
 end if
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 
 return
 end subroutine convec2_6a

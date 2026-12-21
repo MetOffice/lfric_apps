@@ -35,8 +35,8 @@ use wtrac_conv_store_mod,    only: conv_old_wtrac_type,                        &
                                    wtrac_dealloc_conv_store1
 use wtrac_all_phase_chg_mod, only: wtrac_all_phase_chg
 
-use parkind1,       only: jprb, jpim
-use yomhook,        only: lhook, dr_hook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -93,14 +93,12 @@ real(kind=real_umphys) :: prekp1_wtrac(ni,n_wtrac)
                                      ! Water tracer precip from parcel as it
                                      ! rises from layer k to k+1 (kg/m**2/s)
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='CLOUD_W_WTRAC'
 
 ! End of header
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! Set up compressed working arrays for water tracer k+1 values and initialise
 ! water tracer precip to zero
@@ -162,7 +160,7 @@ end do
 ! Deallocate temporary arrays
 call wtrac_dealloc_conv_store1(wtrac_conv_old)
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine cloud_w_wtrac
 

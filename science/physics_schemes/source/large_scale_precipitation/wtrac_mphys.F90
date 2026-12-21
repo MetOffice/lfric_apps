@@ -109,8 +109,8 @@ use mphys_inputs_mod,        only: l_mcr_qrain
 use free_tracers_inputs_mod, only: n_wtrac
 use water_tracers_mod,       only: wtrac_type
 
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -123,14 +123,12 @@ type(mp_wtrac_type), intent(in out) :: wtrac_mp(n_wtrac)
 ! Local variables
 integer :: i,j,k,i_wt            ! Loop counters
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='MPHYS_INIT_WTRAC'
 
 ! End of header
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! Allocate arrays
 do i_wt = 1, n_wtrac
@@ -176,7 +174,7 @@ do i_wt = 1, n_wtrac
 end do
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine mphys_init_wtrac
 
@@ -194,8 +192,8 @@ use water_tracers_mod,       only: wtrac_type
 use wtrac_atm_step_mod,      only: atm_step_wtrac_type
 use free_tracers_inputs_mod, only: n_wtrac
 
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -207,14 +205,12 @@ type(atm_step_wtrac_type), intent(in out) :: wtrac_as(n_wtrac)
 ! Local variables
 integer :: i,j,k,i_wt            ! Loop counters
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_2
 
 character(len=*), parameter :: RoutineName='WTRAC_MPHYS_UPDATE_INC'
 
 ! End of header
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_2, ModuleName//':'//RoutineName)
 
 ! Update increments for water tracers
 
@@ -244,7 +240,7 @@ do i_wt = 1, n_wtrac
 !$OMP end PARALLEL do
 end do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_2)
 return
 end subroutine wtrac_mphys_update_inc
 
@@ -259,8 +255,8 @@ subroutine wtrac_mphys_dealloc(wtrac_mp)
 
 use free_tracers_inputs_mod, only: n_wtrac
 
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -270,14 +266,12 @@ type(mp_wtrac_type), intent(in out) :: wtrac_mp(n_wtrac)
 ! Local variable
 integer :: i_wt            ! Loop counter
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_3
 
 character(len=*), parameter :: RoutineName='WTRAC_MPHYS_DEALLOC'
 
 ! End of header
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_3, ModuleName//':'//RoutineName)
 
 ! Dellocate arrays
 do i_wt = 1, n_wtrac
@@ -290,7 +284,7 @@ do i_wt = 1, n_wtrac
   deallocate(wtrac_mp(i_wt)%q)
 end do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_3)
 return
 end subroutine wtrac_mphys_dealloc
 
@@ -307,8 +301,8 @@ use lsprec_mod,              only: zero
 use mphys_inputs_mod,        only: l_mcr_qrain
 use free_tracers_inputs_mod, only: n_wtrac
 
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -327,14 +321,12 @@ type(mp_cpr_wtrac_type), intent(in out) :: wtrac_mp_cpr(n_wtrac)
 ! Local variables
 integer :: i,ii,ij,i_wt            ! Loop counters
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_4
 
 character(len=*), parameter :: RoutineName='LS_PPNC_GATHER_WTRAC'
 
 ! End of header
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_4, ModuleName//':'//RoutineName)
 
 ! Allocate arrays
 do i_wt = 1, n_wtrac
@@ -376,7 +368,7 @@ do i=1, ip
   end do
 end do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_4)
 return
 end subroutine ls_ppnc_gather_wtrac
 
@@ -392,8 +384,8 @@ use atm_fields_bounds_mod,   only: tdims
 use mphys_inputs_mod,        only: l_mcr_qrain
 use free_tracers_inputs_mod, only: n_wtrac
 
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -411,14 +403,12 @@ type(mp_cpr_wtrac_type), intent(in out) :: wtrac_mp_cpr(n_wtrac)
 ! Local variables
 integer :: i,ii,ij,i_wt            ! Loop counters
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_5
 
 character(len=*), parameter :: RoutineName='LS_PPNC_SCATTER_WTRAC'
 
 ! End of header
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_5, ModuleName//':'//RoutineName)
 
 do i=1, ip
 
@@ -459,7 +449,7 @@ do i_wt = 1, n_wtrac
 end do
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_5)
 return
 end subroutine ls_ppnc_scatter_wtrac
 

@@ -82,8 +82,8 @@ use cloud_inputs_mod, only: forced_cu
 use column_rh_mod, only:                                                       &
     calc_column_rh
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 ! subroutines
 use cumulus_test_mod, only: cumulus_test
@@ -424,9 +424,7 @@ character (len=errormessagelength) :: cmessage        ! error message
 real(kind=r_bl) :: zcld                  ! Depth of cloud layer
 logical :: Ttest              ! Test on temperature at top of cloud layer
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 !-----------------------------------------------------------------------
 ! Mixing ratio, r,  versus specific humidity, q
@@ -456,7 +454,7 @@ real(kind=jprb)               :: zhook_handle
 !  Set MBL, "maximum number of boundary levels" for the purposes of
 !  boundary layer height calculation.
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 mbl = bl_levels - 1
 
@@ -2080,7 +2078,7 @@ end if
 !-----------------------------------------------------------------------
 !-----------------------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine conv_diag_comp_6a
 

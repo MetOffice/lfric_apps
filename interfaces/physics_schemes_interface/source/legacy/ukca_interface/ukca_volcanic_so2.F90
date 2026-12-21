@@ -54,8 +54,8 @@ use conversions_mod,      only: pi_over_180, rsec_per_day, pi
 use model_time_mod,       only: i_day_number, i_hour, i_minute, i_second
 use ereport_mod,          only: ereport
 use errormessagelength_mod, only: errormessagelength
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 use file_manager,        only: assign_file_unit, release_file_unit
 use filenamelength_mod,  only: filenamelength
@@ -142,13 +142,11 @@ character(len=errormessagelength)   :: cmessage      ! Error return message
 
 integer :: nrows = 0
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='UKCA_VOLCANIC_SO2'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! Functionality is not currently implemented in LFRic.
 errcode = 1
@@ -365,7 +363,7 @@ end do
 if (allocated(true_latitude)) deallocate(true_latitude)
 if (allocated(true_longitude)) deallocate(true_longitude)
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine ukca_volcanic_so2
 end module ukca_volcanic_so2_mod

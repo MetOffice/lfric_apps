@@ -32,8 +32,8 @@ use planet_constants_mod, only: g
 use cv_param_mod, only:                                                        &
     ddptef
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 use chg_phse_mod, only: chg_phse
 use ddraught_6a_mod, only: ddraught_6a
@@ -240,9 +240,7 @@ type(conv_dd2_wtrac_type) :: wtrac_dd2(n_wtrac)
 type(conv_old_wtrac_type) :: wtrac_conv_old
                             ! Store of water values prior to phase change
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='DOWND_6A'
 
@@ -251,7 +249,7 @@ character(len=*), parameter :: RoutineName='DOWND_6A'
 !   Update precipitation and calculate mask for where precipitation
 !   is liquid.
 !-----------------------------------------------------------------------
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 do i=1,npnts
   b_dd_end(i) = .false.
@@ -668,7 +666,7 @@ if (k == 2 .and. l_wtrac_conv) then
   end do
 end if ! l_wtrac_conv and k==2
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 
 return
 end subroutine downd_6a

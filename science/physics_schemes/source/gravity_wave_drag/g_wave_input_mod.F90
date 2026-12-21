@@ -17,8 +17,8 @@ module g_wave_input_mod
 !   This code is written to UMDP3 v8 programming standards.
 
 use missing_data_mod, only: rmdi,imdi
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use errormessagelength_mod, only: errormessagelength
 use ereport_mod, only: ereport
 
@@ -129,8 +129,6 @@ namelist/run_gwd/i_gwd_vn                                                      &
                  i_moist
 
 !DrHook-related parameters
-integer(kind=jpim), parameter, private :: zhook_in  = 0
-integer(kind=jpim), parameter, private :: zhook_out = 1
 
 character(len=*), parameter, private :: ModuleName='G_WAVE_INPUT_MOD'
 
@@ -138,11 +136,11 @@ contains
 subroutine print_nlist_run_gwd()
 use umPrintMgr, only: umPrint,ummessage,PrNorm
 implicit none
-real(kind=jprb) :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='PRINT_NLIST_RUN_GWD'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 call umPrint('Contents of namelist run_gwd',                                   &
     src='g_wave_input_mod')
@@ -191,7 +189,7 @@ call umPrint(ummessage,level=PrNorm,src='g_wave_input_mod')
 call umPrint('- - - - - - end of namelist - - - - - -',                        &
     src='g_wave_input_mod')
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 
 end subroutine print_nlist_run_gwd
 

@@ -33,8 +33,8 @@ use mym_option_mod, only: bdy_tke, tke_levels, l_local_above_tkelvs,           &
       wb_ng_max, my_lowest_pd_surf, l_my_prod_adj,                             &
       my_z_limit_elb, l_print_max_tke, tke_cm_mx, tke_cm_fa, tke_dlen,         &
       l_3dtke
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use errormessagelength_mod, only: errormessagelength
 use chk_opts_mod, only: chk_var, def_src
 
@@ -543,8 +543,6 @@ namelist/run_bl/ i_bl_vn, sbl_op, cbl_op, cbl_mix_fac_nml,                     &
     near_neut_z_on_l, blend_height_opt, h_blend_fix, ng_stress
 
 !DrHook-related parameters
-integer(kind=jpim), parameter, private :: zhook_in  = 0
-integer(kind=jpim), parameter, private :: zhook_out = 1
 
 character(len=*), parameter, private :: ModuleName='BL_OPTION_MOD'
 
@@ -553,11 +551,11 @@ subroutine print_nlist_run_bl()
 use umPrintMgr, only: umPrint
 implicit none
 character(len=50000) :: lineBuffer
-real(kind=jprb)      :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='PRINT_NLIST_RUN_BL'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 call umPrint('Contents of namelist run_bl',                                    &
     src='bl_option_mod')
@@ -705,7 +703,7 @@ call umPrint(lineBuffer,src='bl_option_mod')
 call umPrint('- - - - - - end of namelist - - - - - -',                        &
     src='bl_option_mod')
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 
 end subroutine print_nlist_run_bl
 

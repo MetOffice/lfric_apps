@@ -50,18 +50,16 @@ subroutine leonard_incs_alloc()
 use atm_fields_bounds_mod, only: udims, vdims, wdims, tdims
 use nlsizes_namelist_mod,  only: bl_levels
 
-use parkind1, only: jpim, jprb       !DrHook
-use yomhook,  only: lhook, dr_hook   !DrHook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='LEONARD_INCS_ALLOC'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 if (.not. allocated (u_inc_leonard) ) then
   allocate( u_inc_leonard      ( udims%i_start:udims%i_end,                    &
@@ -88,7 +86,7 @@ if (.not. allocated (qw_inc_leonard) ) then
                                  tdims%j_start:tdims%j_end, bl_levels ) )
 end if
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 
 end subroutine leonard_incs_alloc

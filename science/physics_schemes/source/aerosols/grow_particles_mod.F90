@@ -73,8 +73,8 @@ use rad_pcf,     only: ip_accum_sulphate, ip_aitken_sulphate,                  &
   ip_fresh_soot,  ip_aged_soot,  ip_biomass_1,     ip_biomass_2,               &
   ip_ocff_fresh,  ip_ocff_aged,  ip_seasalt_film,  ip_seasalt_jet,             &
   ip_biogenic,    ip_nitrate
-use yomhook,                only: lhook, dr_hook
-use parkind1,               only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use ereport_mod,            only: ereport
 use errormessagelength_mod, only: errormessagelength
 
@@ -197,15 +197,13 @@ real(kind=real_umphys) :: biogenic_gf(nhum) =   [ 1.00000, 1.00055, 1.00113,   &
                                  1.05409, 1.06959, 1.09195,                    &
                                  1.12896, 1.21524, 1.69764 ]
 
-integer (kind=jpim), parameter :: zhook_in  = 0
-integer (kind=jpim), parameter :: zhook_out = 1
-real    (kind=jprb)            :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='GROW_PARTICLES'
 
 ! End of header
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName, zhook_in, zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 ! Initialise error flag
 ierr = 0
@@ -437,7 +435,7 @@ if (ierr > 0) then
   call ereport ('GROW_PARTICLES', ierr, cmessage)
 end if
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName, zhook_out, zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 
 return
 
@@ -464,14 +462,12 @@ real(kind=real_umphys) :: phi           ! Fitzgerald's phi parameter
 integer                            :: ierr      ! error flag
 character (len=errormessagelength) :: cmessage  ! error message
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_2
 
 character(len=*), parameter :: RoutineName='AFUNC'
 
 !
-if (lhook) call dr_hook(ModuleName//':'//RoutineName, zhook_in, zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_2, ModuleName//':'//RoutineName)
 
 ! According to Eq. 10 of Fitzgerald the calculations below are
 ! valid for ammonium sulphate.
@@ -504,7 +500,7 @@ else if ( ( aerosol_type  /=  ip_accum_sulphate )  .and.                       &
   call ereport ('GROW_PARTICLES:AFUNC', ierr, cmessage)
 end if
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName, zhook_out, zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_2)
 
 return
 
@@ -523,18 +519,16 @@ implicit none
 real(kind=real_umphys), intent(in) :: h  ! relative humidity (0-0.995)
 
 ! Local variables
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_3
 
 character(len=*), parameter :: RoutineName='BFUNC'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName, zhook_in, zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_3, ModuleName//':'//RoutineName)
 
 ! Calculation of beta following Eq. 9 of Fitzgerald.
 bfunc = exp ( 7.7e-4 * h / (1.009 - h) )
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName, zhook_out, zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_3)
 
 return
 

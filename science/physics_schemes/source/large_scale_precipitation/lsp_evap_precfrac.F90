@@ -29,8 +29,8 @@ use mphys_inputs_mod,    only: i_update_precfrac,                              &
                                i_homog_areas, i_sg_correl
 
 ! Dr Hook Modules
-use yomhook,             only: lhook, dr_hook
-use parkind1,            only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -74,14 +74,12 @@ real(kind=real_lsprec) :: frac
 ! Loop counters
 integer :: i, c
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='LSP_EVAP_PRECFRAC'
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 
 if ( i_update_precfrac == i_homog_areas ) then
@@ -151,7 +149,7 @@ else if ( i_update_precfrac == i_sg_correl ) then
 end if  ! ( i_update_precfrac )
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 
 return
 end subroutine lsp_evap_precfrac

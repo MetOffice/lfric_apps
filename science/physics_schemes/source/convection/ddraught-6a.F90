@@ -48,8 +48,8 @@ use water_constants_mod, only: tm
 use cv_run_mod, only: pr_melt_frz_opt
 use cv_param_mod, only: pr_melt_tdep, pr_melt_frz_tdep
 
-use yomhook, only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 use crs_frzl_mod, only: crs_frzl
 use dd_env_6a_mod, only: dd_env_6a
@@ -211,15 +211,13 @@ real(kind=real_umphys) ::                                                      &
  ,dnom                  & ! (1+ekm14)*(1+ekm34)
  ,rdnom                   ! 1/dnom
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='DDRAUGHT_6A'
 
 !-----------------------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 !-----------------------------------------------------------------------
 ! Calculate mask for those points in downdraught where precipitation
@@ -492,7 +490,7 @@ deallocate(qdd_km1_wtrac)
 
 !-----------------------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 
 end subroutine ddraught_6a

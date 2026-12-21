@@ -48,8 +48,8 @@ subroutine mym_level2(                                                         &
 use atm_fields_bounds_mod, only: tdims
 use mym_const_mod, only: ri1, ri2, ri3, ri4, rfc, rf1, rf2, shc, smc
 use mym_option_mod, only: tke_levels
-use parkind1, only: jprb, jpim
-use yomhook, only: lhook, dr_hook
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 implicit none
 
 ! Intent IN Variables
@@ -103,13 +103,11 @@ real(kind=r_bl), parameter ::                                           &
                  ! even though Ri exceeds the critical Richardson number
                  ! in single precision.
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='MYM_LEVEL2'
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 do k = 2, tke_levels
   do j = tdims%j_start, tdims%j_end
@@ -137,7 +135,7 @@ do j = tdims%j_start, tdims%j_end
   end do
 end do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 
 end subroutine mym_level2

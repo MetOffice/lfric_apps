@@ -87,8 +87,8 @@ use atm_fields_bounds_mod,   only: tdims, pdims, tdims_l
 use free_tracers_inputs_mod, only: l_wtrac, n_wtrac
 use jules_sea_seaice_mod,    only: nice_use
 
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -100,14 +100,12 @@ integer, intent(in) :: bl_levels   ! Max no. of "boundary" levels
 
 integer :: i_wt    ! Loop counter
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='WTRAC_ALLOC_BL'
 
 ! End of header
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 allocate(wtrac_bl(n_wtrac))
 
@@ -139,7 +137,7 @@ else
   end do
 end if
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out, zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 
 return
 end subroutine wtrac_alloc_bl
@@ -157,21 +155,19 @@ subroutine wtrac_dealloc_bl()
 
 use free_tracers_inputs_mod, only: n_wtrac
 
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
 integer :: i_wt    ! Loop counter
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_2
 
 character(len=*), parameter :: RoutineName='WTRAC_DEALLOC_BL'
 
 ! End of header
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_2, ModuleName//':'//RoutineName)
 
 do i_wt = 1, n_wtrac
 
@@ -185,7 +181,7 @@ end do
 
 deallocate(wtrac_bl)
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out, zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_2)
 
 return
 end subroutine wtrac_dealloc_bl
@@ -204,8 +200,8 @@ subroutine wtrac_alloc_bl_exp(bl_levels)
 use atm_fields_bounds_mod,   only: pdims
 use free_tracers_inputs_mod, only: l_wtrac, n_wtrac
 
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -213,14 +209,12 @@ integer, intent(in) :: bl_levels     ! Max no. of "boundary" levels
 
 integer :: i_wt       ! Loop counter
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_3
 
 character(len=*), parameter :: RoutineName='WTRAC_ALLOC_BL_EXP'
 
 ! End of header
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_3, ModuleName//':'//RoutineName)
 
 if (l_wtrac) then
   do i_wt = 1, n_wtrac
@@ -244,7 +238,7 @@ else
 
 end if
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out, zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_3)
 
 return
 end subroutine wtrac_alloc_bl_exp
@@ -262,21 +256,19 @@ subroutine wtrac_dealloc_bl_exp()
 
 use free_tracers_inputs_mod, only: n_wtrac
 
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
 integer :: i_wt    ! Loop counter
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_4
 
 character(len=*), parameter :: RoutineName='WTRAC_DEALLOC_BL_EXP'
 
 ! End of header
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_4, ModuleName//':'//RoutineName)
 
 do i_wt = 1, n_wtrac
   deallocate(wtrac_bl(i_wt)%totqf_zhsc)
@@ -286,7 +278,7 @@ do i_wt = 1, n_wtrac
   deallocate(wtrac_bl(i_wt)%grad_q_adj)
 end do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out, zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_4)
 
 return
 end subroutine wtrac_dealloc_bl_exp
@@ -305,8 +297,8 @@ subroutine wtrac_alloc_bl_imp(bl_levels)
 use atm_fields_bounds_mod,   only: tdims
 use free_tracers_inputs_mod, only: n_wtrac
 
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
@@ -314,14 +306,12 @@ integer, intent(in) :: bl_levels     ! Max no. of "boundary" levels
 
 integer :: i_wt    ! Loop counter
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_5
 
 character(len=*), parameter :: RoutineName='WTRAC_ALLOC_BL_IMP'
 
 ! End of header
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_5, ModuleName//':'//RoutineName)
 
 if (l_wtrac_bl) then
   do i_wt = 1, n_wtrac
@@ -362,7 +352,7 @@ else
 end if
 
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out, zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_5)
 
 return
 end subroutine wtrac_alloc_bl_imp
@@ -380,21 +370,19 @@ subroutine wtrac_dealloc_bl_imp()
 
 use free_tracers_inputs_mod, only: n_wtrac
 
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
 integer :: i_wt    ! Loop counter
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_6
 
 character(len=*), parameter :: RoutineName='WTRAC_DEALLOC_BL_IMP'
 
 ! End of header
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_6, ModuleName//':'//RoutineName)
 
 do i_wt = 1, n_wtrac
 
@@ -408,7 +396,7 @@ do i_wt = 1, n_wtrac
 
 end do
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out, zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_6)
 
 return
 end subroutine wtrac_dealloc_bl_imp

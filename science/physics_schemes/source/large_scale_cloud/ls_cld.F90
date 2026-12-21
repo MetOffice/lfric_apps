@@ -33,8 +33,8 @@ subroutine ls_cld(                                                             &
 use cv_run_mod,            only: l_param_conv
 use vectlib_mod,           only: powr_v
 use conversions_mod,       only: pi
-use yomhook,               only: lhook, dr_hook
-use parkind1,              only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 use atm_fields_bounds_mod, only: pdims, tdims
 use cloud_inputs_mod,      only: cloud_fraction_method,                        &
  ice_fraction_method, i_eacf, overlap_ice_liquid, ctt_weight,                  &
@@ -224,9 +224,7 @@ integer            :: jj             !Block index
 integer            :: jblock
 
 
-integer(kind=jpim), parameter :: zhook_in  = 0
-integer(kind=jpim), parameter :: zhook_out = 1
-real(kind=jprb)               :: zhook_handle
+INTEGER(KIND=vik) :: vnr_handle_1
 
 character(len=*), parameter :: RoutineName='LS_CLD'
 
@@ -252,7 +250,7 @@ end if
 ! Loop round levels to be processed.
 ! ----------------------------------------------------------------------
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+IF (lprof_physics) CALL vernier_start(vnr_handle_1, ModuleName//':'//RoutineName)
 
 if (ice_fraction_method == min_liq_overlap) then
   allocate(cfl_max(tdims%i_start:tdims%i_end,tdims%j_start:tdims%j_end,levels))
@@ -679,7 +677,7 @@ end do ! Levels_do
 
 deallocate(cfl_max)
 
-if (lhook) call dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
+IF (lprof_physics) CALL vernier_stop(vnr_handle_1)
 return
 end subroutine ls_cld
 end module ls_cld_mod

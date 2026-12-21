@@ -10,8 +10,8 @@ use um_types,                only: real_64, real_32
 use wtrac_calc_ratio_mod,    only: wtrac_calc_ratio_fn
 use wtrac_move_phase_mod,    only: wtrac_move_phase
 
-use yomhook,  only: lhook, dr_hook
-use parkind1, only: jprb, jpim
+USE vernier_mod, ONLY: vernier_start, vernier_stop, vik
+USE vernier_timing_mod, ONLY: lprof_physics
 
 implicit none
 
