@@ -18,20 +18,22 @@
 {% set cascade_build_setup_ifx = 'export FC=mpif90 FPP="cpp -P -x f95-cpp-input -undef" CXX=icpx LDMPI=mpif90 VERBOSE=1 PSYCLONE_TRANSFORMATION=minimum ; '~
                                  'export PSYCLONE_CONFIG=$(spack location -i py-psyclone@3.3.1 /xh3il7h)/share/psyclone/psyclone.cfg ; '~
                                  'export YAXT_ROOT=$(spack location -i yaxt@0.11.5.1 %intel@2021.10.0 /n4z2cmm) ; '~
-                                 'export XIOS_ROOT=$(spack location -i xios@2701 %intel@2021.10.0 /prrp5ie) ; '~
+                                 'export XIOS_ROOT=$(spack location -i xios@3.0.7.2 %oneapi@2025.3.2 /hxoor3x) ; '~
                                  'export OASIS_ROOT=$(spack location -i oasis@3-mct5.0 %intel@2021.10.0 /awot3pa) ; '~
                                  'export NETCDF_FORTRAN_ROOT=$(spack location -i netcdf-fortran@4.6.1 %intel@2021.10.0 /nz665uw) ; '~
                                  'export NETCDF_C_ROOT=$(spack location -i netcdf-c@4.9.2 %intel@2021.10.0 /iqzbdoi) ; '~
                                  'export SHUMLIB_ROOT=$(spack location -i shumlib@um13.0 %intel@2021.10.0) ; '~
                                  'export INTEL_FORTRAN_ROOT=$(spack location -i intel-oneapi-compilers@2025.3.2 /qw6qnl6) ; '~
+                                 'export VERNIER_ROOT=$(spack location -i vernier@0.5.0 /caazuxl); '~
                                  'export PFUNIT=$(spack location -i pfunit@4.15.0 /67sdpsn)/PFUNIT-4.15 ; '~
-                                 'export FFLAGS="-I$NETCDF_FORTRAN_ROOT/include -I$YAXT_ROOT/include -I$XIOS_ROOT/include '~
+                                 'export FFLAGS="-I$NETCDF_FORTRAN_ROOT/include -I$YAXT_ROOT/include -I$XIOS_ROOT/include -I$VERNIER_ROOT/include '~
                                  '               -I$SHUMLIB_ROOT/include -I$PFUNIT/include -I$OASIS_ROOT/include -march=core-avx2" ; '~
                                  'export LDFLAGS="-L$XIOS_ROOT/lib -L$YAXT_ROOT/lib -Wl,-rpath=$YAXT_ROOT/lib '~
                                  '                -L$NETCDF_FORTRAN_ROOT/lib -Wl,-rpath=$NETCDF_FORTRAN_ROOT/lib '~
                                  '                -L$NETCDF_C_ROOT/lib -Wl,-rpath=$NETCDF_C_ROOT/lib '~
                                  '                -L$SHUMLIB_ROOT/lib -Wl,-rpath=$SHUMLIB_ROOT/lib '~
                                  '                -L$OASIS_ROOT/lib -Wl,-rpath=$OASIS_ROOT/lib '~
+                                 '                -L$VERNIER_ROOT/lib64 -Wl,-rpath=$VERNIER_ROOT/lib64 '~
                                  '                -shared-intel -lirng" ; ' %}
 
 {% set cascade_run_ifx = '. /esi/project/niwa00001/spack/share/spack/setup-env.sh ; '~
@@ -105,9 +107,12 @@
     [[CASCADE_SCRIPTS]]
         inherit = CASCADE_BG
         pre-script = """
+                     . /esi/project/niwa00001/spack/share/spack/setup-env.sh
+                     PYVERNIER_ROOT=$(spack location -i py_vernier_tools@0.5.0 /qqouwlk)
                      . /opt/niwa/profile/conda_24.11.3_2025.05.1.sh
                      conda activate /esi/project/niwa00001/rose-stem-env
-                     export PYTHONPATH=/esi/project/niwa00001/rose-stem-env/lib/python3.13/site-packages
+                     export PATH=${PATH}:${PYVERNIER_ROOT}/bin
+                     export PYTHONPATH=${CONDA_PREFIX}/lib/python3.13/site-packages:${PYVERNIER_ROOT}/lib/python3.11/site-packages
                      """
 
     [[CASCADE_TECH]]
