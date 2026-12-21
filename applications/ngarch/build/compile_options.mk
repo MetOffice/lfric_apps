@@ -17,6 +17,12 @@ casim/%.o science/%.mod: private FFLAGS_EXTRA = $(FFLAGS_UM_PHYSICS)
 ukca/%.o science/%.mod: private FFLAGS_EXTRA = $(FFLAGS_UM_PHYSICS)
 jules/%.o jules/%.mod: private FFLAGS_EXTRA = $(FFLAGS_UM_PHYSICS)
 socrates/%.o socrates/%.mod: private FFLAGS_EXTRA = $(FFLAGS_UM_PHYSICS)
+
+# Override FFLAGS_UM_PHYSICS for these two socrates directories to avoid a
+# production compiler settings giving bad answers
+socrates/radiance_core/%.o: private FFLAGS_EXTRA =
+socrates/interface_core/%.o: private FFLAGS_EXTRA =
+
 legacy/%.o legacy/%.mod: private FFLAGS_EXTRA = $(FFLAGS_UM_PHYSICS)
 AC_assimilation/%.o AC_assimilation/%.mod: private FFLAGS_EXTRA = $(FFLAGS_UM_PHYSICS)
 aerosols/%.o aerosols/%.mod: private FFLAGS_EXTRA = $(FFLAGS_UM_PHYSICS)
@@ -41,7 +47,3 @@ tracer_advection/%.o tracer_advection/%.mod: private FFLAGS_EXTRA = $(FFLAGS_UM_
 
 $(info Disable warnings-turned-error caused by undeclared external functions - see ifort.mk)
 %lfric_mpi_mod.o %lfric_mpi_mod.mod: private FFLAGS_EXTRA = $(FFLAGS_INTEL_EXTERNALS)
-
-# Override FFLAGS_UM_PHYSICS for socrates modules
-socrates/radiance_core/%.o: private FFLAGS_EXTRA =
-socrates/interface_core/%.o: private FFLAGS_EXTRA =
