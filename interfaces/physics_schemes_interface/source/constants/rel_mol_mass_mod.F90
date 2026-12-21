@@ -19,6 +19,8 @@ module rel_mol_mass_mod
 
   private
 
+  public :: rmm_air, rmm_w
+
   ! The following variables have been hidden as they are not currently
   ! required to build the extracted UM code. They have been left in
   ! in case they are required as more UM code is drawn into the lfric_atm
@@ -26,7 +28,7 @@ module rel_mol_mass_mod
   ! made public.
 
   ! Disabled variables:
-  !   rmm_s, rmm_h2o2, rmm_o3, rmm_air, rmm_w
+  !   rmm_s, rmm_h2o2, rmm_o3
 
   ! Relative Molecular Mass [kg/mole]
   ! Sulphur
@@ -36,8 +38,8 @@ module rel_mol_mass_mod
   ! Ozone
   real(r_um), parameter :: rmm_o3   = real(relative_molecular_mass_o3,   r_um)
   ! Dry Air
-  real(r_um), parameter :: rmm_air  = real(relative_molecular_mass_h2o,  r_um)
+  real(r_um), parameter :: rmm_air  = real(relative_molecular_mass_dry_air, r_um)
   ! Water
-  real(r_um), parameter :: rmm_w    = real(relative_molecular_mass_dry_air, r_um)
+  real(r_um), parameter :: rmm_w    = real(relative_molecular_mass_h2o,  r_um)
 
 end module rel_mol_mass_mod

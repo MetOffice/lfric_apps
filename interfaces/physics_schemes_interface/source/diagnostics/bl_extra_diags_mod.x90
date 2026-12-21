@@ -3,6 +3,9 @@
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
 !-------------------------------------------------------------------------------
+! Some content in this file was generated or refactored with assistance from
+! - Met Office Claude Code via AI Foundry (Opus 5); PR #916
+!-------------------------------------------------------------------------------
 !> @brief Processes extra BL diagnostics
 
 module bl_extra_diags_mod
@@ -109,6 +112,10 @@ contains
     type( field_type ) :: dew_point
     type( field_type ) :: dew_point_ssi
     type( field_type ) :: dew_point_land
+    type( field_type ) :: vera_vis_prob_no_precip
+    type( field_type ) :: vera_vis_prob_with_precip
+    type( field_type ) :: vera_vis_centiles_no_precip
+    type( field_type ) :: vera_vis_centiles_with_precip
 
     ! Logical indicating whether diagnostics are requested
     logical( l_def ) :: thermal_speed_flag
@@ -127,6 +134,11 @@ contains
     logical( l_def ) :: dew_point_flag
     logical( l_def ) :: dew_point_ssi_flag
     logical( l_def ) :: dew_point_land_flag
+    logical( l_def ) :: vera_vis_prob_no_precip_flag
+    logical( l_def ) :: vera_vis_prob_with_precip_flag
+    logical( l_def ) :: vera_vis_centiles_no_precip_flag
+    logical( l_def ) :: vera_vis_centiles_with_precip_flag
+    logical( l_def ) :: any_vera_flag
     logical( l_def ) :: ignore
 
     if ( subroutine_timers ) call timer("bl_extra_diags")
@@ -166,6 +178,19 @@ contains
     dew_point_flag = init_diag(dew_point, 'surface__dew_point')
     dew_point_ssi_flag = init_diag(dew_point_ssi, 'surface__dew_point_ssi')
     dew_point_land_flag = init_diag(dew_point_land, 'surface__dew_point_land')
+    vera_vis_prob_no_precip_flag = &
+      init_diag(vera_vis_prob_no_precip, 'surface__vera_vis_prob_no_precip')
+    vera_vis_prob_with_precip_flag = &
+      init_diag(vera_vis_prob_with_precip, 'surface__vera_vis_prob_with_precip')
+    vera_vis_centiles_no_precip_flag = &
+      init_diag(vera_vis_centiles_no_precip, 'surface__vera_vis_centiles_no_precip')
+    vera_vis_centiles_with_precip_flag = &
+      init_diag(vera_vis_centiles_with_precip, 'surface__vera_vis_centiles_with_precip')
+
+    any_vera_flag = vera_vis_prob_no_precip_flag .or.                          &
+                    vera_vis_prob_with_precip_flag .or.                        &
+                    vera_vis_centiles_no_precip_flag .or.                      &
+                    vera_vis_centiles_with_precip_flag
 
     vis_with_precip_land_flag = init_diag(vis_with_precip_land, 'surface__visibility_with_precip_land')
     vis_with_precip_ssi_flag = init_diag(vis_with_precip_ssi, 'surface__visibility_with_precip_ssi')
@@ -185,7 +210,8 @@ contains
          vis_with_dust_flag .or. vis_with_precip_dust_flag .or.                &
          fog_fraction_flag .or. fog_fraction_ssi_flag .or.                     &
          fog_fraction_land_flag .or. vis_prob_5km_flag .or. dew_point_flag     &
-         .or. dew_point_ssi_flag .or. dew_point_land_flag ) then
+         .or. dew_point_ssi_flag .or. dew_point_land_flag                      &
+         .or. any_vera_flag ) then
 
       ! Calculate various extra diagnostics
       call invoke( bl_extra_diags_kernel_type( rho_in_w3, wetrho_in_w3,        &
@@ -214,7 +240,11 @@ contains
                                                vis_with_precip_land,           &
                                                vis_with_precip_ssi,            &
                                                visibility_with_dust,           &
-                                               visibility_with_precip_dust) )
+                                               visibility_with_precip_dust,    &
+                                               vera_vis_prob_no_precip,        &
+                                               vera_vis_prob_with_precip,      &
+                                               vera_vis_centiles_no_precip,    &
+                                               vera_vis_centiles_with_precip ) )
 
       if (thermal_speed_flag) call thermal_speed%write_field()
       if (wind_gust_flag) call wind_gust%write_field()
@@ -232,6 +262,14 @@ contains
       if (dew_point_flag) call dew_point%write_field()
       if (dew_point_ssi_flag) call dew_point_ssi%write_field()
       if (dew_point_land_flag) call dew_point_land%write_field()
+      if (vera_vis_prob_no_precip_flag) &
+        call vera_vis_prob_no_precip%write_field()
+      if (vera_vis_prob_with_precip_flag) &
+        call vera_vis_prob_with_precip%write_field()
+      if (vera_vis_centiles_no_precip_flag) &
+        call vera_vis_centiles_no_precip%write_field()
+      if (vera_vis_centiles_with_precip_flag) &
+        call vera_vis_centiles_with_precip%write_field()
     end if
 
     if ( subroutine_timers ) call timer("bl_extra_diags")

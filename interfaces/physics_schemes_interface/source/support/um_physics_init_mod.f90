@@ -29,6 +29,7 @@ module um_physics_init_mod
                                         easyaerosol_sw,                        &
                                         easyaerosol_lw,                        &
                                         murk, murk_prognostic,                 &
+                                        murk_visibility,                       &
                                         horiz_d_in => horiz_d,                 &
                                         us_am_in => us_am
 
@@ -626,6 +627,10 @@ contains
     use ukca_option_mod, only: l_ukca, l_ukca_plume_scav, mode_aitsol_cvscav, &
                                l_ukca_aie2, l_ukca_dust
     use ukca_scavenging_mod, only: ukca_mode_scavcoeff
+
+    use vera_kind_mod,      only: vera_wp => vera_real
+    use vera_global_mod,    only: vera_aerosol, vera_flag,                    &
+                                  vera_noise_control, vera_phantom
 
     implicit none
 
@@ -1820,6 +1825,35 @@ contains
 
     ! Check the contents of the microphysics parameters module
     call check_run_precip()
+
+    ! ----------------------------------------------------------------
+    ! UM Vera visibility scheme settings - contained in vera_global_mod
+    ! ----------------------------------------------------------------
+    ! The UM sets these from the run_vera namelist. There is no equivalent
+    ! namelist here, so the settings that differ from the vera_global_mod
+    ! defaults are those of the UM's operational configuration. Vera's
+    ! runtime is proportional to n_noise and to (n_rd*n_b0)**2, so the module
+    ! defaults for n_rd and n_b0 are far too expensive for a per-column
+    ! diagnostic. Vera is only called when its diagnostics are requested.
+    vera_flag%vera_scheme_flag = vera_flag%vera_scheme_flag_on
+
+    ! use the MURK aerosol where it is available, otherwise fall through to
+    ! the background aerosol mass mixing ratio
+    if ( murk_visibility ) then
+      vera_aerosol%aerosol_source = vera_aerosol%aerosol_source_murk
+    else
+      vera_aerosol%aerosol_source = vera_aerosol%aerosol_source_background
+    end if
+
+    ! number of synthetic noise perturbations of the meteorological inputs
+    vera_noise_control%n_noise = 5
+
+    ! size of the phantom aerosol population: n_rd particle sizes by n_b0
+    ! hygroscopicities, spanning the hygroscopicity range [b0_min, b0_max]
+    vera_phantom%n_rd   = 2
+    vera_phantom%n_b0   = 1
+    vera_phantom%b0_max = 0.2_vera_wp
+    vera_phantom%b0_min = 0.1_vera_wp
 
     ! ----------------------------------------------------------------
     ! UM spectral gravity wave drag options - contained in g_wave_input_mod

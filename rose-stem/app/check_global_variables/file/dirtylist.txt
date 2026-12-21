@@ -159,6 +159,8 @@ science/physics_schemes/source/atmosphere_service/qsat_data_real64_mod.F90
 science/physics_schemes/source/atmosphere_service/number_droplet_mod.F90
 science/physics_schemes/source/atmosphere_service/qsat_data_real32_mod.F90
 science/physics_schemes/source/atmosphere_service/visbty_constants_mod.F90
+science/physics_schemes/source/atmosphere_service/vera_global_mod.F90
+science/physics_schemes/source/atmosphere_service/vera_mod.F90
 science/physics_schemes/source/large_scale_cloud/cloud_inputs_mod.F90
 science/physics_schemes/source/large_scale_cloud/wtrac_pc2.F90
 science/physics_schemes/source/diffusion_and_filtering/leonard_incs_mod.F90
