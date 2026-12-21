@@ -22,6 +22,8 @@ module lfric2lfric_driver_mod
                                       log_level_info
   use model_clock_mod,          only: model_clock_type
   use sci_checksum_alg_mod,     only: checksum_alg
+  use gungho_init_fields_mod,   only: combine_complex_prognostics,      &
+                                      split_complex_prognostics
   use xios,                     only: xios_date, xios_get_current_date, &
                                       xios_date_convert_to_string
 
