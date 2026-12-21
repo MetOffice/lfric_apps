@@ -22,7 +22,6 @@
                                                "transport",
                                                "solver",
                                                "linear",
-                                               "lfric_coupled",
                                                "jedi_lfric_interface",
                                                "coupled_interface",
                                                "adjoint",
@@ -69,6 +68,18 @@
     {% do site_vars.update({"host_ex": "exab"}) %}
 {% elif USE_EXCD is defined and USE_EXCD %}
     {% do site_vars.update({"host_ex": "excd"}) %}
+{% elif USE_EXA is defined and USE_EXA %}
+    {% do site_vars.update({"host_ex": "exab"}) %}
+    {% do site_vars.update({"crayhost": "exa"}) %}
+{% elif USE_EXB is defined and USE_EXB %}
+    {% do site_vars.update({"host_ex": "exab"}) %}
+    {% do site_vars.update({"crayhost": "exb"}) %}
+{% elif USE_EXC is defined and USE_EXC %}
+    {% do site_vars.update({"host_ex": "excd"}) %}
+    {% do site_vars.update({"crayhost": "exc"}) %}
+{% elif USE_EXD is defined and USE_EXD %}
+    {% do site_vars.update({"host_ex": "excd"}) %}
+    {% do site_vars.update({"crayhost": "exd"}) %}
 {% else %}
     {# randomly choose either ab or cd #}
     {% from "random" import randint %}
@@ -79,17 +90,6 @@
     {% endif %}
 {% endif %}
 {% do LOG.info("Host EX: " + site_vars.host_ex) %}
-
-{# Set node type target #}
-{% if USE_GENOA is defined and USE_GENOA %}
-    {% do site_vars.update({"node_type": "genoa"}) %}
-    {% do site_vars.update({"node_cores": 192 }) %}
-    {% do site_vars.update({"node_mem": 720}) %}
-{% else %}
-    {% do site_vars.update({"node_type": "milan"}) %}
-    {% do site_vars.update({"node_cores": 128 }) %}
-    {% do site_vars.update({"node_mem": 238}) %}
-{% endif %}
 
 {% do site_vars.update({"lfricinputs_kgo_base": "$UMDIR/standard_jobs/lfricinputs/kgo"}) %}
 

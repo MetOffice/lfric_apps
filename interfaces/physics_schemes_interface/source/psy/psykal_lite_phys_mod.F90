@@ -3,6 +3,9 @@
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
 !----------------------------------------------------------------------------
+! Some content in this file was generated or refactored with assistance from
+! - Met Office Claude Code via AI Foundry (Opus 5); PR #673
+!-------------------------------------------------------------------------------
 !> @brief Provides an implementation of the Psy layer for physics
 
 !> @details Contains hand-rolled versions of the Psy layer that can be used for
@@ -10,7 +13,7 @@
 
 module psykal_lite_phys_mod
 
-  use constants_mod,         only : i_def, r_def
+  use constants_mod,         only : i_def, r_def, l_def
   use field_mod,             only : field_type, field_proxy_type
   use integer_field_mod,     only : integer_field_type, integer_field_proxy_type
   use mesh_mod,              only : mesh_type
@@ -338,7 +341,7 @@ sw_down_surf, lw_down_surf, sw_down_blue_surf, sw_direct_blue_surf, dd_mf_cb, oz
 &soil_moist_avail, snow_unload_rate, albedo_obs_scaling, soil_clay, soil_sand, dust_mrel, dust_flux, day_of_year, second_of_day, &
 flux_e, flux_h, urbwrr, urbhwr, urbhgt, urbztm, urbdisp, &
 &rhostar, recip_l_mo_sea, &
-&t1_sd_2d, q1_sd_2d, gross_prim_prod, z0h_eff, ocn_cpl_point, stencil_depth)
+&t1_sd_2d, q1_sd_2d, gross_prim_prod, z0h_eff, chr10m, ocn_cpl_point, stencil_depth)
       USE jules_exp_kernel_mod, ONLY: jules_exp_code
       USE mesh_mod, ONLY: mesh_type
       USE stencil_dofmap_mod, ONLY: STENCIL_REGION
@@ -359,7 +362,7 @@ skyview, sw_up_tile, tile_lw_grey_albedo,&
 &albedo_obs_scaling, soil_clay, soil_sand, dust_mrel, dust_flux, &
 urbwrr, urbhwr, urbhgt, urbztm, urbdisp, &
 rhostar, recip_l_mo_sea, t1_sd_2d, q1_sd_2d, &
-&gross_prim_prod, z0h_eff
+&gross_prim_prod, z0h_eff, chr10m
       TYPE(integer_field_type), intent(in) :: n_snow_layers, blend_height_tq, ocn_cpl_point
       INTEGER(KIND=i_def), intent(in) :: stencil_depth, ncells, ncells_halo, day_of_year, second_of_day
       REAL(KIND=r_def), intent(in) :: flux_e, flux_h
@@ -386,7 +389,7 @@ sw_down_surf_proxy, lw_down_surf_proxy, sw_down_blue_surf_proxy, sw_direct_blue_
 &soil_clay_proxy, soil_sand_proxy, dust_mrel_proxy, dust_flux_proxy, &
 urbwrr_proxy, urbhwr_proxy, urbhgt_proxy, urbztm_proxy, urbdisp_proxy, &
 rhostar_proxy, recip_l_mo_sea_proxy, &
-&t1_sd_2d_proxy, q1_sd_2d_proxy, gross_prim_prod_proxy, z0h_eff_proxy
+&t1_sd_2d_proxy, q1_sd_2d_proxy, gross_prim_prod_proxy, z0h_eff_proxy, chr10m_proxy
       INTEGER(KIND=i_def), pointer :: map_adspc10_dust_mrel(:,:) => null(), map_adspc1_zh(:,:) => null(), &
 &map_adspc2_tile_fraction(:,:) => null(), map_adspc3_leaf_area_index(:,:) => null(), &
 &map_adspc4_sea_ice_temperature(:,:) => null(), map_adspc5_snow_layer_thickness(:,:) => null(), &
@@ -519,6 +522,7 @@ rhostar_proxy, recip_l_mo_sea_proxy, &
       q1_sd_2d_proxy = q1_sd_2d%get_proxy()
       gross_prim_prod_proxy = gross_prim_prod%get_proxy()
       z0h_eff_proxy = z0h_eff%get_proxy()
+      chr10m_proxy = chr10m%get_proxy()
       ocn_cpl_point_proxy = ocn_cpl_point%get_proxy()
       !
       ! Initialise number of layers
@@ -673,7 +677,7 @@ urbwrr_proxy%data, urbhwr_proxy%data, urbhgt_proxy%data, urbztm_proxy%data, &
 urbdisp_proxy%data, &
 rhostar_proxy%data, recip_l_mo_sea_proxy%data, &
 &t1_sd_2d_proxy%data, q1_sd_2d_proxy%data, gross_prim_prod_proxy%data, &
-z0h_eff_proxy%data, ocn_cpl_point_proxy%data, ndf_wtheta, &
+z0h_eff_proxy%data, chr10m_proxy%data, ocn_cpl_point_proxy%data, ndf_wtheta, &
 &undf_wtheta, map_wtheta, ndf_w3, undf_w3, map_w3, ndf_adspc1_zh, undf_adspc1_zh, map_adspc1_zh, &
 &ndf_adspc2_tile_fraction, undf_adspc2_tile_fraction, map_adspc2_tile_fraction, ndf_adspc3_leaf_area_index, &
 &undf_adspc3_leaf_area_index, map_adspc3_leaf_area_index, ndf_adspc4_sea_ice_temperature, undf_adspc4_sea_ice_temperature, &
@@ -726,6 +730,7 @@ z0h_eff_proxy%data, ocn_cpl_point_proxy%data, ndf_wtheta, &
       CALL q1_sd_2d_proxy%set_dirty()
       CALL gross_prim_prod_proxy%set_dirty()
       CALL z0h_eff_proxy%set_dirty()
+      CALL chr10m_proxy%set_dirty()
       !
       !
     END SUBROUTINE invoke_jules_exp_kernel_type
@@ -985,20 +990,101 @@ z0h_eff_proxy%data, ocn_cpl_point_proxy%data, ndf_wtheta, &
     END SUBROUTINE invoke_pres_interp_kernel_type
 
   !---------------------------------------------------------------------
+  !> Contains the PSy-layer to interpolate onto surfaces of constant value
+  !> of a second field. As above this requires passing an array
+  !> "target_levs" into the kernel which is currently unsupported by
+  !> PSyclone, see https://github.com/stfc/PSyclone/issues/1312
+    SUBROUTINE invoke_level_interp_mdi_kernel_type(data_in, coord_in, nlev_out, target_levs, data_out, interp_order)
+      USE level_interp_mdi_kernel_mod, ONLY: level_interp_mdi_code
+      USE mesh_mod, ONLY: mesh_type
+      INTEGER(KIND=i_def), intent(in) :: nlev_out, interp_order
+      REAL(KIND=r_def), intent(in) :: target_levs(nlev_out)
+      TYPE(field_type), intent(in) :: data_in, coord_in, data_out
+      INTEGER(KIND=i_def) :: cell
+      INTEGER(KIND=i_def) :: loop0_start, loop0_stop
+      INTEGER(KIND=i_def) :: nlayers
+      REAL(KIND=r_def), pointer, dimension(:) :: data_out_data => null()
+      REAL(KIND=r_def), pointer, dimension(:) :: coord_in_data => null()
+      REAL(KIND=r_def), pointer, dimension(:) :: data_in_data => null()
+      TYPE(field_proxy_type) :: data_in_proxy, coord_in_proxy, data_out_proxy
+      INTEGER(KIND=i_def), pointer :: map_adspc1_data_in(:,:) => null(), map_adspc2_data_out(:,:) => null()
+      INTEGER(KIND=i_def) :: ndf_adspc1_data_in, undf_adspc1_data_in, ndf_adspc2_data_out, undf_adspc2_data_out
+      INTEGER(KIND=i_def) :: max_halo_depth_mesh
+      TYPE(mesh_type), pointer :: mesh => null()
+      !
+      ! Initialise field and/or operator proxies
+      !
+      data_in_proxy = data_in%get_proxy()
+      data_in_data => data_in_proxy%data
+      coord_in_proxy = coord_in%get_proxy()
+      coord_in_data => coord_in_proxy%data
+      data_out_proxy = data_out%get_proxy()
+      data_out_data => data_out_proxy%data
+      !
+      ! Initialise number of layers
+      !
+      nlayers = data_in_proxy%vspace%get_nlayers()
+      !
+      ! Create a mesh object
+      !
+      mesh => data_in_proxy%vspace%get_mesh()
+      max_halo_depth_mesh = mesh%get_halo_depth()
+      !
+      ! Look-up dofmaps for each function space
+      !
+      map_adspc1_data_in => data_in_proxy%vspace%get_whole_dofmap()
+      map_adspc2_data_out => data_out_proxy%vspace%get_whole_dofmap()
+      !
+      ! Initialise number of DoFs for adspc1_data_in
+      !
+      ndf_adspc1_data_in = data_in_proxy%vspace%get_ndf()
+      undf_adspc1_data_in = data_in_proxy%vspace%get_undf()
+      !
+      ! Initialise number of DoFs for adspc2_data_out
+      !
+      ndf_adspc2_data_out = data_out_proxy%vspace%get_ndf()
+      undf_adspc2_data_out = data_out_proxy%vspace%get_undf()
+      !
+      ! Set-up all of the loop bounds
+      !
+      loop0_start = 1
+      loop0_stop = mesh%get_last_edge_cell()
+      !
+      ! Call kernels and communication routines
+      !
+      DO cell=loop0_start,loop0_stop
+        !
+        CALL level_interp_mdi_code(nlayers, data_in_data, coord_in_data, nlev_out, target_levs, data_out_data, interp_order, &
+&ndf_adspc1_data_in, undf_adspc1_data_in, map_adspc1_data_in(:,cell), ndf_adspc2_data_out, undf_adspc2_data_out, &
+&map_adspc2_data_out(:,cell))
+      END DO
+      !
+      ! Set halos dirty/clean for fields modified in the above loop
+      !
+      CALL data_out_proxy%set_dirty()
+      !
+      !
+    END SUBROUTINE invoke_level_interp_mdi_kernel_type
+
+  !---------------------------------------------------------------------
   !> Contains the PSy-layer to build the pressure level diagnostics
   !> These require passing an array "plevs" into each kernel
   !> which is currently unsupported by PSyclone
   !> see https://github.com/stfc/PSyclone/issues/1312
   !> Hence this module could be removed once the PSyclone ticket is
   !> completed
-    SUBROUTINE invoke_geo_on_pres_kernel_type(height_w3, exner_w3, theta_wth, height_wth, exner_wth, nplev, plevs, plev_geopot, &
-&p_zero, kappa, cp, gravity, ex_power)
+    SUBROUTINE invoke_geo_on_pres_kernel_type(geopot_w3, exner_w3, &
+                                              theta_wth, height_wth, exner_wth, &
+                                              nplev, plevs, plev_geopot, &
+                                              p_zero, kappa, cp, gravity, planet_radius, ex_power, shallow)
       USE geo_on_pres_kernel_mod, ONLY: geo_on_pres_code
       USE mesh_mod, ONLY: mesh_type
-      REAL(KIND=r_def), intent(in) :: p_zero, kappa, cp, gravity, ex_power
+      REAL(KIND=r_def), intent(in) :: p_zero, kappa, cp, gravity, ex_power, &
+                                      planet_radius
       INTEGER(KIND=i_def), intent(in) :: nplev
+      LOGICAL(KIND=l_def), intent(in) :: shallow
       REAL(KIND=r_def), intent(in) :: plevs(nplev)
-      TYPE(field_type), intent(in) :: height_w3, exner_w3, theta_wth, height_wth, exner_wth, plev_geopot
+      TYPE(field_type), intent(in) :: geopot_w3, exner_w3, theta_wth, height_wth, exner_wth, plev_geopot
       INTEGER(KIND=i_def) :: cell
       INTEGER(KIND=i_def) :: loop0_start, loop0_stop
       INTEGER(KIND=i_def) :: nlayers
@@ -1007,19 +1093,22 @@ z0h_eff_proxy%data, ocn_cpl_point_proxy%data, ndf_wtheta, &
       REAL(KIND=r_def), pointer, dimension(:) :: height_wth_data => null()
       REAL(KIND=r_def), pointer, dimension(:) :: theta_wth_data => null()
       REAL(KIND=r_def), pointer, dimension(:) :: exner_w3_data => null()
-      REAL(KIND=r_def), pointer, dimension(:) :: height_w3_data => null()
-      TYPE(field_proxy_type) :: height_w3_proxy, exner_w3_proxy, theta_wth_proxy, height_wth_proxy, exner_wth_proxy, plev_geopot_proxy
-      INTEGER(KIND=i_def), pointer :: map_adspc1_height_w3(:,:) => null(), map_adspc2_plev_geopot(:,:) => null(), &
-&map_wtheta(:,:) => null()
-      INTEGER(KIND=i_def) :: ndf_adspc1_height_w3, undf_adspc1_height_w3, ndf_wtheta, undf_wtheta, ndf_adspc2_plev_geopot, &
-&undf_adspc2_plev_geopot
-      INTEGER(KIND=i_def) :: max_halo_depth_mesh
-      TYPE(mesh_type), pointer :: mesh => null()
+      REAL(KIND=r_def), pointer, dimension(:) :: geopot_w3_data => null()
+      TYPE(field_proxy_type)       :: geopot_w3_proxy, exner_w3_proxy, theta_wth_proxy, &
+                                      height_wth_proxy, exner_wth_proxy, plev_geopot_proxy
+      INTEGER(KIND=i_def), pointer :: map_adspc1_geopot_w3(:,:)   => null(), &
+                                      map_adspc2_plev_geopot(:,:) => null(), &
+                                      map_wtheta(:,:)             => null()
+      INTEGER(KIND=i_def)          :: ndf_adspc1_geopot_w3, undf_adspc1_geopot_w3,     &
+                                      ndf_wtheta, undf_wtheta, ndf_adspc2_plev_geopot, &
+                                      undf_adspc2_plev_geopot
+      INTEGER(KIND=i_def)          :: max_halo_depth_mesh
+      TYPE(mesh_type), pointer     :: mesh => null()
       !
       ! Initialise field and/or operator proxies
       !
-      height_w3_proxy = height_w3%get_proxy()
-      height_w3_data => height_w3_proxy%data
+      geopot_w3_proxy = geopot_w3%get_proxy()
+      geopot_w3_data => geopot_w3_proxy%data
       exner_w3_proxy = exner_w3%get_proxy()
       exner_w3_data => exner_w3_proxy%data
       theta_wth_proxy = theta_wth%get_proxy()
@@ -1033,23 +1122,23 @@ z0h_eff_proxy%data, ocn_cpl_point_proxy%data, ndf_wtheta, &
       !
       ! Initialise number of layers
       !
-      nlayers = height_w3_proxy%vspace%get_nlayers()
+      nlayers = geopot_w3_proxy%vspace%get_nlayers()
       !
       ! Create a mesh object
       !
-      mesh => height_w3_proxy%vspace%get_mesh()
+      mesh => geopot_w3_proxy%vspace%get_mesh()
       max_halo_depth_mesh = mesh%get_halo_depth()
       !
       ! Look-up dofmaps for each function space
       !
-      map_adspc1_height_w3 => height_w3_proxy%vspace%get_whole_dofmap()
+      map_adspc1_geopot_w3 => geopot_w3_proxy%vspace%get_whole_dofmap()
       map_wtheta => theta_wth_proxy%vspace%get_whole_dofmap()
       map_adspc2_plev_geopot => plev_geopot_proxy%vspace%get_whole_dofmap()
       !
-      ! Initialise number of DoFs for adspc1_height_w3
+      ! Initialise number of DoFs for adspc1_geopot_w3
       !
-      ndf_adspc1_height_w3 = height_w3_proxy%vspace%get_ndf()
-      undf_adspc1_height_w3 = height_w3_proxy%vspace%get_undf()
+      ndf_adspc1_geopot_w3 = geopot_w3_proxy%vspace%get_ndf()
+      undf_adspc1_geopot_w3 = geopot_w3_proxy%vspace%get_undf()
       !
       ! Initialise number of DoFs for wtheta
       !
@@ -1070,10 +1159,14 @@ z0h_eff_proxy%data, ocn_cpl_point_proxy%data, ndf_wtheta, &
       !
       DO cell=loop0_start,loop0_stop
         !
-        CALL geo_on_pres_code(nlayers, height_w3_data, exner_w3_data, theta_wth_data, height_wth_data, exner_wth_data, nplev, &
-&plevs, plev_geopot_data, p_zero, kappa, cp, gravity, ex_power, ndf_adspc1_height_w3, undf_adspc1_height_w3, &
-&map_adspc1_height_w3(:,cell), ndf_wtheta, undf_wtheta, map_wtheta(:,cell), ndf_adspc2_plev_geopot, undf_adspc2_plev_geopot, &
-&map_adspc2_plev_geopot(:,cell))
+        CALL geo_on_pres_code(nlayers, geopot_w3_data, exner_w3_data, &
+                              theta_wth_data, height_wth_data, exner_wth_data, &
+                              nplev, plevs, plev_geopot_data, &
+                              p_zero, kappa, cp, gravity, planet_radius, ex_power, shallow, &
+                              ndf_adspc1_geopot_w3, undf_adspc1_geopot_w3, map_adspc1_geopot_w3(:,cell), &
+                              ndf_wtheta, undf_wtheta, map_wtheta(:,cell), &
+                              ndf_adspc2_plev_geopot, undf_adspc2_plev_geopot, &
+                              map_adspc2_plev_geopot(:,cell))
       END DO
       !
       ! Set halos dirty/clean for fields modified in the above loop

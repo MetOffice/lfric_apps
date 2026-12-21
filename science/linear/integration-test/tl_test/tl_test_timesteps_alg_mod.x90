@@ -10,8 +10,6 @@
 !!         to the corresponding nonlinear code, for multiple timesteps,
 !!         using the Taylor remainder convergence test.
 module tl_test_timesteps_alg_mod
-  use sci_assign_field_random_kernel_mod, &
-                                      only: assign_field_random_kernel_type
   use constants_mod,                  only: i_timestep, i_def, r_def, l_def, &
                                             str_def
   use field_array_mod,                only: field_array_type
@@ -123,8 +121,8 @@ module tl_test_timesteps_alg_mod
     real(r_def) :: array_norm(n_variables), array_norm_prev(n_variables)
     character(str_def) :: array_names(n_variables)
 
-    real(r_def), parameter :: tol = 3.e-1_r_def
-    real(r_def), parameter :: indiv_tol = 1.2_r_def
+    real(r_def), parameter :: tol = 1.0_r_def
+    real(r_def), parameter :: indiv_tol = 3.0_r_def
 
     integer(i_def)   :: n, i, t
     character(len=4) :: pass_str

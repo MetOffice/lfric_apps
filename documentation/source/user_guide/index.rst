@@ -13,3 +13,7 @@ User Guide
 
     applications/index
     checkpointing/index
+    job_scheduling/index
+    nudging/index
+    performance/index
+    timestepping/index

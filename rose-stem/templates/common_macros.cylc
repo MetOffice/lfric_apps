@@ -153,6 +153,7 @@
         "build",
         "plot",
         "memory_plot_ex",
+        "calliper_timings_vernier",
         "check",
         "metadata_test",
         "publish",
@@ -163,7 +164,7 @@
         "configurate",
         "psyclone",
         "generate_weights",
-        "rose_ana",
+        "kgo_compare",
         "perftools-export",
         "pert_compare"] %}
 
