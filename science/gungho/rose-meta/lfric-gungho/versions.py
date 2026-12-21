@@ -17,25 +17,24 @@ class UpgradeError(Exception):
 
     __str__ = __repr__
 
+
 """
 Copy this template and complete to add your macro
-
 class vnXX_txxx(MacroUpgrade):
     # Upgrade macro for <TICKET> by <Author>
-
     BEFORE_TAG = "vnX.X"
     AFTER_TAG = "vnX.X_txxx"
-
     def upgrade(self, config, meta_config=None):
         # Add settings
         return config, self.reports
 """
 
-class vn33_t911(MacroUpgrade):
+
+class vn40_t911(MacroUpgrade):
     """Upgrade macro for ticket #911 by Thomas Bendall."""
 
-    BEFORE_TAG = "vn3.3"
-    AFTER_TAG = "vn3.3_t911"
+    BEFORE_TAG = "vn4.0"
+    AFTER_TAG = "vn4.0_t911"
 
     def upgrade(self, config, meta_config=None):
         # Commands From: rose-meta/lfric-gungho
@@ -48,6 +47,5 @@ class vn33_t911(MacroUpgrade):
             self.add_setting(config, new, "'no_etadot'")
         else:
             self.add_setting(config, new, "'3d'")
+
         return config, self.reports
-
-

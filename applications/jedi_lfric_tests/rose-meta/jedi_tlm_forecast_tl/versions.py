@@ -31,3 +31,24 @@ class vnXX_txxx(MacroUpgrade):
         # Add settings
         return config, self.reports
 """
+
+
+class vn40_t911(MacroUpgrade):
+    """Upgrade macro for ticket #911 by Thomas Bendall."""
+
+    BEFORE_TAG = "vn4.0"
+    AFTER_TAG = "vn4.0_t911"
+
+    def upgrade(self, config, meta_config=None):
+        # Commands From: rose-meta/lfric-gungho
+        """Replace horizontal_transport_predictor with wind_transport_predictor."""
+        old = ["namelist:formulation", "horizontal_transport_predictor"]
+        new = ["namelist:formulation", "wind_transport_predictor"]
+        value = self.get_setting_value(config, old)
+        self.remove_setting(config, old)
+        if value == ".true.":
+            self.add_setting(config, new, "'no_etadot'")
+        else:
+            self.add_setting(config, new, "'3d'")
+
+        return config, self.reports
