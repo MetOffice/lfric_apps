@@ -36,8 +36,9 @@ contains
 
     use finite_element_config_mod, only : cellshape_quadrilateral, &
                                           coord_system_xyz, coord_space_wchi
-    use formulation_config_mod,    only : eos_method_sampled,      &
-                                          moisture_formulation_dry
+    use formulation_config_mod,    only : eos_method_sampled,        &
+                                          moisture_formulation_dry,  &
+                                          wind_transport_predictor_3d
     use feign_config_mod,          only : feign_finite_element_config, &
                                           feign_formulation_config
 
@@ -74,9 +75,10 @@ contains
                                    use_wavedynamics=.false.,               &
                                    use_multires_coupling=.false.,          &
                                    si_momentum_equation=.true.,            &
-                                   horizontal_physics_predictor=.false.,   &
-                                   horizontal_transport_predictor=.false., &
                                    solver_moisture_conservation=.true.,    &
+                                   horizontal_physics_predictor=.false.,   &
+                                   wind_transport_predictor =              &
+                                     wind_transport_predictor_3d,          &
                                    vector_invariant=.false.)
 
   end subroutine setUp

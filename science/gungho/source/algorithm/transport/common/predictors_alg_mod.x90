@@ -16,11 +16,15 @@ module predictors_alg_mod
 
   ! Constants and types
   use config_mod,                 only: config_type
-  use constants_mod,              only: r_def
+  use constants_mod,              only: r_def, i_def
+  use log_mod,                    only: log_event, LOG_LEVEL_ERROR
   use sci_fem_constants_mod,      only: get_im3_div_fe, &
                                         get_im3_div_fv
+  use sci_geometric_constants_mod, &
+                                  only: get_detj_at_w3_fe
   use field_indices_mod,          only: igh_u, igh_d
   use field_mod,                  only: field_type
+  use mesh_mod,                   only: mesh_type
   use model_clock_mod,            only: model_clock_type
   use operator_mod,               only: operator_type
   use timing_mod,                 only: start_timing, stop_timing, &
@@ -28,14 +32,17 @@ module predictors_alg_mod
 
   ! Configurations
   use derived_config_mod,         only: bundle_size
-  use formulation_config_mod,     only: horizontal_transport_predictor, &
-                                        si_momentum_equation
+  use formulation_config_mod,     only: wind_transport_predictor_3d,           &
+                                        wind_transport_predictor_no_etadot,    &
+                                        wind_transport_predictor_3d_clipped
   use transport_config_mod,       only: use_density_predictor, &
                                         cap_density_predictor
 
   ! Algorithms and Kernels
   use dg_matrix_vector_kernel_mod, &
                                   only: dg_matrix_vector_kernel_type
+  use vertical_lipschitz_clipping_kernel_mod, &
+                                  only: vertical_lipschitz_clipping_kernel_type
   use sci_mass_matrix_solver_alg_mod, &
                                   only: mass_matrix_solver_alg
   use sci_hori_mass_matrix_solver_alg_mod, &
@@ -70,14 +77,17 @@ contains
 
     implicit none
 
-    type(config_type), intent(in) :: config
-
     ! Arguments
+    type( config_type ),       intent(in)    :: config
     type( field_type ),        intent(inout) :: advected_state(bundle_size)
     type( field_type ),        intent(in)    :: wind
     type( field_type ),        intent(in)    :: rhs_n
     real( kind=r_def ),        intent(in)    :: beta
     class( model_clock_type ), intent(in)    :: model_clock
+
+    type(field_type), pointer :: detj_at_w3
+    type(mesh_type),  pointer :: mesh
+    integer(kind=i_def)       :: wind_transport_predictor
 
     ! Fields and values needed for the density predictor
     type(field_type) :: divergence
@@ -95,13 +105,31 @@ contains
     if ( LPROF ) call start_timing( id, "dynamics.transport_predictors")
 
     ! Predictor of the wind field (u-beta*dt*rhs)
-    if ( .not. si_momentum_equation ) then
-      if (horizontal_transport_predictor) then
-        call hori_mass_matrix_solver_alg(config, advected_state(igh_u), &
-                                         rhs_n, advected_state(igh_u))
-      else
+    if ( .not. config%formulation%si_momentum_equation() ) then
+      wind_transport_predictor = config%formulation%wind_transport_predictor()
+      select case (wind_transport_predictor)
+      case (wind_transport_predictor_3d)
         call mass_matrix_solver_alg(config, advected_state(igh_u), rhs_n)
-      end if
+
+      case (wind_transport_predictor_no_etadot)
+        call hori_mass_matrix_solver_alg(config, advected_state(igh_u),        &
+                                         rhs_n, advected_state(igh_u) )
+
+      case (wind_transport_predictor_3d_clipped)
+        ! Normal 3D mass matrix solve
+        call mass_matrix_solver_alg(config, advected_state(igh_u), rhs_n)
+
+        ! Now clip W2V values based on vertical Lipschitz number
+        cast_dt = real(model_clock%get_seconds_per_step(), r_def)
+        mesh => advected_state(igh_u)%get_mesh()
+        detj_at_w3 => get_detj_at_w3_fe(config, mesh)
+        call invoke( vertical_lipschitz_clipping_kernel_type(                  &
+                          advected_state(igh_u), detj_at_w3, cast_dt)          &
+        )
+      case default
+        call log_event("predictors_alg: unrecognised value for " //            &
+                       "wind_transport_predictor", LOG_LEVEL_ERROR)
+      end select
     end if
 
     ! Density predictor
