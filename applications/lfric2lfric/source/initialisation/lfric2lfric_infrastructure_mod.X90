@@ -693,7 +693,7 @@ contains
       ! Regrid the source orography onto the mesh of the destination orography
       ! ----------------------------------------------------------------------
       ! Use special 2D coupling names (src_surface_altitude_level_1, defined in
-      ! namcouple) rather than general coupling 
+      ! namcouple) rather than general coupling
       cpl_snd_2d => modeldb%fields%get_field_collection("cpl_snd_2d")
       call cpl_snd_2d%get_field("src_surface_altitude_level_1", src_field)
 

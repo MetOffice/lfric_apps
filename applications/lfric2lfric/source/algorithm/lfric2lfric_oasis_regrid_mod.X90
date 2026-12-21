@@ -123,12 +123,12 @@ contains
         do k = 0, ndata - 1
 
           if ( general ) then
-            ! Use standard entry in namcouple file   
+            ! Use standard entry in namcouple file
             coupling_field_src_name = "src_face"
             coupling_field_dst_name = "dst_face"
 
           else
-            ! Use special entries in namcouple file  
+            ! Use special entries in namcouple file
             if ( mesh_src%get_extrusion_id() /= TWOD ) then
               write(log_scratch_space, '(A)') "Only 2D fields " // &
                          "can be processed with special coupling"
@@ -141,12 +141,12 @@ contains
               format_string = "(I2)"
             end if
             write(k_string, format_string) k+1
- 
+
             ! Define coupling names for each individual field and multidata level
             coupling_field_src_name = 'src_' // trim(field_name) // '_level_' // trim(k_string)
             coupling_field_dst_name = 'dst_' // trim(field_name) // '_level_' // trim(k_string)
           end if
-         
+
           ! Get the 2D fields where to store layer and field level data
           cpl_snd_2d => modeldb%fields%get_field_collection( "cpl_snd_2d")
           call cpl_snd_2d%get_field(TRIM(coupling_field_src_name), src_field)
@@ -191,7 +191,7 @@ contains
             is_running = clock%tick()
 
           end if
-         
+
         end do
 
       end do
