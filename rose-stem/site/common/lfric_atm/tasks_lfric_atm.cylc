@@ -760,7 +760,7 @@
         "plot_str": "plot_map.py -encorr $NODAL_DATA_DIR/lfric_diagnostics.nc  $PLOT_DIR",
     }) %}
 
-{% elif task_ns.conf_name == "clim_gal10_chem_asad-C12" %}
+{% elif task_ns.conf_name == "clim_gal10_chem_asad_full-C12" %}
 
     {% do task_dict.update({
         "opt_confs": ["climate","reynolds","chemistry","asad_full","lowres_stp","um_dump"],
