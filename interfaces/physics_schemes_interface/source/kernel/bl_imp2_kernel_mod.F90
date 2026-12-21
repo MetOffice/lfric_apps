@@ -41,7 +41,7 @@ module bl_imp2_kernel_mod
   !>
   type, public, extends(kernel_type) :: bl_imp2_kernel_type
     private
-    type(arg_type) :: meta_args(56) = (/                                       &
+    type(arg_type) :: meta_args(58) = (/                                       &
          arg_type(GH_SCALAR, GH_INTEGER, GH_READ),                             &! outer
          arg_type(GH_SCALAR, GH_INTEGER, GH_READ),                             &! loop
          arg_type(GH_FIELD,  GH_REAL,    GH_READ,      WTHETA),                &! wetrho_in_wth
@@ -59,6 +59,8 @@ module bl_imp2_kernel_mod
          arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, WTHETA),                &! m_cl
          arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, WTHETA),                &! m_ci
          arg_type(GH_FIELD,  GH_REAL,    GH_READ,      WTHETA),                &! m_s
+         arg_type(GH_FIELD,  GH_REAL,    GH_READ,      WTHETA),                &! m_r
+         arg_type(GH_FIELD,  GH_REAL,    GH_READ,      WTHETA),                &! m_g
          arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, WTHETA),                &! cf_area
          arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, WTHETA),                &! cf_ice
          arg_type(GH_FIELD,  GH_REAL,    GH_READWRITE, WTHETA),                &! cf_liq
@@ -130,6 +132,8 @@ contains
   !> @param[in,out] m_cl                 Cloud liq mixing ratio after advection
   !> @param[in]     m_ci                 Cloud ice mixing ratio after advection
   !> @param[in,out] m_s                  Snow mixing ratio after advection
+  !> @param[in]     m_r                  Rain mixing ratio after advection
+  !> @param[in]     m_g                  Graupel mixing ratio after advection
   !> @param[in,out] cf_area              Area cloud fraction
   !> @param[in,out] cf_ice               Ice cloud fraction
   !> @param[in,out] cf_liq               Liquid cloud fraction
@@ -214,6 +218,8 @@ contains
                           m_cl,                                                &
                           m_ci,                                                &
                           m_s,                                                 &
+                          m_r,                                                 &
+                          m_g,                                                 &
                           cf_area,                                             &
                           cf_ice,                                              &
                           cf_liq,                                              &
@@ -274,7 +280,9 @@ contains
     use pc2_constants_mod, only: i_cld_smith, i_cld_pc2,                       &
                                  pc2init_logic_smooth, acf_off, i_cld_bimodal
     use planet_constants_mod, only: p_zero, kappa, planet_radius, g => g_bl,   &
-                                    cp => cp_bl, lcrcp
+                                    cp => cp_bl, cpd => cp_bl, lcrcp
+    use bl_cpm_mod, only: cpv_cpm, cl_cpm, ci_cpm, cpv_cpm_bl, cl_cpm_bl,      &
+                          ci_cpm_bl, L_con_0
     use timestep_mod, only: timestep
 
     ! subroutines used
@@ -333,6 +341,7 @@ contains
                                                          mix_len_bm,           &
                                                          wvar, m_ci,           &
                                                          gradrinr,             &
+                                                         m_r, m_g,             &
                                                          tau_dec_bm,           &
                                                          tau_hom_bm,           &
                                                          tau_mph_bm,           &
@@ -370,6 +379,7 @@ contains
          qcl_earliest, qcf_earliest, cf_earliest, cfl_earliest,                &
          cff_earliest, qt_force, tl_force, t_inc_pc2, q_inc_pc2, qcl_inc_pc2,  &
          bcf_inc_pc2, cfl_inc_pc2, sskew, svar_turb, svar_bm, qcf_total,       &
+         qrain, qgraupel, cpm_latest,                                          &
          ri_bm, tgrad_in, mix_len_in, tau_dec_in, tau_hom_in, tau_mph_in,      &
          wvar_in, z_rho
     real(r_bl), dimension(seg_len,nlayers) ::                                  &
@@ -384,7 +394,7 @@ contains
     ! profile field on boundary layer levels
     real(r_bl), dimension(seg_len,bl_levels) :: fqw, ftl, rhokh,               &
          bq_gb, bt_gb, dtrdz_charney_grid, rdz_charney_grid, qw,               &
-         tl, dqw, dtl, fqw_star, ftl_star, ct_ctq, dqw_nt, dtl_nt
+         tl, dqw, dtl, fqw_star, ftl_star, ct_ctq, dqw_nt, dtl_nt, cpm_bl
 
     ! profile fields on u/v points and BL levels
     real(r_bl), dimension(seg_len,bl_levels) ::                                &
@@ -423,6 +433,8 @@ contains
 
     real(r_bl) :: weight1, weight2, weight3, ftl_m, fqw_m,                     &
          f_buoy_m, dissip_mol, fric_heating_inc, z_blyr
+
+    real(r_um) :: cpm, cpm_dag
 
     real(r_um), parameter :: qcl_max_factor = 0.1_r_um
 
@@ -518,6 +530,17 @@ contains
       l_correct = .true.
     end if
 
+    do i = 1, seg_len
+      do k = 1, bl_levels
+        cpm_bl(i,k) = cpd + cpv_cpm_bl*m_v(map_wth(1,i)+k)                     &
+                          + cl_cpm_bl*(m_cl(map_wth(1,i)+k)                    &
+                                     + m_r(map_wth(1,i)+k))                    &
+                          + ci_cpm_bl*(m_ci(map_wth(1,i)+k)                    &
+                                     + m_s(map_wth(1,i)+k)                     &
+                                     + m_g(map_wth(1,i)+k))
+      end do
+    end do
+
     call bdy_impl4 (                                                           &
          ! IN levels, switches
          bl_levels,  l_correct,                                                &
@@ -525,6 +548,7 @@ contains
          gamma1, gamma2,                                                       &
          rdz_charney_grid, r_rho_levels, dtrdz_charney_grid,                   &
          ct_ctq,dqw_nt,dtl_nt,                                                 &
+         cpm_bl,                                                               &
          ! INOUT data :
          qw,tl,fqw,ftl,fqw_star,ftl_star,                                      &
          dqw,dtl,rhokh,bl_diag,                                                &
@@ -576,12 +600,12 @@ contains
           weight3 = z_rho(i,k+1) - z_theta(i,k)
           ftl_m = weight2 * ftl(i,k+1) + weight3 * ftl(i,k)
           fqw_m = weight2 * fqw(i,k+1) + weight3 * fqw(i,k)
-          f_buoy_m = g*( bt_gb(i,k)*(ftl_m/cp) +                               &
+          f_buoy_m = g*( bt_gb(i,k)*(ftl_m/cpm_bl(i,k)) +                      &
                          bq_gb(i,k)*fqw_m )/weight1
 
           dissip_mol = dissip_u(i,k)+dissip_v(i,k) + f_buoy_m
           fric_heating_inc = max (0.0_r_bl, timestep * dissip_mol              &
-                                           / ( cp*rho_wet_tq(i,k) ) )
+                                           / ( cpm_bl(i,k)*rho_wet_tq(i,k) ) )
 
           ! Save level 1 heating increment for redistribution over
           ! boundary layer
@@ -596,12 +620,12 @@ contains
             ftl_m = weight2 * ftl(i,k+1) + weight3 * ftl(i,k)
             fqw_m = weight2 * fqw(i,k+1) + weight3 * fqw(i,k)
 
-            f_buoy_m = g*( bt_gb(i,k)*(ftl_m/cp) +                             &
+            f_buoy_m = g*( bt_gb(i,k)*(ftl_m/cpm_bl(i,k)) +                    &
                            bq_gb(i,k)*fqw_m )/weight1
 
             dissip_mol = dissip_u(i,k)+dissip_v(i,k) + f_buoy_m
             fric_heating_incv(i) = max (0.0_r_bl, timestep * dissip_mol        &
-                                                   / ( cp*rho_wet_tq(i,k) ) )
+                                         / ( cpm_bl(i,k)*rho_wet_tq(i,k) ) )
 
             if ( z_theta(i,k) <= zh(i) ) then
               !------------------------------------------------------
@@ -653,9 +677,20 @@ contains
       ! Create Tl and qT outside boundary layer levels
       do i = 1, seg_len
         do k = bl_levels+1, nlayers
+          cpm = cpd + cpv_cpm*m_v(map_wth(1,i)+k)                              &
+                    + cl_cpm*(m_cl(map_wth(1,i)+k) + m_r(map_wth(1,i)+k))      &
+                    + ci_cpm*(m_ci(map_wth(1,i)+k) + m_s(map_wth(1,i)+k)       &
+                             + m_g(map_wth(1,i)+k))
+          cpm_dag = cpd + cpv_cpm*(m_v(map_wth(1,i)+k) + m_cl(map_wth(1,i)+k)) &
+                        + cl_cpm*m_r(map_wth(1,i)+k)                           &
+                        + ci_cpm*(m_ci(map_wth(1,i)+k) + m_s(map_wth(1,i)+k)   &
+                                  + m_g(map_wth(1,i)+k))
           t_latest(i,k) = theta_latest(map_wth(1,i) + k)                       &
                             * exner_in_wth(map_wth(1,i) + k)                   &
-                            - (lc * m_cl(map_wth(1,i) + k)) / cp
+                            - (L_con_0*m_cl(map_wth(1,i)+k))/cpm_dag           &
+                            + ((cpm - cpm_dag)/cpm_dag)                        &
+                              * ( theta_latest(map_wth(1,i) + k)               &
+                                * exner_in_wth(map_wth(1,i) + k) )
           q_latest(i,k) = m_v(map_wth(1,i) + k) + m_cl(map_wth(1,i) + k)
         end do
       end do
@@ -676,6 +711,8 @@ contains
             qcl_latest(i,k) = m_cl(map_wth(1,i) + k)
             qcf_latest(i,k) = m_s(map_wth(1,i) + k)
             qcf2_latest(i,k) = m_ci(map_wth(1,i) + k)
+            qrain(i,k) = m_r(map_wth(1,i) + k)
+            qgraupel(i,k) = m_g(map_wth(1,i) + k)
           end do
         end do
         if (scheme == scheme_pc2) then
@@ -697,8 +734,20 @@ contains
         end do
 
         ! Remove qcf from T(liquid) and Q(vapour+liquid)
-        if (.not. l_noice_in_turb)                                             &
-             call bl_lsp( bl_levels, qcf_latest, q_latest, t_latest )
+        if (.not. l_noice_in_turb) then
+          do k = 1, bl_levels
+            do i = 1, seg_len
+              ! Moist-air heat capacity at constant pressure (J/kg/K).
+              ! Maintained across the scheme and updated when moisture
+              ! changes phase
+              cpm_latest(i,k) = cpd + cpv_cpm*q_latest(i,k)                    &
+                                      + cl_cpm*qrain(i,k)                      &
+                                      + ci_cpm*qgraupel(i,k)
+            end do
+          end do
+          call bl_lsp( bl_levels, qcf_latest, q_latest, t_latest,              &
+                       qcl_latest, cpm_latest )
+        end if
 
         ! Which cloud scheme are we using?
         ! 3 options are available:
@@ -1131,7 +1180,8 @@ contains
         do i = 1, seg_len
           dtheta_bl(map_wth(1,i)) =                                            &
                t_latest(i,1) / exner_in_wth(map_wth(1,i) + 1)                  &
-               + ftl(i,1) / (cp * rhokh(i,1)) - theta_latest(map_wth(1,i))
+               + ftl(i,1) / (cpm_bl(i,1) * rhokh(i,1))                         &
+               - theta_latest(map_wth(1,i))
           m_v(map_wth(1,i))  = m_v(map_wth(1,i) + 1)                           &
                + fqw(i,1) / rhokh(i,1)
         end do

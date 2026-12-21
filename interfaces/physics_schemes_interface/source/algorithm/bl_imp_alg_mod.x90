@@ -20,7 +20,7 @@ module bl_imp_alg_mod
   use physics_constants_mod,         only: get_rdz_fd1, get_dtrdz_fd2, &
                                            get_rdz_w3
   use mr_indices_mod,                only: nummr, imr_v, imr_cl, imr_ci, &
-                                           imr_r, imr_s
+                                           imr_r, imr_s, imr_g
   use timestepping_config_mod,       only: outer_iterations
   use um_sizes_init_mod,             only: um_sizes_init
 
@@ -390,9 +390,11 @@ contains
     do loop = 1,2
       ! Call the implicit scheme for scalars
       call invoke(bl_imp_kernel_type( loop, theta, exner_in_wth, mr_n(imr_v),  &
-                                      mr_n(imr_cl), mrn_ice, theta_latest,     &
+                                      mr_n(imr_cl), mrn_ice, mr_n(imr_r),      &
+                                      mr_n(imr_g), theta_latest,               &
                                       height_w3, height_wth,                   &
                                       mr(imr_v), mr(imr_cl), mr_ice,           &
+                                      mr(imr_r), mr(imr_g),                    &
                                       dtrdz_tq_bl, rdz_w3, blend_height_tq,    &
                                       bl_type_ind, rhokh, fqw, ftl, dqw, dtl,  &
                                       dqw_nt, dtl_nt, qw, tl, ct_ctq,          &
@@ -411,6 +413,7 @@ contains
                                        height_wth, ntml, cumulus, dtheta_bl,   &
                                        diss_u, diss_v, mr(imr_v),              &
                                        mr(imr_cl), mr(imr_ci), mr(imr_s),      &
+                                       mr(imr_r), mr(imr_g),                   &
                                        cf_area, cf_fro, cf_liq, cf_bulk,       &
                                        cca, ccw, rh_crit,                      &
                                        dsldzm, mix_len_bm, wvar,               &
@@ -439,10 +442,13 @@ contains
       call ustar_implicit%copy_field_properties(qv_star_surf)
 
       call map_physics_winds(config, taux, tauy, tauz, tau_w2)
-      call invoke( bl_imp_diag_kernel_type(bt_bl, bq_bl, ftl, fqw, &
-                                           taux, tauy, wetrho_in_w3, &
-                                           theta_star_surf, qv_star_surf, &
-                                           ustar_implicit, zh) )
+      call invoke( bl_imp_diag_kernel_type(bt_bl, bq_bl, ftl, fqw,             &
+                                           taux, tauy, wetrho_in_w3,           &
+                                           theta_star_surf, qv_star_surf,      &
+                                           ustar_implicit, zh,                 &
+                                           mr_n(imr_v), mr_n(imr_cl),          &
+                                           mr_n(imr_ci), mr_n(imr_s),          &
+                                           mr_n(imr_r), mr_n(imr_g)) )
     end if
 
     if (outer == outer_iterations) then

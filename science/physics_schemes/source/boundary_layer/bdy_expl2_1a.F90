@@ -37,7 +37,7 @@ subroutine bdy_expl2_1a (                                                      &
  z_tq,z_uv,bt,bt_gb,bq_gb,                                                     &
  flandg,rib_gb, sil_orog_land, z0m_eff_gb,                                     &
 ! IN cloud/moisture data :
- q,qcf,qcl,t,qw,tl,                                                            &
+ q,qcf,qcl,t,qw,tl,cpm_bl,cpm_dag_bl,q_tot_bl,                                 &
 ! IN everything not covered so far :
  fb_surf,u_s,                                                                  &
  zh_prev,ho2r2_orog,sd_orog,                                                   &
@@ -72,12 +72,12 @@ use jules_surface_mod, only: formdrag, explicit_stress
 use mym_option_mod, only:                                                      &
    bdy_tke, deardorff, mymodel25, mymodel3, tke_levels,                        &
    l_local_above_tkelvs, l_3dtke
-use planet_constants_mod, only: cp, g, vkman
+use planet_constants_mod, only: g, vkman
+use bl_cpm_mod, only: bl_mload_switch, cpv_cpm_bl, cl_cpm_bl, L_con_0_bl
 use turb_diff_mod, only:                                                       &
     l_subfilter_vert, l_subfilter_horiz, mix_factor,                           &
     turb_startlev_vert, turb_endlev_vert
 use umPrintMgr, only: umPrint, umMessage
-use water_constants_mod, only: lc
 
 use parkind1, only: jprb, jpim
 use yomhook, only: lhook, dr_hook
@@ -222,8 +222,14 @@ real(kind=r_bl), intent(in) ::                                          &
                                    ! IN temperature
  qw(tdims%i_start:tdims%i_end,tdims%j_start:tdims%j_end, bl_levels),           &
                                  ! IN Total water content
- tl(tdims%i_start:tdims%i_end,tdims%j_start:tdims%j_end, bl_levels)
+ tl(tdims%i_start:tdims%i_end,tdims%j_start:tdims%j_end, bl_levels),           &
                                  ! IN Ice/liquid water temperature
+ cpm_bl(tdims%i_start:tdims%i_end,tdims%j_start:tdims%j_end, bl_levels),       &
+                                 ! IN Moist heat capacity at constant pressure
+ cpm_dag_bl(tdims%i_start:tdims%i_end,tdims%j_start:tdims%j_end, bl_levels),   &
+                                 ! IN As cpm_bl but with qcl treated as vapour
+ q_tot_bl(tdims%i_start:tdims%i_end,tdims%j_start:tdims%j_end, bl_levels)
+                                 ! IN Total moisture (all species)
 
 ! INOUT variables
 real(kind=r_bl), intent(in out) ::                                      &
@@ -527,7 +533,9 @@ real(kind=r_bl) ::                                                      &
              ! z/sigma_h
    slope,                                                                      &
              ! subgrid orographic slope
-   grcp      ! G/CP
+   grcp_moist,                                                                 &
+             ! G/CPM
+   L_con     ! Latent heat of condensation at the local temperature
 
 integer  ::                                                                    &
    i,j,                                                                        &
@@ -674,12 +682,13 @@ end if
 !-----------------------------------------------------------------------
 ! Calculate lapse rates
 !-----------------------------------------------------------------------
-grcp = g/cp
 do k = 2, bl_levels
   do j = pdims%j_start, pdims%j_end
     do i = pdims%i_start, pdims%i_end
+      grcp_moist = g * (1.0_r_bl + bl_mload_switch*q_tot_bl(i,j,k))            &
+                 / cpm_dag_bl(i,j,k)
       dtldz(i,j,k) = ( tl(i,j,k) - tl(i,j,k-1) )                               &
-                                    * rdz_charney_grid(i,j,k) + grcp
+                                    * rdz_charney_grid(i,j,k) + grcp_moist
       dqwdz(i,j,k) = ( qw(i,j,k) - qw(i,j,k-1) )                               &
                                     * rdz_charney_grid(i,j,k)
     end do
@@ -830,6 +839,7 @@ if (bdy_tke == mymodel25 .or. bdy_tke == mymodel3) then
             bl_levels, bdy_tke, BL_diag,                                       &
   !in fields
             z_uv,z_tq, u_p, v_p, qw, tl, t, q, qcl, qcf, bq_gb, bt_gb,         &
+            cpm_bl, cpm_dag_bl, q_tot_bl,                                      &
             rho_mix, rho_wet_tq, fqw, ftl,                                     &
             dtldzm, dqwdzm, dudz, dvdz, dbdz, dvdzm, delta_smag,               &
             p_theta_levels, p_half, u_s, fb_surf, pstar,                       &
@@ -843,7 +853,8 @@ else if (bdy_tke == deardorff) then
           bl_levels, BL_diag,                                                  &
   ! IN fields
           z_uv,z_tq, u_p, v_p, qw, tl, t, q, qcl,                              &
-          qcf, p_theta_levels, p_half,bq_gb, bt_gb, rho_mix, rho_wet_tq,       &
+          qcf, cpm_bl, cpm_dag_bl, q_tot_bl,                                   &
+          p_theta_levels, p_half,bq_gb, bt_gb, rho_mix, rho_wet_tq,            &
           dtldzm, dqwdzm, dudz, dvdz, dbdz, dvdzm, delta_smag,                 &
           u_s, fb_surf, pstar,                                                 &
   ! INOUT fields
@@ -1176,7 +1187,7 @@ if (BL_diag%l_rhogamt) then
   do k = 2, bl_levels
     do j = pdims%j_start, pdims%j_end
       do i = pdims%i_start, pdims%i_end
-        BL_diag%rhogamt(i, k) = - cp * rhogamt(i, j, k)
+        BL_diag%rhogamt(i, k) = - cpm_bl(i, j, k) * rhogamt(i, j, k)
       end do
     end do
   end do
@@ -1186,7 +1197,8 @@ if (BL_diag%l_rhogamq) then
   do k = 2, bl_levels
     do j = pdims%j_start, pdims%j_end
       do i = pdims%i_start, pdims%i_end
-        BL_diag%rhogamq(i, k) = - lc * rhogamq(i, j, k)
+        L_con = L_con_0_bl - (cl_cpm_bl - cpv_cpm_bl) * t(i, j, k)
+        BL_diag%rhogamq(i, k) = - L_con * rhogamq(i, j, k)
       end do
     end do
   end do

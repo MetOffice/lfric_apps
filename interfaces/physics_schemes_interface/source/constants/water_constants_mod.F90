@@ -27,6 +27,8 @@ module water_constants_mod
   private
   public :: hcapi, hcapw, hcapv, lc, lf, rho_ice, rho_water, rhosea, tfs, tm, &
             dpsidt, tm_bl, lc_bl, tm_32b, lc_32b
+  ! Latent heats of condensation and fusion at the reference temperature
+  public :: L_con_ref, L_con_ref_32b, L_con_ref_bl, L_fus_ref, L_fus_ref_bl
 
   !-----------------------------------------------------------------------
   ! Parameters names contained here are fixed, as these names are
@@ -51,12 +53,23 @@ module water_constants_mod
   real(r_um), parameter :: rho_ice = real(density_ice, r_um)
 
   ! Latent heat of condensation of water at 0 degC [J/kg]
+  ! (lc uses the legacy naming convention, see L_con_ref)
   real(r_um), parameter :: lc = real(latent_heat_h2o_condensation, r_um)
   real(real32), parameter :: lc_32b = real(lc, real32)
   real(r_bl), parameter :: lc_bl = real(latent_heat_h2o_condensation, r_bl)
 
   ! Latent heat of fusion of water at 0 degC [J/kg]
+  ! (lf uses the legacy naming convention, see L_fus_ref)
   real(r_um), parameter :: lf = real(latent_heat_h2o_fusion, r_um)
+
+  ! Latent heats of condensation and fusion at the reference temperature.
+  ! These have the same values as lc and lf, which use the legacy naming
+  ! convention.
+  real(r_um),   parameter :: L_con_ref     = lc
+  real(real32), parameter :: L_con_ref_32b = lc_32b
+  real(r_bl),   parameter :: L_con_ref_bl  = lc_bl
+  real(r_um),   parameter :: L_fus_ref     = lf
+  real(r_bl),   parameter :: L_fus_ref_bl  = real(latent_heat_h2o_fusion, r_bl)
 
   ! Specific heat capacity of water vapour [J/kg/K]
   real(r_um), parameter :: hcapv = real(heat_capacity_h2o_vapour, r_um)

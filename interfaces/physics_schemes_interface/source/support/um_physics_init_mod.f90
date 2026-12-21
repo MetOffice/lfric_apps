@@ -116,6 +116,10 @@ module um_physics_init_mod
                                 l_use_sml_dsc_fixes_in => l_use_sml_dsc_fixes, &
                                 l_converge_ga_in       => l_converge_ga,       &
                                 num_sweeps_bflux_in    => num_sweeps_bflux,    &
+                                bl_cp_in               => bl_cp,               &
+                                bl_cp_none,                                    &
+                                bl_cp_dry,                                     &
+                                bl_cp_moist,                                   &
                                 cap_blended_ml_in      => cap_blended_ml,      &
                                 shallow_cu_maxtop_in   => shallow_cu_maxtop
 
@@ -459,7 +463,7 @@ contains
          dec_thres_cu, near_neut_z_on_l, blend_gridindep_fa,               &
          blend_cth_shcu_only, shallow_cu_maxtop, cap_blended_ml,           &
          specified_fluxes_tstar, buoy_integ_low, num_sweeps_bflux,         &
-         l_use_sml_dsc_fixes, l_converge_ga, improved_tke_diag, i_bl_vn_1a
+         l_use_sml_dsc_fixes, l_converge_ga, improved_tke_diag, i_bl_vn_1a, bl_cp
     use mym_option_mod, only: bdy_tke, deardorff, mymodel25, mymodel3,     &
          l_3dtke, tke_levels, l_local_above_tkelvs, l_my_initialize,       &
          my_ini_dbdz_min, l_adv_turb_field, l_my_condense, l_shcu_buoy,    &
@@ -467,6 +471,7 @@ contains
          bh1991, l_my_prod_adj, my_z_limit_elb, tke_cm_mx, tke_cm_fa,      &
          tke_dlen, ddf_length, l_use_l_sq, l_leonard_tke,                  &
          simeq_solver, bicgstab, gauss
+    use bl_cpm_mod, only: set_bl_cp_coeffs
     use cloud_inputs_mod, only: i_cld_vn, forced_cu, i_rhcpt, i_cld_area,  &
          rhcrit, ice_fraction_method,falliceshear_method, cff_spread_rate, &
          l_subgrid_qv, ice_width, min_liq_overlap, i_eacf, not_mixph,      &
@@ -1013,6 +1018,17 @@ contains
         end if
 
       end select
+
+      select case (bl_cp_in)
+        case (bl_cp_none)
+          bl_cp = bl_cp_none
+        case (bl_cp_dry)
+          bl_cp = bl_cp_dry
+        case (bl_cp_moist)
+          bl_cp = bl_cp_moist
+      end select
+
+      call set_bl_cp_coeffs(bl_cp)
     end if
 
     ! ----------------------------------------------------------------

@@ -27,6 +27,7 @@ subroutine ddf_ctl(                                                            &
       bl_levels, BL_diag,                                                      &
 ! IN fields
       z_uv,z_tq, u_p, v_p, qw, tl, t, q, qcl, qcf,                             &
+      cpm_bl, cpm_dag_bl, q_tot_bl,                                            &
       p_theta_levels, p_half, bq_gb, bt_gb, rho_mix, rho_wet_tq,               &
       dtldzm, dqwdzm, dudz, dvdz, dbdz, dvdzm, delta_smag, u_s, fb_surf, pstar,&
 ! INOUT fields
@@ -42,7 +43,8 @@ use mym_option_mod, only: my_ini_dbdz_min, tke_cm_mx, l_shcu_buoy,             &
       l_my_ini_zero, l_my_initialize
 
 use parkind1, only: jprb, jpim
-use planet_constants_mod, only: vkman, kappa, pref, c_virtual, grcp, g
+use planet_constants_mod, only: vkman, kappa, pref, c_virtual, g
+use bl_cpm_mod, only: bl_mload_switch
 use yomhook, only: lhook, dr_hook
 
 use ddf_initialize_mod, only: ddf_initialize
@@ -74,6 +76,12 @@ real(kind=r_bl), intent(in) ::                                          &
                   ! Total water content
    tl(tdims%i_start:tdims%i_end,tdims%j_start:tdims%j_end, bl_levels),         &
                   ! Ice/liquid water temperature
+   cpm_bl(tdims%i_start:tdims%i_end,tdims%j_start:tdims%j_end, bl_levels),     &
+                  ! Moist heat capacity at constant pressure
+   cpm_dag_bl(tdims%i_start:tdims%i_end,tdims%j_start:tdims%j_end, bl_levels), &
+                  ! As cpm_bl but with qcl treated as vapour
+   q_tot_bl(tdims%i_start:tdims%i_end,tdims%j_start:tdims%j_end, bl_levels),   &
+                  ! Total moisture (all species)
    t(tdims%i_start:tdims%i_end,tdims%j_start:tdims%j_end, bl_levels),          &
                   ! Temperature
    q(tdims_l%i_start:tdims_l%i_end,tdims_l%j_start:tdims_l%j_end,              &
@@ -171,6 +179,8 @@ integer ::                                                                     &
                   ! Loop indexes
 
 real(kind=r_bl) ::                                                      &
+   grcp_moist,                                                                 &
+                  ! G/CPM
    r_weight1,                                                                  &
                   ! weight factor to interpolate variables on rho
                   ! levels onto theta levels
@@ -327,7 +337,9 @@ end if
 do k = 1, tke_levels
   do j = tdims%j_start, tdims%j_end
     do i = tdims%i_start, tdims%i_end
-      sl(i, j, k) = tl(i, j, k) + grcp * z_tq(i, j, k)
+      grcp_moist = g * (1.0_r_bl + bl_mload_switch*q_tot_bl(i, j, k))          &
+                 / cpm_dag_bl(i, j, k)
+      sl(i, j, k) = tl(i, j, k) + grcp_moist * z_tq(i, j, k)
       sl(i, j, k) = sl(i, j, k) * (1.0 + c_virtual * q(i, j, k)                &
                              - qcl(i, j, k) - qcf(i, j, k))
     end do
@@ -474,7 +486,8 @@ if (l_my_condense .or. l_shcu_buoy) then
             bl_levels, levflag,                                                &
             BL_diag,                                                           &
   ! IN fields
-            qw, tl, t, p_theta_levels, tsq, qsq, cov,                          &
+            qw, tl, t, cpm_bl, p_theta_levels,                                 &
+            tsq, qsq, cov,                                                     &
   ! OUT fields
             vt, vq, q1, cld, ql)
 end if
@@ -498,7 +511,8 @@ if (l_shcu_buoy) then
              bl_levels, BL_diag,                                               &
   ! IN fields
              fb_surf, u_s, pstar, z_tq, z_uv, p_theta_levels, p_half,          &
-             u_p, v_p, t, q, qcl, qcf, q1, cld,                                &
+             u_p, v_p, t, q, qcl, qcf, cpm_bl, cpm_dag_bl, q_tot_bl,           &
+             q1, cld,                                                          &
   ! INOUT / OUT fields
              zhpar_shcu, frac_shcu, wb_ng)
 else

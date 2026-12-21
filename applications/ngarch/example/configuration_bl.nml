@@ -12,6 +12,7 @@ topology='fully_periodic',
 &blayer
 a_ent_2=0.056,
 a_ent_shr=1.6,
+bl_cp='none',
 bl_levels=50,
 bl_mix_w=.false.,
 c_gust=4.0,
