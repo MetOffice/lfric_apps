@@ -86,7 +86,8 @@ module lfric2lfric_init_mod
 
     logical(l_def), pointer :: horizontal_change
     logical(l_def), pointer :: vertical_change
-
+    logical(l_def)          :: use_physics 
+    
     type(function_space_type), pointer  :: vector_space => null()
     type(field_type)                    :: field_s, field_t, field_i
 
@@ -136,7 +137,11 @@ module lfric2lfric_init_mod
    
     ! Add u if required (to enable h_u and v_u to u)
     if (field_collection%field_exists('h_u')) then
-      vector_space => function_space_collection%get_fs(origin_twod_mesh, &
+      call log_event("Adding u to field collection " // &
+                     field_collection%get_name(),       &
+                     LOG_LEVEL_INFO)
+
+      vector_space => function_space_collection%get_fs(origin_mesh, &
                                                        0, 0, W2)
       call field_s%initialise(vector_space=vector_space, &
            name='u')
@@ -169,11 +174,34 @@ module lfric2lfric_init_mod
 
     ! Add u if required (to enable h_u and v_u to u)
     if (field_collection%field_exists('h_u')) then
-      vector_space => function_space_collection%get_fs(target_twod_mesh, &
+      call log_event("Adding u to field collection " // &
+                     field_collection%get_name(),       &
+                     LOG_LEVEL_INFO)
+
+      vector_space => function_space_collection%get_fs(target_mesh, &
                                                        0, 0, W2)
       call field_t%initialise(vector_space=vector_space, &
            name='u')
       call field_collection%add_field(field_t)
+    end if
+
+    use_physics = modeldb%config%formulation%use_physics()
+    if (use_physics) then
+      call field_maker( field_collection, &
+                        'u_in_w3',        &
+                        target_mesh,      &
+                        target_twod_mesh, &
+                        prefix )
+      call field_maker( field_collection, &
+                        'v_in_w3',        &
+                        target_mesh,      &
+                        target_twod_mesh, &
+                        prefix )
+      call field_maker( field_collection, &
+                        'w_in_w3',        &
+                        target_mesh,      &
+                        target_twod_mesh, &
+                        prefix )      
     end if
 
     if ( orog_init_option == orog_init_option_analytic .or. &
@@ -211,7 +239,11 @@ module lfric2lfric_init_mod
 
       ! Add u if required (to enable h_u and v_u to u)
       if (field_collection%field_exists('h_u')) then
-        vector_space => function_space_collection%get_fs(interm_twod_mesh, &
+        call log_event("Adding u to field collection " // &
+                       field_collection%get_name(),       &
+                       LOG_LEVEL_INFO)
+
+        vector_space => function_space_collection%get_fs(interm_mesh, &
                                                          0, 0, W2)
         call field_i%initialise(vector_space=vector_space, &
            name='u')

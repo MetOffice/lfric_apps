@@ -38,6 +38,7 @@ module lfric2lfric_driver_mod
                                             interm_collection_name
   use lfric2lfric_regrid_mod,         only: lfric2lfric_regrid
   use lfric2lfric_vert_mod,           only: lfric2lfric_vert
+  use lfric2lfric_physics_winds_mod,  only: lfric2lfric_physics_winds
 
   implicit none
 
@@ -108,6 +109,7 @@ contains
 
     logical(kind=l_def), pointer :: vertical_change
     logical(kind=l_def), pointer :: horizontal_change
+    logical(l_def)               :: use_physics 
 
     ! Extract configuration variables
     start_dump_filename  = modeldb%config%files%start_dump_filename()
@@ -116,6 +118,8 @@ contains
     mode          = modeldb%config%lfric2lfric%mode()
     regrid_method = modeldb%config%lfric2lfric%regrid_method()
 
+    use_physics = modeldb%config%formulation%use_physics()
+    
     ! Point to source and target field collections
     source_fields => modeldb%fields%get_field_collection(source_collection_name)
     target_fields => modeldb%fields%get_field_collection(target_collection_name)
@@ -183,6 +187,12 @@ contains
 
         ! u to h_u & v_u (if required)
         call split_complex_prognostics(target_fields)
+
+        if (use_physics) then
+           write(log_scratch_space, '(A)') 'Mapping winds for output'
+           call log_event( log_scratch_space, log_level_info )
+           call lfric2lfric_physics_winds(modeldb%config, target_fields)
+        end if
 
         call modeldb%io_contexts%get_io_context(context_dst, io_context)
         call io_context%set_current()

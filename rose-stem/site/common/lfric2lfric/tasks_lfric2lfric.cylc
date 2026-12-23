@@ -181,7 +181,7 @@
 {% elif task_ns.conf_name == "oasis_C12_L70_seuk_masked_layered" %}
 
     {% do task_dict.update({
-        "opt_confs": ["oasis_layered","src_C12_L70_layered","dst_seuk_nomg","orog"],
+        "opt_confs": ["oasis_layered","src_C12_L70_layered","dst_seuk_nomg"],
         "resolution": ["C24_C12", "seuk"],
         "int_method": "conserve2nd, neareststod, masked_conserve2nd, masked_neareststod",
         "dst_mesh": "seuk",
@@ -196,7 +196,7 @@
 	"src_mask_name": "land_binary_mask",
 	"log_level": "debug",
         "xios_min_buffer_size": 2097152,
-	"plot_str": "plot_lfric2lfric.py -masked -orog $NODAL_DATA_DIR/lfric_checkpoint_write.nc $PLOT_DIR",
+	"plot_str": "plot_lfric2lfric.py -w2 $NODAL_DATA_DIR/lfric_checkpoint_write.nc $PLOT_DIR",
     }) %}
 
 {% elif task_ns.conf_name == "oasis_C12_L70_seuk_masked" %}
@@ -217,7 +217,7 @@
 	"src_mask_name": "land_binary_mask",
 	"log_level": "debug",
         "xios_min_buffer_size": 2097152,
-	"plot_str": "plot_lfric2lfric.py -masked -orog $NODAL_DATA_DIR/lfric_checkpoint_write.nc $PLOT_DIR",
+	"plot_str": "plot_lfric2lfric.py -masked -orog -legacy_ckp $NODAL_DATA_DIR/lfric_checkpoint_write.nc $PLOT_DIR",
     }) %}
 
 {% elif task_ns.conf_name == "oasis_C12_to_seuk" %}

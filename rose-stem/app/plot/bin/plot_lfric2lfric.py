@@ -27,12 +27,15 @@ colbar_min = 3
 colbar_max = 4
 
 # Fields which are available to plot
-theta = ['theta', 71, 'standard', 280., 284.]
-rho = ['rho', 70, 'standard', 1.22, 1.24]
-zh = ['zh', 1, 'standard', 270., 1180.]
-z0msea = ['z0msea', 1, 'standard', 0., 0.00011]
-surface_conductance = ['surface_conductance',1,'standard', 0.004,0.010]
-surface_altitude = ['surface_altitude',1,'standard', 0.,400.]
+u_in_w3 = ['u_in_w3', 70, 'standard_3d', -50.0, 50.0]
+v_in_w3 = ['v_in_w3', 70, 'standard_3d', -50.0, 50.0]
+w_in_w3 = ['w_in_w3', 70, 'standard_3d', -5.0, 5.0]
+theta = ['theta', 71, 'standard_3d', 280., 284.]
+rho = ['rho', 70, 'standard_3d', 1.22, 1.24]
+zh = ['zh', 1, 'standard_1d', 270., 1180.]
+z0msea = ['z0msea', 1, 'standard_1d', 0., 0.00011]
+surface_conductance = ['surface_conductance',1,'standard_1d', 0.004,0.010]
+surface_altitude = ['surface_altitude',1,'standard_1d', 0.,400.]
 bulk_fraction = ['bulk_fraction',71,'multidata', 0.,1.]
 tile_temperature = ['tile_temperature',11,'multidata',280.,300.]
 
@@ -42,19 +45,23 @@ def load_cube_by_varname(filename, var):
     return iris.load_cube(filename, constraint=var_constraint)
 
 
-def get_coordinates(cube, filename, plotfield, plotlevel):
+def get_coordinates(cube, filename, legacy_ckp, plotfield, plotlevel):
     ''' Get the x and y co-ordinates using the lfric_coord if
     available (depending on checkpoint file format), and extracting
     those corresponding to level=plotlevel '''
     try:
         longitude = cube.coord('longitude').points
         latitude = cube.coord('latitude').points
-        if plotfield[array_style]=='multidata':
+        if legacy_ckp:
+            if plotfield[array_style]=='standard_3d':
+                lon_level = longitude[plotlevel::plotfield[levels]]
+                lat_level = latitude[plotlevel::plotfield[levels]]
+            else:
+                lon_level = longitude
+                lat_level = latitude
+        else:
             lon_level = longitude
             lat_level = latitude
-        else:
-            lon_level = longitude[plotlevel::plotfield[levels]]
-            lat_level = latitude[plotlevel::plotfield[levels]]
     except iris.exceptions.CoordinateNotFoundError:
         ds = Dataset(filename)
         longitude = ds.variables['legacy_W3_node_x']
@@ -66,24 +73,30 @@ def get_coordinates(cube, filename, plotfield, plotlevel):
     return x_coord, y_coord
 
 
-def do_plot(datapath, plotfield, plotpath='.', plotlevel=0):
+def do_plot(datapath, legacy_ckp, plotfield, plotpath='.', plotlevel=0):
     ''' Do the plotting using data from datapath. Send output to plotpath '''
 
     lfric = load_cube_by_varname(datapath, plotfield[varname])
 
     # Extract level=plotlevel from checkpoint style data
     lfric_array = np.array(lfric.data)
-    if plotfield[array_style]=='multidata':
-        slice_level = lfric_array[plotlevel,:]
+    if legacy_ckp:
+        if plotfield[array_style]=='standard_3d' or plotfield[array_style]=='standard_1d':
+            slice_level = lfric_array[plotlevel::plotfield[levels]]
+        else:
+            slice_level = lfric_array[plotlevel,:]
     else:
-        slice_level = lfric_array[plotlevel::plotfield[levels]]
+        if plotfield[array_style]=='standard_3d':
+            slice_level = lfric_array[plotlevel,:]
+        else:
+            slice_level = lfric_array[plotlevel::plotfield[levels]]
 
     # Save the min and max of the data
     field_min = np.around(np.min(slice_level), decimals=7)
     field_max = np.around(np.max(slice_level), decimals=7)
 
     # Get the coordinates
-    x_coord, y_coord = get_coordinates(lfric, datapath, plotfield, plotlevel)
+    x_coord, y_coord = get_coordinates(lfric, datapath, legacy_ckp, plotfield, plotlevel)
 
     # Set up the colourbar
     plt.set_cmap(plt.cm.RdYlBu_r)
@@ -123,18 +136,24 @@ if __name__ == "__main__":
         datapath, plotpath = args[0:2]
         masked_plots = '-masked' in opts
         orog_plots = '-orog' in opts
+        w2_plots = '-w2' in opts
+        legacy_ckp = '-legacy_ckp' in opts
     except ValueError:
         print("Usage: {0} <datapath> <plotpath>".format(sys.argv[0]))
         exit(1)
-    do_plot(datapath, theta, plotpath, plotlevel=2)
-    do_plot(datapath, rho,   plotpath, plotlevel=2)
-    do_plot(datapath, zh,    plotpath)
+    do_plot(datapath, legacy_ckp, theta, plotpath, plotlevel=2)
+    do_plot(datapath, legacy_ckp, rho,   plotpath, plotlevel=2)
+    do_plot(datapath, legacy_ckp, zh,    plotpath)
+    if w2_plots:
+        do_plot(datapath, legacy_ckp, u_in_w3, plotpath)
+        do_plot(datapath, legacy_ckp, v_in_w3, plotpath)
+        do_plot(datapath, legacy_ckp, w_in_w3, plotpath)
     if masked_plots:
-        do_plot(datapath, z0msea, plotpath)
-        do_plot(datapath, surface_conductance, plotpath)
-        do_plot(datapath, tile_temperature, plotpath, plotlevel=1)
-        do_plot(datapath, bulk_fraction, plotpath, plotlevel=2)
+        do_plot(datapath, legacy_ckp, z0msea, plotpath)
+        do_plot(datapath, legacy_ckp, surface_conductance, plotpath)
+        do_plot(datapath, legacy_ckp, tile_temperature, plotpath, plotlevel=1)
+        do_plot(datapath, legacy_ckp, bulk_fraction, plotpath, plotlevel=2)
     if orog_plots:
-        do_plot(datapath, surface_altitude, plotpath)
+        do_plot(datapath, legacy_ckp, surface_altitude, plotpath)
 
                 
