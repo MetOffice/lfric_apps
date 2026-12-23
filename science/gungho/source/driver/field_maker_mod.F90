@@ -46,7 +46,8 @@ module field_maker_mod
                                              checkpoint_times, &
                                              end_of_run_checkpoint
   use initialization_config_mod,      only : init_option,                      &
-                                             init_option_checkpoint_dump
+                                             init_option_checkpoint_dump,      &
+                                             init_option_shallow_lfric_start_dump
   use empty_data_mod,                 only : empty_real_data,                  &
                                              empty_integer_data
   use files_config_mod,               only : checkpoint_stem_name
@@ -219,7 +220,9 @@ end function has_xios_io
             log_level_error)
         end select
       end if
-      if (checkpoint_read .or. init_option == init_option_checkpoint_dump) then
+      if (checkpoint_read .or. &
+          init_option == init_option_checkpoint_dump .or. &
+          init_option == init_option_shallow_lfric_start_dump) then
           if (.not. field_is_valid('restart_' // trim(spec%name))) then
             call log_event('restart field not enabled for ' &
               // trim(spec%name), log_level_error)
@@ -310,8 +313,6 @@ end function has_xios_io
     use io_config_mod,           only : use_xios_io, &
                                         write_diag, checkpoint_write, &
                                         checkpoint_read
-    use initialization_config_mod, only: init_option,               &
-                                         init_option_checkpoint_dump
     use lfric_xios_read_mod,     only : read_field_generic
     use lfric_xios_write_mod,    only : write_field_generic
     use io_mod,                  only : checkpoint_write_netcdf, &
@@ -421,7 +422,9 @@ end function has_xios_io
             .and. (write_diag .or. (checkpoint_write .and. checkpointed))) &
           call new_field_ptr%set_write_behaviour(write_behaviour)
         if (has_xios_io(vector_space, legacy) &
-            .and. (checkpoint_read .or. init_option == init_option_checkpoint_dump) &
+            .and. (checkpoint_read .or. &
+                   init_option == init_option_checkpoint_dump .or. &
+                   init_option == init_option_shallow_lfric_start_dump) &
             .and. checkpointed) &
           call new_field_ptr%set_read_behaviour(read_behaviour)
     else
@@ -479,8 +482,6 @@ end function has_xios_io
     use io_config_mod,           only : use_xios_io, &
                                         write_diag, checkpoint_write, &
                                         checkpoint_read
-    use initialization_config_mod, only: init_option,               &
-                                         init_option_checkpoint_dump
     use lfric_xios_read_mod,     only : read_field_generic
     use lfric_xios_write_mod,    only : write_field_generic
     use io_mod,                  only : checkpoint_write_netcdf, &
@@ -563,7 +564,9 @@ end function has_xios_io
           .and. (write_diag .or. (checkpoint_write .and. checkpointed))) &
         call new_field_ptr%set_write_behaviour(write_behaviour)
       if (has_xios_io(vector_space, legacy) &
-           .and. (checkpoint_read .or. init_option == init_option_checkpoint_dump) &
+           .and. (checkpoint_read .or. &
+                  init_option == init_option_checkpoint_dump .or. &
+                  init_option == init_option_shallow_lfric_start_dump) &
            .and. checkpointed) &
         call new_field_ptr%set_read_behaviour(read_behaviour)
     else
