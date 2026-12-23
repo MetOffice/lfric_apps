@@ -414,6 +414,7 @@ orog_rain=.true.,
 orog_rime=.true.,
 prog_tnuc=.false.,
 qcl_rime=1.0e-4,
+reduce_casim_rain_tidy=.false.,
 shape_rime=.true.,
 turb_gen_mixph=.true.,
 /
