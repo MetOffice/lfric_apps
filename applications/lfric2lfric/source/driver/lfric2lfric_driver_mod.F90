@@ -155,6 +155,15 @@ contains
         call lfric2lfric_vert(modeldb, interm_fields, target_fields)
       end if
 
+      ! u to h_u & v_u (if required)
+      call split_complex_prognostics(target_fields)
+
+      if (use_physics) then
+         write(log_scratch_space, '(A)') 'Mapping winds for output'
+         call log_event( log_scratch_space, log_level_info )
+         call lfric2lfric_physics_winds(modeldb%config, target_fields)
+      end if
+
       ! Write output
       call modeldb%io_contexts%get_io_context(context_dst, io_context)
       call io_context%set_current()
