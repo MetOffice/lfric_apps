@@ -238,7 +238,7 @@
         "src_mask_name": "",
         "mpi_parts": 4,
         "xios_min_buffer_size": 2097152,
-	"plot_str": "plot_lfric2lfric.py $NODAL_DATA_DIR/lfric_checkpoint_write.nc $PLOT_DIR",
+	"plot_str": "plot_lfric2lfric.py  -legacy_ckp $NODAL_DATA_DIR/lfric_checkpoint_write.nc $PLOT_DIR",
     }) %}
 
 {% elif task_ns.conf_name == "oasis_C12_to_seuk-lbc" %}
@@ -281,7 +281,7 @@
         "xios_min_buffer_size": 2097152,
         "kgo_checks": [],
         "log_level": "debug",
-	"plot_str": "plot_lfric2lfric.py -masked $NODAL_DATA_DIR/lfric_checkpoint_write.nc $PLOT_DIR",
+	"plot_str": "plot_lfric2lfric.py -masked -w2 -legacy_ckp $NODAL_DATA_DIR/lfric_checkpoint_write.nc $PLOT_DIR",
     }) %}
 
 {% elif task_ns.conf_name == "oasis_C224_to_Melbourne" %}

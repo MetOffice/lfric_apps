@@ -166,6 +166,12 @@
 
         <!-- Aerosol fields -->
 
+	<!-- W3 winds for plotting -->
+	<field id="checkpoint_u_in_w3" name="u_in_w3" long_name="u_in_w3" standard_name="u_in_w3" unit="ms-1" prec="8" domain_ref="legacy_W3" operation="once" />
+	<field id="checkpoint_v_in_w3" name="v_in_w3" long_name="v_in_w3" standard_name="v_in_w3" unit="ms-1" prec="8" domain_ref="legacy_W3" operation="once" />
+	<field id="checkpoint_w_in_w3" name="w_in_w3" long_name="w_in_w3" standard_name="w_in_w3" unit="ms-1" prec="8" domain_ref="legacy_W3" operation="once" />
+	
+
         <!-- (Blended) surface altitude -->
 	<field id="checkpoint_surface_altitude" name="surface_altitude" long_name="Surface altitude" unit="m" operation="once" domain_ref="face"/>
 
