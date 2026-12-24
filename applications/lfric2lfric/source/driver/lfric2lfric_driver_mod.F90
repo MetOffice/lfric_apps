@@ -22,6 +22,8 @@ module lfric2lfric_driver_mod
                                       log_level_info
   use model_clock_mod,          only: model_clock_type
   use sci_checksum_alg_mod,     only: checksum_alg
+  use gungho_init_fields_mod,   only: combine_complex_prognostics,      &
+                                      split_complex_prognostics
   use xios,                     only: xios_date, xios_get_current_date, &
                                       xios_date_convert_to_string
 
@@ -36,6 +38,7 @@ module lfric2lfric_driver_mod
                                             interm_collection_name
   use lfric2lfric_regrid_mod,         only: lfric2lfric_regrid
   use lfric2lfric_vert_mod,           only: lfric2lfric_vert
+  use lfric2lfric_physics_winds_mod,  only: lfric2lfric_physics_winds
 
   implicit none
 
@@ -106,6 +109,7 @@ contains
 
     logical(kind=l_def), pointer :: vertical_change
     logical(kind=l_def), pointer :: horizontal_change
+    logical(l_def)               :: use_physics 
 
     ! Extract configuration variables
     start_dump_filename  = modeldb%config%files%start_dump_filename()
@@ -114,6 +118,8 @@ contains
     mode          = modeldb%config%lfric2lfric%mode()
     regrid_method = modeldb%config%lfric2lfric%regrid_method()
 
+    use_physics = modeldb%config%formulation%use_physics()
+    
     ! Point to source and target field collections
     source_fields => modeldb%fields%get_field_collection(source_collection_name)
     target_fields => modeldb%fields%get_field_collection(target_collection_name)
@@ -136,7 +142,10 @@ contains
 
     ! Read fields and perform the regridding
     if (mode == mode_ics) then
-      call read_state(source_fields, prefix='restart_')
+       call read_state(source_fields, prefix='restart_')
+
+      ! h_u & v_u to u (if required)
+      call combine_complex_prognostics(source_fields)
 
       if (horizontal_change) then
         call lfric2lfric_regrid(modeldb, oasis_clock, source_fields,   &
@@ -144,6 +153,15 @@ contains
       end if
       if (vertical_change) then
         call lfric2lfric_vert(modeldb, interm_fields, target_fields)
+      end if
+
+      ! u to h_u & v_u (if required)
+      call split_complex_prognostics(target_fields)
+
+      if (use_physics) then
+         write(log_scratch_space, '(A)') 'Mapping winds for output'
+         call log_event( log_scratch_space, log_level_info )
+         call lfric2lfric_physics_winds(modeldb%config, target_fields)
       end if
 
       ! Write output
@@ -175,6 +193,15 @@ contains
         end if
 
         is_running = modeldb%clock%tick()
+
+        ! u to h_u & v_u (if required)
+        call split_complex_prognostics(target_fields)
+
+        if (use_physics) then
+           write(log_scratch_space, '(A)') 'Mapping winds for output'
+           call log_event( log_scratch_space, log_level_info )
+           call lfric2lfric_physics_winds(modeldb%config, target_fields)
+        end if
 
         call modeldb%io_contexts%get_io_context(context_dst, io_context)
         call io_context%set_current()
