@@ -26,10 +26,12 @@ module tl_mol_advective_alg_mod
   use transport_counter_mod,            only: transport_counter_type
   use transport_metadata_mod,           only: transport_metadata_type
   use wind_precomputations_alg_mod,     only: wind_precomputations_type
+  use tl_mol_passive_cache_mod,         only: tl_passive_cache_begin, &
+                                              tl_passive_cache_end
 
   ! Configuration modules
   use transport_config_mod, only: runge_kutta_method
-  use linear_config_mod,    only: transport_efficiency
+  use linear_config_mod,    only: transport_efficiency, tl_passive_cache
 
   implicit none
 
@@ -211,6 +213,7 @@ contains
     !   linearisation stage stage
     !---------------------------------------------------------------------------
 
+    if (transport_efficiency .and. tl_passive_cache) call tl_passive_cache_begin()
 
     ! Perform the number of rk-stages and substeps required
     do substep = 1, number_substeps
@@ -256,6 +259,8 @@ contains
       end do  ! end rk-stages
 
     end do
+
+    call tl_passive_cache_end()
 
     ! End of step: if necessary enforce min val and overwrite in blending zone
     call tl_end_of_advective_step_alg(                                         &

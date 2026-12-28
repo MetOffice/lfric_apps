@@ -34,6 +34,10 @@ module tl_advective_and_flux_alg_mod
   use function_space_mod,                 only: function_space_type
   use fs_continuity_mod,                  only: W3, Wtheta
   use finite_element_config_mod,          only: element_order_h, element_order_v
+  use tl_mol_passive_cache_mod,           only: tl_w3_passive_cache,           &
+                                                tl_passive_cache_lookup,       &
+                                                tl_passive_cache_should_check, &
+                                                tl_passive_cache_check_identical
 
   implicit none
 
@@ -89,8 +93,10 @@ contains
     type(mesh_type),     pointer :: mesh => null()
     integer(kind=i_def)                :: ndata
     type(function_space_type), pointer :: recon_fs => null()
-    type(field_type)                   :: reconstruction_field, &
-                                          ls_reconstruction_field
+    type(field_type)                   :: reconstruction_field
+    type(field_type),          target  :: ls_reconstruction_field_local
+    type(field_type),          pointer :: ls_reconstruction_field
+    logical(kind=l_def)                :: use_cache, cache_hit, check_cache
     logical(kind=l_def)                :: do_horizontal
     logical(kind=l_def)                :: do_vertical
     type(operator_type), pointer       :: m3_inv => null()
@@ -130,12 +136,40 @@ contains
         recon_fs => function_space_collection%get_fs( mesh, element_order_h, element_order_v, &
                                                       W3, ndata, ndata_first = .false. )
         call reconstruction_field%initialise( vector_space=recon_fs )
-        call ls_reconstruction_field%initialise( vector_space=recon_fs )
+
+        ! EXPERIMENTAL: reuse the passive reconstruction across the RK stages
+        ! of one TL MoL call. The reversible vertical reconstruction depends
+        ! on final_rk_stage, so it is not cached.
+        call tl_passive_cache_lookup( tl_w3_passive_cache, ls_density, ls_wind, &
+                                      direction,                                &
+                                      .not. transport_metadata%get_reversible(), &
+                                      use_cache, cache_hit )
+        if ( use_cache ) then
+          ls_reconstruction_field => tl_w3_passive_cache%recon
+        else
+          ls_reconstruction_field => ls_reconstruction_field_local
+        end if
+        check_cache = .false.
+        if ( cache_hit ) check_cache = tl_passive_cache_should_check( tl_w3_passive_cache )
 
         ! Reconstruct W3 variables in multidata fields
-        call reconstruct_w3_field_alg(config, ls_reconstruction_field, &
-                                      ls_density, direction,           &
-                                      transport_metadata, final_rk_stage)
+        if ( .not. cache_hit ) then
+          call ls_reconstruction_field%initialise( vector_space=recon_fs )
+          call reconstruct_w3_field_alg(config, ls_reconstruction_field, &
+                                        ls_density, direction,           &
+                                        transport_metadata, final_rk_stage)
+          tl_w3_passive_cache%valid = use_cache
+        else if ( check_cache ) then
+          call ls_reconstruction_field_local%initialise( vector_space=recon_fs )
+          call reconstruct_w3_field_alg(config, ls_reconstruction_field_local, &
+                                        ls_density, direction,                 &
+                                        transport_metadata, final_rk_stage)
+          call tl_passive_cache_check_identical( tl_w3_passive_cache,           &
+                                                 ls_reconstruction_field,       &
+                                                 ls_reconstruction_field_local, &
+                                                 'reconstruction' )
+        end if
+
         call tl_reconstruct_w3_field_alg(config, reconstruction_field,   &
                                          density, ls_density, direction, &
                                          transport_metadata, final_rk_stage)

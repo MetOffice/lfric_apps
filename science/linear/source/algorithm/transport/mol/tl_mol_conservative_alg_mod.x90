@@ -35,6 +35,8 @@ module tl_mol_conservative_alg_mod
   use transport_counter_mod,          only: transport_counter_type
   use transport_metadata_mod,         only: transport_metadata_type
   use wind_precomputations_alg_mod,   only: wind_precomputations_type
+  use tl_mol_passive_cache_mod,       only: tl_passive_cache_begin, &
+                                            tl_passive_cache_end
 
   ! Kernels
   use dg_matrix_vector_kernel_mod,    only: dg_matrix_vector_kernel_type
@@ -44,7 +46,7 @@ module tl_mol_conservative_alg_mod
   ! Configuration modules
   use boundaries_config_mod, only: limited_area
   use base_mesh_config_mod,  only: topology
-  use linear_config_mod,     only: transport_efficiency
+  use linear_config_mod,     only: transport_efficiency, tl_passive_cache
   use transport_config_mod,  only: runge_kutta_method, &
                                    dry_field_name,     &
                                    operators,          &
@@ -337,6 +339,8 @@ module tl_mol_conservative_alg_mod
     !   linearisation stage stage
     ! ======================================================================== !
 
+    if (transport_efficiency .and. tl_passive_cache) call tl_passive_cache_begin()
+
     ! ------------------------------------------------------------------------ !
     ! Start of substepping loop
     ! ------------------------------------------------------------------------ !
@@ -438,6 +442,8 @@ module tl_mol_conservative_alg_mod
                         'yet implemented', LOG_LEVEL_ERROR)
       end if
     end do substep_loop
+
+    call tl_passive_cache_end()
 
     ! ------------------------------------------------------------------------ !
     ! End of step

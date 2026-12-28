@@ -42,6 +42,10 @@ module atl_advective_and_flux_alg_mod
   use function_space_mod,                  only: function_space_type
   use fs_continuity_mod,                   only: W3, Wtheta
   use finite_element_config_mod,           only: element_order_h, element_order_v
+  use atl_mol_passive_cache_mod,           only: w3_passive_cache,               &
+                                                 atl_passive_cache_lookup,       &
+                                                 atl_passive_cache_should_check, &
+                                                 atl_passive_cache_check_identical
 
   implicit none
 
@@ -101,10 +105,15 @@ contains
     type(mesh_type),     pointer :: mesh
     integer(kind=i_def)                :: ndata
     type(function_space_type), pointer :: recon_fs
-    type(field_type)                   :: reconstruction_field, &
-                                          ls_reconstruction_field, &
+    type(field_type)                   :: reconstruction_field
+    type(field_type),          target  :: ls_reconstruction_field_local, &
+                                          ls_reconstruction_field_big_halo_local, &
+                                          ls_wind_big_halo_local
+    type(field_type),          pointer :: ls_reconstruction_field, &
                                           ls_reconstruction_field_big_halo, &
                                           ls_wind_big_halo
+    logical(kind=l_def)                :: use_cache, cache_hit, check_cache
+    logical(kind=l_def)                :: reuse_big_halo
     logical(kind=l_def)                :: do_horizontal
     logical(kind=l_def)                :: do_vertical
     type(operator_type), pointer       :: m3_inv
@@ -168,15 +177,48 @@ contains
             ndata_first=.false.                                                &
         )
         call reconstruction_field%initialise( vector_space=recon_fs )
-        call ls_reconstruction_field%initialise( vector_space=recon_fs )
         call invoke( setval_c( reconstruction_field, 0.0_r_def ) )
 
-        ! Reconstruct W3 variables in multidata fields
-        call reconstruct_w3_field_alg( config, ls_reconstruction_field, ls_density,  &
-                                       direction, transport_metadata, final_rk_stage )
+        ! EXPERIMENTAL: reuse the passive reconstruction and its larger-halo
+        ! copies across the reverse RK stages of one adjoint MoL call. The
+        ! reversible vertical reconstruction depends on final_rk_stage, so it
+        ! is not cached.
+        call atl_passive_cache_lookup( w3_passive_cache, ls_density, ls_wind,    &
+                                       direction,                                &
+                                       .not. transport_metadata%get_reversible(), &
+                                       use_cache, cache_hit )
+        if ( use_cache ) then
+          ls_reconstruction_field          => w3_passive_cache%recon
+          ls_reconstruction_field_big_halo => w3_passive_cache%recon_big_halo
+          ls_wind_big_halo                 => w3_passive_cache%wind_big_halo
+        else
+          ls_reconstruction_field          => ls_reconstruction_field_local
+          ls_reconstruction_field_big_halo => ls_reconstruction_field_big_halo_local
+          ls_wind_big_halo                 => ls_wind_big_halo_local
+        end if
+        check_cache = .false.
+        if ( cache_hit ) check_cache = atl_passive_cache_should_check( w3_passive_cache )
+
+        if ( .not. cache_hit ) then
+          ! Reconstruct W3 variables in multidata fields
+          call ls_reconstruction_field%initialise( vector_space=recon_fs )
+          call reconstruct_w3_field_alg( config, ls_reconstruction_field, ls_density,  &
+                                         direction, transport_metadata, final_rk_stage )
+          w3_passive_cache%valid = use_cache
+        else if ( check_cache ) then
+          call ls_reconstruction_field_local%initialise( vector_space=recon_fs )
+          call reconstruct_w3_field_alg( config, ls_reconstruction_field_local,     &
+                                         ls_density, direction, transport_metadata, &
+                                         final_rk_stage )
+          call atl_passive_cache_check_identical( w3_passive_cache,              &
+                                                  ls_reconstruction_field,       &
+                                                  ls_reconstruction_field_local, &
+                                                  'reconstruction' )
+        end if
 
         ! Compute the advective update m3_inv * u.grad(density)
         if ( do_advective ) then
+
           call adv_inc_1%initialise( density%get_function_space() )
           call adv_inc_2%initialise( density%get_function_space() )
 
@@ -200,13 +242,29 @@ contains
 
           if ( do_horizontal ) then
             ! Need bigger halos due to atl_w3h being a stencil operation with GH_INC.
-            call ls_reconstruction_field_big_halo%initialise( ls_reconstruction_field%get_function_space(), &
-                                                              halo_depth=stencil_depth + 1_i_def )
-            call ls_wind_big_halo%initialise( ls_wind%get_function_space(), &
-                                                halo_depth=stencil_depth + 1_i_def )
-            call invoke( setval_X( ls_reconstruction_field_big_halo, ls_reconstruction_field ),  &
-                         setval_X( ls_wind_big_halo, ls_wind ),                                  &
-                         atl_w3h_advective_update_kernel_type( adv_inc_2,                        &
+            ! When reused, the cached copies keep their clean halos, so the
+            ! kernel invoke skips their halo exchanges.
+            reuse_big_halo = ( use_cache .and. w3_passive_cache%halo_valid )
+            if ( .not. reuse_big_halo ) then
+              call ls_reconstruction_field_big_halo%initialise( ls_reconstruction_field%get_function_space(), &
+                                                                halo_depth=stencil_depth + 1_i_def )
+              call ls_wind_big_halo%initialise( ls_wind%get_function_space(), &
+                                                  halo_depth=stencil_depth + 1_i_def )
+            end if
+
+            if ( .not. reuse_big_halo ) then
+              call invoke( setval_X( ls_reconstruction_field_big_halo, ls_reconstruction_field ), &
+                           setval_X( ls_wind_big_halo, ls_wind ) )
+              w3_passive_cache%halo_valid = use_cache
+            else if ( check_cache ) then
+              call atl_passive_cache_check_identical( w3_passive_cache,                 &
+                                                      ls_reconstruction_field_big_halo, &
+                                                      ls_reconstruction_field,          &
+                                                      'reconstruction big halo' )
+              call atl_passive_cache_check_identical( w3_passive_cache, ls_wind_big_halo, &
+                                                      ls_wind, 'wind big halo' )
+            end if
+            call invoke( atl_w3h_advective_update_kernel_type( adv_inc_2,                        &
                                                                ls_reconstruction_field_big_halo, &
                                                                stencil_depth,                    &
                                                                ls_wind_big_halo,                 &
