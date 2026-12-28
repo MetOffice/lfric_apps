@@ -32,6 +32,7 @@
 | thomasmelvin        | Thomas Melvin      | Met Office                       | 2026-01-15 |
 | stevemullerworth    | Steve Mullerworth  | Met Office                       | 2026-01-28 |
 | ericaneininger      | Erica Neininger    | Met Office                       | 2026-03-02 |
+| ReubenHill          | Reuben W. Nixon-Hill | Met Office                     | 2026-12-28 |
 | RobWatersMet        | Rob Waters         | University of Cambridge          | 2026-03-24 |
 | iboutle             | Ian Boutle         | Met Office                       | 2026-03-04 |
 | ricky-lv426         | Ricky Olivier      | University of Exeter             | 2026-01-12 |
