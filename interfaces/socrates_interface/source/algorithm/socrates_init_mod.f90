@@ -539,7 +539,7 @@ subroutine broadcast_spectrum( spectrum_name, spectral_file, l_root, &
                        spectrum_log  = sp_log )
     n_packed = [ size(sp_int), size(sp_real), size(sp_log) ]
     write( log_scratch_space, '(5A,3(I0,A))' ) 'Read spectral file ', &
-      trim(spectral_file), ' as ''', spectrum_name, '''; broadcast ', &
+      trim(spectral_file), " as '", spectrum_name, "'; broadcast ", &
       n_packed(1), ' integers, ', n_packed(2), ' reals, ', &
       n_packed(3), ' logicals'
     call log_event( log_scratch_space, LOG_LEVEL_INFO )
@@ -560,8 +560,8 @@ subroutine broadcast_spectrum( spectrum_name, spectral_file, l_root, &
                        spectrum_int  = sp_int,        &
                        spectrum_real = sp_real,       &
                        spectrum_log  = sp_log )
-    write( log_scratch_space, '(3A)' ) 'Received spectrum ''', &
-      spectrum_name, ''''
+    write( log_scratch_space, '(3A)' ) "Received spectrum '", &
+      spectrum_name, "'"
     call log_event( log_scratch_space, LOG_LEVEL_DEBUG )
   end if
 
