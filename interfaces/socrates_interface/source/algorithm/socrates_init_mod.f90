@@ -139,11 +139,13 @@ subroutine socrates_init()
   use socrates_set_spectrum, only: &
     set_spectrum, get_spectrum, get_spectral_band, set_mcica
   use log_mod, only: log_event, log_scratch_space, LOG_LEVEL_INFO
+  use lfric_mpi_mod, only: global_mpi
 
   implicit none
 
   integer(i_def) :: i_band
   integer(i_def) :: n_spectral_files
+  logical(l_def) :: l_root
 
   ! Switches for radiatively active gases
   logical(l_def) :: l_cfc11
@@ -200,10 +202,14 @@ subroutine socrates_init()
   ! Set constants in the socrates modules
   call set_socrates_constants()
 
+  ! Spectral and McICA data files are read on the root MPI rank only and
+  ! the data are broadcast to the other ranks (see broadcast_spectrum).
+  l_root = ( global_mpi%get_comm_rank() == 0_i_def )
+
   if (l_inc_radstep) then
     ! Read spectral files for incremental radiative timestepping
     n_spectral_files = 4
-    call set_spectrum(                           &
+    if (l_root) call set_spectrum(               &
       n_instances      = n_spectral_files,       &
       spectrum_name    = 'swinc',                &
       spectral_file    = spectral_file_swinc,    &
@@ -232,6 +238,8 @@ subroutine socrates_init()
       l_so2            = l_so2,                  &
       l_tio            = l_tio,                  &
       l_vo             = l_vo                    )
+    call broadcast_spectrum( 'swinc', spectral_file_swinc, l_root, &
+                             n_spectral_files )
     call get_spectrum(                           &
       spectrum_name    = 'swinc',                &
       n_band           = n_swinc_band,           &
@@ -240,7 +248,7 @@ subroutine socrates_init()
       wavelength_short = swinc_wavelength_short, &
       wavelength_long  = swinc_wavelength_long,  &
       weight_blue      = swinc_weight_blue )
-    call set_spectrum(                           &
+    if (l_root) call set_spectrum(               &
       spectrum_name    = 'lwinc',                &
       spectral_file    = spectral_file_lwinc,    &
       l_cfc11          = l_cfc11,                &
@@ -268,6 +276,7 @@ subroutine socrates_init()
       l_so2            = l_so2,                  &
       l_tio            = l_tio,                  &
       l_vo             = l_vo                    )
+    call broadcast_spectrum( 'lwinc', spectral_file_lwinc, l_root )
     call get_spectrum(                           &
       spectrum_name    = 'lwinc',                &
       n_band           = n_lwinc_band,           &
@@ -278,7 +287,7 @@ subroutine socrates_init()
   end if
 
   ! Read spectral files
-  call set_spectrum(                        &
+  if (l_root) call set_spectrum(            &
     spectrum_name    = 'sw',                &
     spectral_file    = spectral_file_sw,    &
     l_cfc11          = l_cfc11,             &
@@ -306,6 +315,7 @@ subroutine socrates_init()
     l_so2            = l_so2,               &
     l_tio            = l_tio,               &
     l_vo             = l_vo                 )
+  call broadcast_spectrum( 'sw', spectral_file_sw, l_root )
   call get_spectrum(                        &
     spectrum_name    = 'sw',                &
     n_band           = n_sw_band,           &
@@ -327,7 +337,7 @@ subroutine socrates_init()
     call log_event( log_scratch_space, LOG_LEVEL_INFO )
   end do
 
-  call set_spectrum(                        &
+  if (l_root) call set_spectrum(            &
     spectrum_name    = 'lw',                &
     spectral_file    = spectral_file_lw,    &
     l_cfc11          = l_cfc11,             &
@@ -355,6 +365,7 @@ subroutine socrates_init()
     l_so2            = l_so2,               &
     l_tio            = l_tio,               &
     l_vo             = l_vo                 )
+  call broadcast_spectrum( 'lw', spectral_file_lw, l_root )
   call get_spectrum(                        &
     spectrum_name    = 'lw',                &
     n_band           = n_lw_band,           &
@@ -377,7 +388,8 @@ subroutine socrates_init()
   if ( (cloud_representation /= cloud_representation_no_cloud) .and. &
        ((cloud_inhomogeneity == cloud_inhomogeneity_mcica) .or. l_cosp) ) then
     ! Read MCICA data file
-    call set_mcica(mcica_data_file, 'sw', 'lw')
+    if (l_root) call set_mcica(mcica_data_file, 'sw', 'lw')
+    call broadcast_mcica( l_root )
     call log_event( 'Read MCICA data file.', LOG_LEVEL_INFO )
   end if
 
@@ -485,4 +497,116 @@ subroutine socrates_init()
   end if
 
 end subroutine socrates_init
+
+!> @brief   Send a spectrum read on the root MPI rank to all other ranks.
+!> @details On the root rank the named spectrum, already read with
+!>          set_spectrum, is packed by SOCRATES into plain integer, real
+!>          and logical arrays. The arrays are broadcast and the other
+!>          ranks unpack them into a spectrum of the same name, so only
+!>          the root rank opens the spectral file. Uses global_mpi, as
+!>          other physics interfaces do (modeldb is not available here).
+!> @param[in] spectrum_name Name of the spectrum, as given to set_spectrum
+!> @param[in] spectral_file Spectral file read on the root rank (for the log)
+!> @param[in] l_root        True on the rank that read the spectral file
+!> @param[in] n_instances   Number of spectra to allocate space for; only
+!>                          needed on the first call
+subroutine broadcast_spectrum( spectrum_name, spectral_file, l_root, &
+                               n_instances )
+
+  use constants_mod, only: r_um
+  use lfric_mpi_mod, only: global_mpi
+  use log_mod, only: log_event, log_scratch_space, &
+                     LOG_LEVEL_INFO, LOG_LEVEL_DEBUG
+  use socrates_set_spectrum, only: set_spectrum, get_spectrum
+
+  implicit none
+
+  character(*), intent(in) :: spectrum_name
+  character(*), intent(in) :: spectral_file
+  logical(l_def), intent(in) :: l_root
+  integer(i_def), optional, intent(in) :: n_instances
+
+  ! Packed spectrum: SOCRATES packs reals with its own kind (r_um)
+  integer(i_def), allocatable :: sp_int(:)
+  real(r_um), allocatable :: sp_real(:)
+  logical(l_def), allocatable :: sp_log(:)
+  integer(i_def) :: n_packed(3)
+
+  if (l_root) then
+    call get_spectrum( spectrum_name = spectrum_name, &
+                       spectrum_int  = sp_int,        &
+                       spectrum_real = sp_real,       &
+                       spectrum_log  = sp_log )
+    n_packed = [ size(sp_int), size(sp_real), size(sp_log) ]
+    write( log_scratch_space, '(5A,3(I0,A))' ) 'Read spectral file ', &
+      trim(spectral_file), " as '", spectrum_name, "'; broadcast ", &
+      n_packed(1), ' integers, ', n_packed(2), ' reals, ', &
+      n_packed(3), ' logicals'
+    call log_event( log_scratch_space, LOG_LEVEL_INFO )
+  end if
+
+  call global_mpi%broadcast( n_packed, 3, 0 )
+  if (.not. l_root) then
+    allocate( sp_int(n_packed(1)), sp_real(n_packed(2)), &
+              sp_log(n_packed(3)) )
+  end if
+  call global_mpi%broadcast( sp_int,  n_packed(1), 0 )
+  call global_mpi%broadcast( sp_real, n_packed(2), 0 )
+  call global_mpi%broadcast( sp_log,  n_packed(3), 0 )
+
+  if (.not. l_root) then
+    call set_spectrum( n_instances   = n_instances,   &
+                       spectrum_name = spectrum_name, &
+                       spectrum_int  = sp_int,        &
+                       spectrum_real = sp_real,       &
+                       spectrum_log  = sp_log )
+    write( log_scratch_space, '(3A)' ) "Received spectrum '", &
+      spectrum_name, "'"
+    call log_event( log_scratch_space, LOG_LEVEL_DEBUG )
+  end if
+
+  deallocate( sp_int, sp_real, sp_log )
+
+end subroutine broadcast_spectrum
+
+!> @brief   Send the McICA data read on the root MPI rank to all other ranks.
+!> @details As broadcast_spectrum, for the McICA data attached to the 'sw'
+!>          and 'lw' spectra by set_mcica.
+!> @param[in] l_root True on the rank that read the McICA data file
+subroutine broadcast_mcica( l_root )
+
+  use constants_mod, only: r_um
+  use lfric_mpi_mod, only: global_mpi
+  use socrates_set_spectrum, only: set_mcica, get_mcica
+
+  implicit none
+
+  logical(l_def), intent(in) :: l_root
+
+  ! Packed McICA data: SOCRATES packs reals with its own kind (r_um)
+  integer(i_def), allocatable :: mcica_int(:)
+  real(r_um), allocatable :: mcica_real(:)
+  integer(i_def) :: n_packed(2)
+
+  if (l_root) then
+    call get_mcica( 'sw', 'lw', mcica_int, mcica_real )
+    n_packed = [ size(mcica_int), size(mcica_real) ]
+  end if
+
+  call global_mpi%broadcast( n_packed, 2, 0 )
+  if (.not. l_root) then
+    allocate( mcica_int(n_packed(1)), mcica_real(n_packed(2)) )
+  end if
+  call global_mpi%broadcast( mcica_int,  n_packed(1), 0 )
+  call global_mpi%broadcast( mcica_real, n_packed(2), 0 )
+
+  if (.not. l_root) then
+    call set_mcica( sw_spectrum_name = 'sw', lw_spectrum_name = 'lw', &
+                    mcica_int = mcica_int, mcica_real = mcica_real )
+  end if
+
+  deallocate( mcica_int, mcica_real )
+
+end subroutine broadcast_mcica
+
 end module socrates_init_mod
