@@ -142,7 +142,7 @@ contains
 
     ! Read fields and perform the regridding
     if (mode == mode_ics) then
-       call read_state(source_fields, prefix='restart_')
+      call read_state(source_fields, prefix='restart_')
 
       ! h_u & v_u to u (if required)
       call combine_complex_prognostics(source_fields)

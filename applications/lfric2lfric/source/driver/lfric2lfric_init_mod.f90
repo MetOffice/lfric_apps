@@ -135,7 +135,9 @@ module lfric2lfric_init_mod
                         prefix )
     end do
    
-    ! Add u if required (to enable h_u and v_u to u)
+    ! Add u if required (to enable h_u and v_u to u). The field is only
+    ! required internally and not required for, so the routine field_maker
+    ! (used for creating other fields) is NOT used here.
     if (field_collection%field_exists('h_u')) then
       call log_event("Adding u to field collection " // &
                      field_collection%get_name(),       &

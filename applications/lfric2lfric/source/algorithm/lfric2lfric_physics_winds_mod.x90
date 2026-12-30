@@ -19,6 +19,10 @@ module lfric2lfric_physics_winds_mod
 
 contains
 
+  !> @brief Wrapper to pass the wind fields to map_physics_winds.
+  !> @details map_physics_winds calculates u_in_w3, v_in_w3
+  !!        and w_in_w3 from the W2 field u.
+  !> @param[in]    config         Configuration
   !> @param[inout] target_fields  Collection of fields
   subroutine lfric2lfric_physics_winds(config, target_fields)
 
