@@ -300,11 +300,13 @@ contains
          src_stretching_method /= dst_stretching_method ) then
       vertical_change = .true.
     end if
-    if ( orog_init_option == orog_init_option_analytic .or. &
-         orog_init_option == orog_init_option_ancil    .or. &
-         orog_init_option == orog_init_option_start_dump ) then
-      vertical_change = .true.
-    end if
+    ! Temporarily commented out, until the vertical interpolation kernels
+    ! are added to the algorithm.
+    !if ( orog_init_option == orog_init_option_analytic .or. &
+    !     orog_init_option == orog_init_option_ancil    .or. &
+    !     orog_init_option == orog_init_option_start_dump ) then
+    !  vertical_change = .true.
+    !end if
 
     ! Horizontal interpolation is required if there is a change
     ! in the mesh (horizontal grid)

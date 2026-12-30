@@ -27,10 +27,10 @@ colbar_min = 3
 colbar_max = 4
 
 # Fields which are available to plot
-u_in_w3 = ['u_in_w3', 70, 'standard_3d', -5.0, 5.0]
-v_in_w3 = ['v_in_w3', 70, 'standard_3d', -5, 5]
-w_in_w3 = ['w_in_w3', 70, 'standard_3d', -0.005, 0.005]
-theta = ['theta', 71, 'standard_3d', 280., 284.]
+u_in_w3 = ['u_in_w3', 70, 'standard_3d', -15.0, 15.0]
+v_in_w3 = ['v_in_w3', 70, 'standard_3d', -15.0, 15.0]
+w_in_w3 = ['w_in_w3', 70, 'standard_3d', -0.05, 0.05]
+theta = ['theta', 71, 'standard_3d', 265., 300.]
 rho = ['rho', 70, 'standard_3d', 1.22, 1.24]
 zh = ['zh', 1, 'standard_1d', 270., 1180.]
 z0msea = ['z0msea', 1, 'standard_1d', 0., 0.00011]
@@ -141,7 +141,7 @@ if __name__ == "__main__":
     except ValueError:
         print("Usage: {0} <datapath> <plotpath>".format(sys.argv[0]))
         exit(1)
-    do_plot(datapath, legacy_ckp, theta, plotpath, plotlevel=2)
+    do_plot(datapath, legacy_ckp, theta, plotpath)
     do_plot(datapath, legacy_ckp, rho,   plotpath, plotlevel=2)
     do_plot(datapath, legacy_ckp, zh,    plotpath)
     if w2_plots:

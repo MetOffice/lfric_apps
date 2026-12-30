@@ -178,27 +178,6 @@
 	"plot_str": "plot_lfric2lfric.py $NODAL_DATA_DIR/lfric_checkpoint_write.nc $PLOT_DIR",
     }) %}
 
-{% elif task_ns.conf_name == "oasis_C12_L70_seuk_masked_layered" %}
-
-    {% do task_dict.update({
-        "opt_confs": ["oasis_layered","src_C12_L70_layered","dst_seuk_nomg"],
-        "resolution": ["C24_C12", "seuk"],
-        "int_method": "conserve2nd, neareststod, masked_conserve2nd, masked_neareststod",
-        "dst_mesh": "seuk",
-        "dst_name": "seuk",
-        "dst_type": "regional",
-	"dst_mask_path": "$BIG_DATA_DIR/ancils/proto-ral/Ticket3510/seuk/land_sea_mask/qrparm.mask.ugrid.fixed",
-	"dst_mask_name": "land_binary_mask",
-        "src_mesh": "C24_C12",
-        "src_name": "C12",
-        "src_type": "global",
-	"src_mask_path": "$BIG_DATA_DIR/ancils/basic-gal/yak/C12/land_sea_mask/etop01/qrparm.mask",
-	"src_mask_name": "land_binary_mask",
-	"log_level": "debug",
-        "xios_min_buffer_size": 2097152,
-	"plot_str": "plot_lfric2lfric.py -w2 $NODAL_DATA_DIR/lfric_checkpoint_write.nc $PLOT_DIR",
-    }) %}
-
 {% elif task_ns.conf_name == "oasis_C12_L70_seuk_masked" %}
 
     {% do task_dict.update({
@@ -261,27 +240,28 @@
         "xios_min_buffer_size": 2097152,
     }) %}
 
-{% elif task_ns.conf_name == "oasis_C224_to_seuk" %}
+{% elif task_ns.conf_name == "oasis_C48_L70_C24_masked_layered" %}
 
     {% do task_dict.update({
-        "opt_confs": ["oasis_masked","src_C224_L70","dst_seuk_nomg"],
-        "resolution": ["seuk","C224_MG"],
+        "opt_confs": ["oasis_layered","src_C48_L70_layered","dst_C24","orog"],
+        "resolution": ["C48_MG", "C24_C12"],
         "int_method": "conserve2nd, neareststod, masked_conserve2nd, masked_neareststod",
-        "dst_mesh": "seuk",
-        "dst_name": "seuk",
-        "dst_type": "regional",
-        "dst_mask_path": "$BIG_DATA_DIR/ancils/proto-ral/Ticket3510/seuk/land_sea_mask/qrparm.mask.ugrid.fixed",
+        "dst_mesh": "C24_C12",
+        "dst_name": "C24",
+        "dst_type": "global",
+	"dst_mask_path": "$BIG_DATA_DIR/ancils/basic-gal/Quagga/C24/n96e_l70/orca025/land_sea_mask/qrparm.mask.ugrid",
 	"dst_mask_name": "land_binary_mask",
-        "src_mesh": "C224_MG",
+        "src_mesh": "C48_MG",
         "src_name": "dynamics",
         "src_type": "global",
-	"src_mask_path": "$BIG_DATA_DIR/ancils/basic-gal/yak/C224/land_sea_mask/etop01/qrparm.mask_sea",
+	"src_mask_path": "$BIG_DATA_DIR/ancils/basic-gal/yak/C48/land_sea_mask/etop01/qrparm.mask",
 	"src_mask_name": "land_binary_mask",
-        "mpi_parts": 216,
+	"log_level": "debug",
+	"xios_info_level":100,
+	"xios_print_file": ".true.",
         "xios_min_buffer_size": 2097152,
-        "kgo_checks": [],
-        "log_level": "debug",
-	"plot_str": "plot_lfric2lfric.py -masked -w2 -legacy_ckp $NODAL_DATA_DIR/lfric_checkpoint_write.nc $PLOT_DIR",
+	"mpi_parts": 6,
+	"plot_str": "plot_lfric2lfric.py -w2 $NODAL_DATA_DIR/lfric_checkpoint_write.nc $PLOT_DIR",
     }) %}
 
 {% elif task_ns.conf_name == "oasis_C224_to_Melbourne" %}
