@@ -1,0 +1,9 @@
+Inner product checksum rho =         42F50044
+Inner product checksum theta =         4E046A0F
+Inner product checksum u =         5FBB9CD6
+Inner product checksum mr1 =         3CF7C9FE
+Inner product checksum mr2 =         34F19CDB
+Inner product checksum mr3 =         324D9E49
+Inner product checksum mr4 =         2EBD2872
+Inner product checksum mr5 =         22C6BBF6
+Inner product checksum mr6 =         309A24C0
