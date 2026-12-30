@@ -109,7 +109,7 @@ contains
 
     logical(kind=l_def), pointer :: vertical_change
     logical(kind=l_def), pointer :: horizontal_change
-    logical(l_def)               :: use_physics 
+    logical(l_def)               :: use_physics
 
     ! Extract configuration variables
     start_dump_filename  = modeldb%config%files%start_dump_filename()
@@ -119,7 +119,7 @@ contains
     regrid_method = modeldb%config%lfric2lfric%regrid_method()
 
     use_physics = modeldb%config%formulation%use_physics()
-    
+
     ! Point to source and target field collections
     source_fields => modeldb%fields%get_field_collection(source_collection_name)
     target_fields => modeldb%fields%get_field_collection(target_collection_name)

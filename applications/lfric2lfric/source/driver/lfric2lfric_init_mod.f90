@@ -86,8 +86,8 @@ module lfric2lfric_init_mod
 
     logical(l_def), pointer :: horizontal_change
     logical(l_def), pointer :: vertical_change
-    logical(l_def)          :: use_physics 
-    
+    logical(l_def)          :: use_physics
+
     type(function_space_type), pointer  :: vector_space => null()
     type(field_type)                    :: field_s, field_t, field_i
 
@@ -134,7 +134,7 @@ module lfric2lfric_init_mod
                         origin_twod_mesh, &
                         prefix )
     end do
-   
+
     ! Add u if required (to enable h_u and v_u to u). The field is only
     ! required internally and not required for, so the routine field_maker
     ! (used for creating other fields) is NOT used here.
@@ -203,7 +203,7 @@ module lfric2lfric_init_mod
                         'w_in_w3',        &
                         target_mesh,      &
                         target_twod_mesh, &
-                        prefix )      
+                        prefix )
     end if
 
     if ( orog_init_option == orog_init_option_analytic .or. &

@@ -11,7 +11,7 @@ module lfric2lfric_physics_winds_mod
   use field_mod,                    only: field_type
   use field_collection_mod,         only: field_collection_type
   use physics_mappings_alg_mod,     only: map_physics_winds
-  
+
   implicit none
 
   private
@@ -43,6 +43,6 @@ contains
 
     call map_physics_winds(config, u_in_w3, v_in_w3, w_in_w3, u)
 
-  end subroutine lfric2lfric_physics_winds  
-  
+  end subroutine lfric2lfric_physics_winds
+
 end module lfric2lfric_physics_winds_mod
