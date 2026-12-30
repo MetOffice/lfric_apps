@@ -67,7 +67,6 @@
         "lfric2lfric_oasis_C48_L70_C24_masked_layered_ex1a_cce_fast-debug-64bit",
     ],
     "lfric2lfric_ex1a_weekly": [
-        "lfric2lfric_oasis_C48_L70_C24_masked_layered_ex1a_cce_fast-debug-64bit",
         "lfric2lfric_oasis_C224_to_seuk_ex1a_cce_fast-debug-64bit",
         "lfric2lfric_oasis_C224_to_Melbourne_ex1a_cce_fast-debug-64bit",
         "lfric2lfric_oasis_C896_to_Melbourne_ex1a_cce_fast-debug-64bit",
