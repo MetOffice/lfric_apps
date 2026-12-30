@@ -56,6 +56,7 @@ coord_space             = 'Wchi',
 
 &formulation
 use_physics             = .false.,
+/
 
 &io
   use_xios_io           = .true.,
