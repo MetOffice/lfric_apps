@@ -70,8 +70,11 @@ module init_altitude_mod
                                                       surface_order_h, &
                                                       surface_order_v, W3)
 
-    call surface_altitude%initialise(vector_space, name=trim('surface_altitude'), &
-                                     halo_depth = twod_mesh%get_halo_depth())
+    if ( .not. surface_altitude%is_initialised()) then
+      call surface_altitude%initialise( vector_space, &
+                 name=trim('surface_altitude'),       &
+                 halo_depth = twod_mesh%get_halo_depth())
+    end if
     call surface_altitude_tmp%initialise(vector_space, &
                                          halo_depth = twod_mesh%get_halo_depth())
 

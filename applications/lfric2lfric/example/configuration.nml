@@ -54,6 +54,10 @@ coord_order_nonprime    = 1,
 coord_space             = 'Wchi',
 /
 
+&formulation
+use_physics             = .false.,
+/
+
 &io
   use_xios_io           = .true.,
   write_diag            = .true.,
