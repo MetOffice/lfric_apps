@@ -3,6 +3,9 @@
 ! The file LICENCE, distributed with this code, contains details of the terms
 ! under which the code may be used.
 !-----------------------------------------------------------------------------
+! Some of the content of this file has been produced with the assistance of
+! Met Office Github Copilot Enterprise.
+
 !> @brief Container for shallow water model run working data set including
 !!        methods to initialise, copy and finalise the data set.
 !!
@@ -116,7 +119,6 @@ contains
     implicit none
 
     type(modeldb_type),    intent(inout) :: modeldb
-    real(r_second) :: checkpoint_times(1)
 
     type( field_collection_type ), pointer :: prognostic_fields => null()
 
@@ -125,9 +127,8 @@ contains
 
     !=================== Write fields to checkpoint files ====================!
     if ( checkpoint_write ) then
-      checkpoint_times(1) = modeldb%clock%seconds_from_steps(modeldb%clock%get_step())
       call write_checkpoint( prognostic_fields, modeldb%values, modeldb%clock, &
-                             checkpoint_stem_name, checkpoint_times )
+                             checkpoint_stem_name )
     end if
 
   end subroutine output_model_data
